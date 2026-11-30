@@ -298,7 +298,11 @@ const PARTENZA_VOCE = {
   locale:      { voce:'partenza-locale.voce.mp3',      sottotitoli:{ it:'partenza-locale.it.vtt',      en:'partenza-locale.en.vtt' } },
   ministro:    { voce:'partenza-ministro.voce.mp3',    sottotitoli:{ it:'partenza-ministro.it.vtt',    en:'partenza-ministro.en.vtt' } },
   capo:        { voce:'partenza-capo.voce.mp3',        sottotitoli:{ it:'partenza-capo.it.vtt',        en:'partenza-capo.en.vtt' } },
-  diplomatico: { voce:'partenza-diplomatico.voce.mp3', sottotitoli:{ it:'partenza-diplomatico.it.vtt', en:'partenza-diplomatico.en.vtt' } } };
+  diplomatico: { voce:'partenza-diplomatico.voce.mp3', sottotitoli:{ it:'partenza-diplomatico.it.vtt', en:'partenza-diplomatico.en.vtt' } },
+  /* 29/11 (richiesta di Giacomo: nessun video senza voce) · chi parte da capo dell'OPPOSIZIONE vede la clip del capo, ma la voce del capo dice «Govern.»
+     e restava muta: questa è la sua voce («Statista», Multilingual v2, 1,0 · 0,5 · 0,75 · 0; medio −16,0 dB, picco −1,2; 9,14 s). Non è una clip:
+     la sceglie `partenzaVoce()` (ui.js) quando `S.opposizione`. Cue scritti a mano sulle pause misurate (prove/voce-opposizione/). */
+  opposizione: { voce:'partenza-opposizione.voce.mp3', sottotitoli:{ it:'partenza-opposizione.it.vtt', en:'partenza-opposizione.en.vtt' } } };
 
 /* ===== L218-7 — LA VOCE DELLE CLIP DELLE PORTE STORICHE (`assets/video/porta-<clip>.voce.mp3` e `.it/.en.vtt`). La gemella di
    PARTENZA_VOCE per il velo di `apriClipPorta` (ui.js): la chiave è il NOME DELLA CLIP (`porta-paese-<paese>`, `porta-decennio-<anno>`),

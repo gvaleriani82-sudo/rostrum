@@ -1067,8 +1067,9 @@ function avviaRuolo(){
      «Salta», tocco ed Esc chiudono subito e fermano la voce. Una voce che non arriva (`error`) = la clip come prima.
      I sottotitoli seguono la VOCE, non il video: la traccia sta sull'<audio> in modalità `hidden` e i cue attivi si scrivono
      in `#partenza-sott`, sempre visibili, nella lingua del gioco. ⚑ L246-1: dall'apertura del velo alla fine della voce la musica è FERMA (a zero:
-     `voceClipDuck` → `musicaClipZitta`, audio.js; L231-1 la portava a ×0,3, e su iPhone la musica copriva ancora la voce). Dall'opposizione niente voce né
-     sottotitoli: la clip è quella del capo del governo e la voce dice «Govern.» (letto da `S.opposizione` dopo l'avvio).
+     `voceClipDuck` → `musicaClipZitta`, audio.js; L231-1 la portava a ×0,3, e su iPhone la musica copriva ancora la voce). Dall'opposizione la clip è quella
+     del capo del governo ma la voce è un'altra (`PARTENZA_VOCE.opposizione`, dal 29/11: prima era muta, perché quella del capo dice «Govern.»;
+     letto da `S.opposizione` dopo l'avvio).
    ================================================================================================================ */
 const PARTENZA_NOMI={0:'attivista', 1:'locale', 2:'ministro', 3:'capo', 5:'diplomatico'};
 let PARTENZA_APERTA=false, PARTENZA_FERME=[], PARTENZA_FINE={clip:false, voce:true};
@@ -1076,7 +1077,8 @@ function partenzaVoce(nome){       // L146-1: la voce della clip, o null (dall'o
   const k=String(nome||'').replace(/^partenza-(oggi-)?/, '');   // L178-4: la clip «di oggi» ha la stessa voce del ruolo
   const PV=(typeof PARTENZA_VOCE!=='undefined' && PARTENZA_VOCE) ? PARTENZA_VOCE[k] : null;
   if(!PV || !PV.voce) return null;
-  if(k==='capo' && typeof S!=='undefined' && S && S.opposizione) return null;
+  if(k==='capo' && typeof S!=='undefined' && S && S.opposizione){   // 29/11: dall'opposizione la SUA voce (prima: muta), mai «Govern.»
+    const PO=PARTENZA_VOCE.opposizione; return (PO && PO.voce) ? PO : null; }
   return PV;
 }
 function partenzaFinita(chi){      // L146-1: si chiude da sola solo quando clip e voce sono finite tutte e due
