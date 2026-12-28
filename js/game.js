@@ -5743,7 +5743,7 @@ function cartaQuestioneFiducia(){
     { l:T(Q.concedi.l), e:conNome(Q.concedi.e[V.id]), costo:{debito:1}, compra:true,   // L93-5b: debito +1 (era +0,5) e il logorio in resolveItem
       f:function(){ gd(V.gruppo,-5); S.ind.debt+=1; S.log.unshift({t:T(Q.t), x:conNome(Q.concedi.log)}); } },
     { l:T(Q.rifiuta.l), e:conNome(Q.rifiuta.e), cade:[pid],
-      f:function(){ repd(2); gd(V.gruppo,2); S.log.unshift({t:T(Q.t), x:conNome(Q.rifiuta.log)}); } },
+      f:function(){ repd(2); gd(V.gruppo,2); S.log.unshift({t:T(Q.t), x:T(Q.rifiuta.log)}); } },   // PANEL-R5 condotta: la riga del rifiuto non riceve più il nome del partito
   ] };
 }
 /* L93-2 · I GATE DEL DECENNIO FRANCESE. Finestre di tre mesi dal mese della scheda, per la stessa ragione di Suez
@@ -16142,7 +16142,7 @@ function condannaLieve(){
   if(typeof suona==='function') suona('dimissioni');   // L218-13 (F5i): la porta che si chiude dietro il capo del governo che lascia
   if(typeof parla==='function') parla('voce-dimissioni');   // L218-6: le dimissioni dopo la condanna (C17); il ritiro ha la voce del finale
   S.bloccoAtteso=bloccoQuota();
-  S.log.unshift({t:T('All\'opposizione'),x:T('Dimissioni dopo la condanna: governa %W. La rimonta parte da qui, col marchio addosso.').replace('%W',T(w.nome))});
+  S.log.unshift({t:T('All\'opposizione'),x:T('Dimissioni dopo la condanna. Ora governa %W: la rimonta parte da qui, col marchio addosso.')/* PANEL-R5 condotta: la condanna (tua) e il nome del partito in due frasi */.replace('%W',T(w.nome))});
   document.getElementById('ov').classList.remove('on');
   genAgenda(false); render(); commitSnap();
 }
@@ -16382,13 +16382,18 @@ function pickGovernoEvent(){
 function governoEventDa(idx){
   const ev=GOVERNO_EV[idx], govNm=(part(S.governoAvversario)||{}).nome||T('il governo');
   let t=T(ev.t||'').replace(/%G/g,govNm), text=T(ev.text||'').replace(/%G/g,govNm);   // i18n: T() sul template, PRIMA dei replace (%G/%M intatti)
-  if(ev.scandalo){ const m=nomeLecito(rnd(PAESE.nomi), rnd(PAESE.cognomi)), sc=rnd(SCANDALI); t=t.replace(/%M/g,m); text=m+' ('+T('ministro di %G').replace('%G',govNm)+') '+T(sc.text); }
+  if(ev.scandalo){ const m=nomeLecito(rnd(PAESE.nomi), rnd(PAESE.cognomi)), sc=rnd(SCANDALI); t=t.replace(/%M/g,m); text=m+' ('+T('ministro del governo')+') '+T(sc.text); }   // PANEL-R5 condotta: il ministro inventato dello scandalo non porta più il nome del partito (era «ministro di %G»)
   return { kick:ev.kick, t:t, text:text, ch: ev.reactions.map(function(c){ return { l:c.l, e:c.e, f:function(){ applyOppEffect(c); } }; }) };
 }
 /* Bonus/malus della credibilità al voto (solo in opposizione): (credibilità−50)×0,1 punti percentuali. */
 function credBonus(){ return S.opposizione ? (S.credibilita-50)*0.1 : 0; }
 
 /* ===== Leggi (riforme on/off, distinte dalle politiche a cursore) ===== */
+/* PANEL-R5 condotta · le leggi di cui il gioco non attribuisce il favore o il voto a un partito col suo nome: accanto alla legge si nominano
+   gruppi di elettori («gli elettori più duri sull'ordine pubblico», «gli elettori moderati») e l'aula, mai un partito (leggeRischio in ui.js, leggeRespinta qui sotto).
+   Solo testo: tenuta, probabilità e voto restano quelli di prima. */
+const LEGGI_SENZA_PARTITI=['pena_morte'];
+function leggeSenzaPartiti(L){ return !!(L && LEGGI_SENZA_PARTITI.indexOf(L.id)>=0); }
 function leggiDelPaese(){ return (typeof LEGGI==='undefined')?[]:LEGGI.filter(L=> (!L.paesi || L.paesi.indexOf(S.paese)>-1) && (typeof eraVivaT!=='function' || eraVivaT(L)) && !(typeof lampoRLeggeEsclusa==='function' && lampoRLeggeEsclusa(L.id))/* PANEL-R4 #7 */); }   // Build B: eraVivaT (default universale) — le leggi moderne (matrimonio/droghe/reddito_citt…) non compaiono nel '50
 /* Approva/abroga una legge: paga gli RP, applica gli effetti, fa reagire la coalizione. */
 function setLegge(id, gesto){   // L248-5bis: `gesto` = il tocco del giocatore (il bottone della scheda Leggi); il banco (leggiBanco) chiama senza
@@ -16489,9 +16494,10 @@ function leggeRespinta(L, contro, alta){
   tutteCorrenti(-3); stampad(-2);
   if(contro && S.tenuta && S.tenuta[contro]!=null) S.tenuta[contro]=clamp(S.tenuta[contro]-5,0,100);
   const chi=partitoControAula(contro), nm=chi ? T((part(chi)||{}).nome||'') : '';
+  const muta=leggeSenzaPartiti(L);   // PANEL-R5 condotta: su queste leggi il registro non nomina chi ha votato contro
   const frase=(alta && (camereLeggi() || camereSudVivo())) ? 'Al Senato %P vota contro: la legge è respinta.' : '%P vota contro: la legge è respinta.';   // L263-8: solo l'Italia nomina il Senato (il testo USA resta quello di sempre)
   const pop=alta && altaPopViva() && !camereLeggi();   // L263-12bis: in Giappone e Spagna `alta` viene solo dal termine della seconda camera (gli altri termini con `alta` non ci sono): la frase nomina la camera, senza estrazioni nuove
-  S.log.unshift({t:T('Legge respinta'), x:T(L.nome)+'.'+(pop ? ' '+T(S.paese==='giappone' ? 'Alla Camera dei consiglieri la legge non passa.' : 'Al Senato la legge non passa.') : nm ? ' '+T(frase).replace('%P',nm) : '')});
+  S.log.unshift({t:T('Legge respinta'), x:T(L.nome)+'.'+(pop ? ' '+T(S.paese==='giappone' ? 'Alla Camera dei consiglieri la legge non passa.' : 'Al Senato la legge non passa.') : muta ? ' '+T((alta && (camereLeggi() || camereSudVivo())) ? 'Al Senato la maggioranza non c\'è: la legge è respinta.' : 'In aula la maggioranza non c\'è: la legge è respinta.') : nm ? ' '+T(frase).replace('%P',nm) : '')});
   if(typeof parla==='function' && !(typeof voceInCorso==='function' && voceInCorso())) parla('voce-legge-no');   // L230-1 (F4i): solo sulla bocciatura, zitta se un'altra voce parla
   render();
 }
@@ -16623,17 +16629,18 @@ const LAMPO_SCENARI=[
     avvio:{ forze:{ de_spd:5.5, de_cdu:-5.5 } } },
   { id:'it_gov', formato:'campagna', paese:'italia', scenario:'presente', lato:'governo', partito:'it_fi', mesi:12, minuti:12, valuta:'campagna',
     titolo:'Italia: l\'ultimo anno', luogo:'Italia, oggi · al governo',
-    situazione:'Guidi un governo di centro-destra all\'ultimo anno della legislatura. La coalizione tiene e in Parlamento hai i numeri, ma il campo avversario si è unito e il vento è dalla sua parte: mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno perdi.',   // PANEL-R4 #3
+    situazione:'Guidi Forza Italia e un governo di centro-destra con Fratelli d\'Italia e Lega, all\'ultimo anno della legislatura. La coalizione tiene e in Parlamento hai i numeri, ma l\'opposizione si è unita e il vento è dalla sua parte: mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno perdi.',   // PANEL-R4 #3 · PANEL-R5 nomi reali: il briefing dice quale partito guidi e con quali alleati
     obiettivo:'Vinci le elezioni fra dodici mesi.', stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 212 seggi su 400', 'Vinci con almeno 224 seggi su 400'],   // PANEL-R4 #5: le soglie di regole.stelle [3,6] sono centesimi dell'aula sopra la metà: 53% e 56% dei 400 seggi della Camera (integr.: scritte in seggi, come lo schermo)
     /* PANEL-R4 #3 · la partenza: maggioranza vera (51 seggi su 100: forze ∓1 invece di ∓8, quindi `S.minoranza` è falsa e «la coalizione
        tiene» è vero), e il vento contro: le àncore della molla 20 punti (18 prima della fusione) sotto la forza d'avvio per il blocco (tutti sul primo alleato) e
        10+10 sopra per i due avversari maggiori. `regole.rimpasto:false`: la carta «Rifare il governo» non si offre. Misure in impl/core.md. */
     avvio:{ forze:{ it_pd:1, it_fdi:-1 }, ancore:{ it_pd:10, it_m5s:10, it_fdi:-20 }, coalizione:['it_fdi','it_lega'],   // PANEL-R4 #5 (integr.): àncore da 18 a 20 punti dopo la fusione (mazzo fisso, cinque carte di campagna, ordine delle scelte): misure in TEST-REPORT-STAGE1.md
-      /* PANEL-R4 #7 · nel presente della sfida i partiti hanno etichette generiche (decisione 1 del verdetto; bozza in work3/legal/annex.md §4):
-         valgono ovunque si stampi p.nome, notte elettorale compresa (PAESE è la copia della sfida). L'inglese è in lang-en.js.
-         `leggiNo`: la pena di morte esce dal mazzo delle leggi della sfida (leggiDelPaese). */
-      nomi:{ it_fdi:'Destra nazionale', it_pd:'Democratici progressisti', it_m5s:'Movimento dei cittadini', it_fi:'Centrodestra liberale', it_lega:'Federalisti', it_azione:'Centro riformista' },
-      leggiNo:['pena_morte'],
+      /* PANEL-R5 nomi reali (decisione del 28 dic 2026, sostituisce PANEL-R4 #7) · la sfida mostra i nomi veri dei partiti: il campo `nomi`
+         non è più dichiarato qui. Il meccanismo resta in lampoPaeseAvvio (avvio.nomi:{id:'etichetta'}), spento, se un giorno servisse; le sei
+         etichette della bozza erano: it_fdi Destra nazionale, it_pd Democratici progressisti, it_m5s Movimento dei cittadini,
+         it_fi Centrodestra liberale, it_lega Federalisti, it_azione Centro riformista.
+         La pena di morte torna fra le leggi della sfida (era `leggiNo:['pena_morte']`): dopo PANEL-R5 nessuna riga la lega a un partito col suo nome
+         (LEGGI_SENZA_PARTITI). Il campo `leggiNo` resta letto da lampoRLeggeEsclusa, non dichiarato. */
       /* PANEL-R4 #5 (integr.) · la posizione delle scelte. Carte di campagna: nei dati la prima scelta era la migliore su 5 carte su 7 (misura:
          .claude/ordine-opzioni.js, 40 semi). Con «Il grande comizio» scambiata: nettamente migliore la prima su 2 (TV, attacco), la seconda su 2
          (comizio, conti), le altre tre quasi pari — nessuna posizione è favorita nel complesso. Solo nella sfida (lampoMazzoOrdina). */

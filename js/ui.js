@@ -3863,6 +3863,10 @@ function leggeRischio(L){   // alleati che perderebbero (rischio) o guadagnerebb
     const d=seg*6*(1-Math.abs(part(id).asse-L.asse));
     if(d<-0.01) rischio.push(T(part(id).nome)); else if(d>0.01) graditi.push(T(part(id).nome));
   }
+  /* PANEL-R5 condotta: su queste leggi (pena di morte) la riga non nomina i partiti ma gruppi di elettori; i conti sopra non cambiano */
+  if(typeof leggeSenzaPartiti==='function' && leggeSenzaPartiti(L)){
+    const vic=T('gli elettori più duri sull\'ordine pubblico'), lon=T('gli elettori moderati');
+    return { rischio:rischio.length?[inVigore?vic:lon]:[], graditi:graditi.length?[inVigore?lon:vic]:[] }; }
   return {rischio, graditi};
 }
 /* L230-1 · la riga «In aula» accanto a «rischio»: dallo STESSO pBocciatura che decide l'esito in setLegge, e solo dove il voto

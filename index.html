@@ -11,10 +11,10 @@
 <title>Rostrum</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Rostrum">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- PANEL-R4 #16: the three families are self-hosted (fonts/fonts.css); no request leaves the folder -->
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="brand/wordmark.css">   <!-- PANEL-R4 #14: the wordmark and the notice/credits sheet -->
 </head>
 <body>
 <div class="wrap">
@@ -43,7 +43,9 @@
            (display:contents: uno sotto l'altro come prima); da 900 a 999 px in orizzontale stanno sulla stessa riga, alla stessa altezza;
            dai 1000 px decide la griglia di .home-2col (L144-2: la scena a sinistra, logo e testo a destra). -->
       <div class="home-vetrina">
-      <img id="home-emblema" alt="" aria-hidden="true" width="640" height="640" decoding="async">
+      <!-- PANEL-R4 #14: the wordmark, live text (brand/wordmark.css), where the square logo image (#home-emblema, assets/ui/logo.webp,
+           with the old title painted in it) was. The page title for screen readers is the h2 below. -->
+      <div id="home-wordmark" aria-hidden="true"><span class="wm"><span class="wm-w">Rostrum</span></span></div>
       <!-- la HERO (il comizio in piazza, 16:9): la accende applyPaese (ui.js) con `.on` A OGNI LARGHEZZA, telefono compreso,
            quando c'è un'immagine (PAESE.hero del paese, altrimenti la hero condivisa SCENES.hero); senza immagine resta spenta
            (display:none, zero pixel). È così dal «Finale» raster del 3 luglio (PIANO-CHIUSURA.md: «le scene compaiono anche su
@@ -62,7 +64,7 @@
       </div>
       <!-- L38-1 — l'h2 testuale resta nel DOM per screen reader e SEO (`.sr-only`, fuori schermo ma leggibile dalle
            tecnologie assistive): il titolo del gioco non deve sparire dalla pagina solo perché ora è disegnato (nel logo, L125-1). -->
-      <h2 class="sr-only">Rostrum: From the Streets to the State</h2>
+      <h2 class="sr-only">Rostrum</h2>   <!-- PANEL-R4 #14: the subtitle is dropped (decision 3) -->
       <!-- pitch GENERICO (statico, bilingue): la intro per-paese/ruolo vive ora nel setup (#setup-intro), dove si sceglie -->
       <p id="start-intro" data-i18n>Dal primo comizio al vertice del paese: scegli dove giocare, dai un volto alla tua carriera politica e guidala mese per mese, tra scelte, alleanze e imprevisti.</p>
       <div class="note" data-i18n><b>Nota.</b> I valori del gioco (debito, crescita, ecc.) sono <b>stilizzati</b> e non sono dati ufficiali. I nomi dei ministri sono di fantasia. È una simulazione di dinamiche politiche, non un modello economico reale.</div>
@@ -73,7 +75,8 @@
            «Scenari storici» apre la pagina a due passi, paese → linea del tempo. -->
       <button class="btn" data-i18n style="padding:14px 26px;margin-top:4px;" onclick="avviaOggi()">Gioca oggi</button>
       <div style="margin-top:10px;"><button class="btn" data-i18n style="padding:12px 22px;background:transparent;color:var(--brand);border:1px solid var(--brand)" onclick="apriStorici()">Scenari storici</button></div>
-      <div style="margin-top:6px;"><button class="link-btn" data-i18n onclick="showHelp()">Come si gioca</button></div>
+      <div style="margin-top:6px;"><button class="link-btn" data-i18n onclick="showHelp()">Come si gioca</button>
+        <button class="link-btn" data-i18n onclick="mostraCrediti()">Crediti e avvisi</button></div>   <!-- PANEL-R4 #14 -->
       <div id="start-profile"></div>
     </div>
   </div>
@@ -196,7 +199,7 @@
     <header>
       <div class="hbar">
         <div style="display:flex; align-items:flex-end; gap:10px;"><div id="hdr-avatar" class="hdr-avatar" style="display:none;"></div>
-        <div class="brand"><span class="k">Rostrum</span><div class="namerow"><span class="flag" id="hdr-flag"></span><h1 id="hdr-paese"></h1></div></div></div>
+        <div class="brand"><span class="k wm"><span class="wm-w">Rostrum</span></span><div class="namerow"><span class="flag" id="hdr-flag"></span><h1 id="hdr-paese"></h1></div></div></div>
         <div style="display:flex; align-items:center; gap:10px;">
           <button onclick="if(typeof suona==='function')suona('scorri');showPartita()" aria-label="Salva e carica" class="tondo-btn">≡</button>
           <button onclick="showHelp()" aria-label="Come si gioca" class="tondo-btn">?</button>
@@ -257,6 +260,7 @@
 <script src="js/touch.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/audio.js"></script>   <!-- L95-3: il motore audio, prima di game.js come gli altri -->
+<script src="js/crediti.js"></script>   <!-- PANEL-R4 #14: the first-launch notice and the credits; before game.js, whose boot gives the home its pictures -->
 <script src="js/game.js"></script>
 </body>
 </html>

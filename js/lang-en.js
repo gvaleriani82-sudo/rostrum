@@ -1905,7 +1905,7 @@ const EN = {
   "cap.":"ch.",
   "la storia":"the story",
   "la vicenda":"the affair",
-  "circa %N su 10 che l'aula la respinga":"about %N chances in 10 that the Chamber votes it down",   /* PANEL-R4 #11 */
+  "circa %N su 10 che l'aula la respinga":"about a %N in 10 chance that the Chamber votes it down",   /* PANEL-R4 #11 · PANEL-R5: era «about 1 chances in 10» */
   "si vota questo mese":"the election is this month",   /* PANEL-R4 #11 */
   "Sostituisci ministro":"Replace minister",   /* PANEL-R4 #11 */
   "tuo figlio":"your child",   /* PANEL-R4 #11: il ripiego di %FIGLIO senza un nome non ha genere */
@@ -2957,7 +2957,7 @@ const EN = {
   "Compatti i tuoi; sembri permaloso":"You rally your people; you look touchy",
   /* --- GOVERNO AVVERSARIO (%G/%M assemblati al pescaggio) --- */
   "il governo":"the government",
-  "ministro di %G":"minister of %G",
+  "ministro del governo":"a government minister",
   "Scandalo del governo":"Government scandal",
   "Scandalo travolge %M":"Scandal engulfs %M",
   "Chiedi le dimissioni a gran voce":"Loudly demand their resignation",
@@ -2994,8 +2994,8 @@ const EN = {
   "Lascia che i numeri parlino":"Let the numbers speak",
   "Niente clamore; appari serio":"No fanfare; you look serious",
   "Promessa tradita":"A broken promise",
-  "%G rimangia una promessa":"%G goes back on a promise",
-  "%G abbandona un impegno preso in campagna elettorale.":"%G abandons a commitment made on the campaign trail.",
+  "Il capo del governo rimangia una promessa":"The head of government goes back on a promise",
+  "Il capo del governo abbandona un impegno preso in campagna elettorale.":"The head of government abandons a commitment made on the campaign trail.",
   "Sbattilo in prima pagina":"Splash it on the front page",
   "Visibilità su, toni duri":"Visibility up, a hard tone",
   "Ricorda i fatti con precisione":"Recall the facts with precision",
@@ -3011,8 +3011,8 @@ const EN = {
   "Resta defilato":"Stay on the sidelines",
   "Non cavalchi la piazza":"You do not ride the street",
   "Gaffe internazionale":"An international gaffe",
-  "Gaffe internazionale di %G":"An international gaffe by %G",
-  "%G inciampa in un imbarazzo sulla scena internazionale.":"%G stumbles into an embarrassment on the international stage.",
+  "Gaffe internazionale del capo del governo":"An international gaffe by the head of government",
+  "Il capo del governo inciampa in un imbarazzo sulla scena internazionale.":"The head of government stumbles into an embarrassment on the international stage.",
   "Ironizza senza pietà":"Mock them without mercy",
   "Visibilità su, ma rischi la statura":"Visibility up, but you risk your stature",
   "Critica con misura":"Criticise with restraint",
@@ -5770,7 +5770,7 @@ const EN = {
   "Critica che costruisce":"Criticism that builds",
   "Lasci parlare i ritardi":"You let the delays speak",
   "I fatti lavorano per te":"The facts work for you",
-  "%G rinvia i numeri":"%G postpones the numbers",
+  "Il capo del governo rinvia i numeri":"The head of government postpones the numbers",
   "Il governo rinvia la pubblicazione di dati attesi: l'opposizione fiuta l'imbarazzo.":"The government delays publishing long-awaited data: the opposition smells embarrassment.",
   "Denunci l'insabbiamento":"You denounce the cover-up",
   "Accusa pesante, eco garantita":"A heavy charge, a guaranteed echo",
@@ -5778,7 +5778,7 @@ const EN = {
   "Pressione nelle sedi giuste":"Pressure in the right venues",
   "Aspetti i numeri veri":"You wait for the real numbers",
   "Pazienza che paga al momento giusto":"Patience that pays at the right moment",
-  "Una nomina di %G fa discutere":"An appointment by %G raises eyebrows",
+  "Una nomina del capo del governo fa discutere":"An appointment by the head of government raises eyebrows",
   "Il governo piazza un fedelissimo in una poltrona che conta: gridare o incalzare?":"The government places a loyalist in a chair that counts: shout, or press?",
   "Gridi alla lottizzazione":"You cry patronage",
   "Indignazione rumorosa":"Noisy indignation",
@@ -8709,7 +8709,7 @@ const EN = {
   "Il partito sostituisce il premier con %P. Tu, ancora acerbo, resti ministro.":"The party replaces the prime minister with %P. You, still untested, stay on as minister.",
   "Inizia il mandato %N — governo di minoranza.":"Term %N begins — a minority government.",
   "Inizia il mandato %N.":"Term %N begins.",
-  "Dimissioni dopo la condanna: governa %W. La rimonta parte da qui, col marchio addosso.":"Resignation after the conviction: %W governs. The comeback starts here, with the stain on you.",
+  "Dimissioni dopo la condanna. Ora governa %W: la rimonta parte da qui, col marchio addosso.":"You resign after your conviction. %W now governs. The comeback starts here, with the stain on you.",
   "Ti sfida <b>%V</b>%X.":"<b>%V</b> challenges you%X.",
   "%M guida ora %D.":"%M now heads %D.",
   /* ===== L16-1 — frasi INTERE con segnaposto (log elettorale): prima erano composte per concatenazione e
@@ -19566,7 +19566,7 @@ const EN = {
   "Concessa la condizione di %A: il bilancio passa, e il conto lo paga qualcuno.":"%A's condition granted: the budget passes, and someone pays the bill.",
   "Rifiuti: il governo non si compra":"You refuse: the government is not for sale",
   "Tieni il punto · e %A decide come votare":"You hold your ground · and %A decides how to vote",
-  "Rifiutata la condizione di %A: il governo non si compra.":"%A's condition refused: the government is not for sale.",
+  "Rifiutata la condizione dell'alleato: il governo non si compra.":"Your ally's condition refused: the government is not for sale.",
   /* ---- L93-5b · il prezzo del concedere ---- */
   "Il governo si compra: logorio e debito":"The government buys itself time: wear and debt",
   "Il governo si compra: debito":"The government buys itself time: debt",
@@ -34141,9 +34141,12 @@ const EN = {
   /* L251-3 · Sfide veloci — la campagna lampo */
   "Altre sfide":"More challenges",
   "Margine: %M punti":"Margin: %M points",
-  /* PANEL-R4 #7 */
-  "Destra nazionale":"National Right", "Democratici progressisti":"Progressive Democrats", "Movimento dei cittadini":"Citizens' Movement",
-  "Centrodestra liberale":"Liberal Centre-Right", "Federalisti":"Federalists", "Centro riformista":"Reform Centre",
+  /* PANEL-R5 nomi reali: le sei etichette generiche di PANEL-R4 #7 non sono più usate (la sfida mostra i nomi veri) e le loro voci sono state tolte */
+  /* PANEL-R5 condotta: le righe delle leggi senza nomi di partito (LEGGI_SENZA_PARTITI) */
+  "In aula la maggioranza non c'è: la legge è respinta.":"There is no majority for it in Parliament: the bill is defeated.",
+  "Al Senato la maggioranza non c'è: la legge è respinta.":"There is no majority for it in the Senate: the bill is defeated.",
+  "gli elettori più duri sull'ordine pubblico":"law-and-order voters",
+  "gli elettori moderati":"moderate voters",
   /* PANEL-R4 #5 */
   "Blocco +%V":"Bloc +%V", "da %A a %B":"%A to %B",
   "vale di più se ti approvano %G":"worth more if %G approve of you",
@@ -34179,7 +34182,7 @@ const EN = {
   "Guidi i socialdemocratici all'opposizione. Il governo di centro-destra ha una maggioranza stretta, e per tornare al governo ti serve un blocco che arrivi a metà del Bundestag.":"You lead the Social Democrats in opposition. The centre-right government has a narrow majority, and to get back into government you need a bloc that reaches half of the Bundestag.",
   "Italia: l'ultimo anno":"Italy: the final year",
   "Italia, oggi · al governo":"Italy, present day · you are Prime Minister",
-  "Guidi un governo di centro-destra all'ultimo anno della legislatura. La coalizione tiene e in Parlamento hai i numeri, ma il campo avversario si è unito e il vento è dalla sua parte: mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno perdi.":"You are Prime Minister of Italy. Your centre-right coalition has one year left before the election. Your allies are still with you and you have the numbers in Parliament. But the opposition has finally united and the wind is behind it. Month after month the polls slip. Do nothing, and a year from now you lose.",   /* PANEL-R4 #3 */
+  "Guidi Forza Italia e un governo di centro-destra con Fratelli d'Italia e Lega, all'ultimo anno della legislatura. La coalizione tiene e in Parlamento hai i numeri, ma l'opposizione si è unita e il vento è dalla sua parte: mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno perdi.":"You are Prime Minister of Italy and the leader of Forza Italia. Your centre-right coalition with Fratelli d'Italia and Lega has one year left before the election. Your allies are still with you and you have the numbers in Parliament. But the opposition has finally united and the wind is behind it. Month after month the polls slip. Do nothing, and a year from now you lose.",   /* PANEL-R4 #3 · PANEL-R5 nomi reali */
   "Francia: la successione":"France: the succession",
   "Francia, oggi · al governo":"France, today · in government",
   "Guidi il partito di centro che governa dall'Eliseo. Fra dodici mesi c'è la presidenziale, e al ballottaggio ti aspetta la destra nazionale, avanti nei sondaggi.":"You lead the centrist party that governs from the Élysée. The presidential election is twelve months away, and in the run-off the nationalist right is waiting for you, ahead in the polls.",

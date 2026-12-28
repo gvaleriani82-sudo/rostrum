@@ -23675,6 +23675,8 @@ const OPPOSIZIONE_BASE = [
 
 /* Eventi del GOVERNO avversario (solo in opposizione): ~0,35/mese. Stesso formato-spec nelle reactions.
    `scandalo:true` → testo costruito con un ministro avversario fittizio + un testo da SCANDALI. `cond` opzionale. */
+/* PANEL-R5 condotta: nelle voci dove il testo attribuiva una scorrettezza (promessa rimangiata, gaffe, dati rinviati, nomina discussa) il soggetto
+   non è più %G (il nome del partito al governo) ma «il capo del governo»; lo scandalo nomina un ministro inventato senza partito (governoEventDa). */
 const GOVERNO_EV = [
   { kick:'Scandalo del governo', scandalo:true, t:'Scandalo travolge %M', reactions:[
     { l:'Chiedi le dimissioni a gran voce', e:'Molta visibilità, toni alti', vis:10, gov:-4, cred:-3 },
@@ -23696,7 +23698,7 @@ const GOVERNO_EV = [
     { l:'Presenta un piano di rientro', e:'Da statista: credibilità su', cred:8, gov:-2 },
     { l:'Lascia che i numeri parlino', e:'Niente clamore; appari serio', cred:3, gov:-1 },
   ]},
-  { kick:'Promessa tradita', t:'%G rimangia una promessa', text:'%G abbandona un impegno preso in campagna elettorale.', reactions:[
+  { kick:'Promessa tradita', t:'Il capo del governo rimangia una promessa', text:'Il capo del governo abbandona un impegno preso in campagna elettorale.', reactions:[
     { l:'Sbattilo in prima pagina', e:'Visibilità su, toni duri', vis:9, gov:-3, cred:-3 },
     { l:'Ricorda i fatti con precisione', e:'Credibilità su', cred:6, gov:-2 },
     { l:'Prendi nota, senza strepiti', e:'Sobrietà', cred:2, gov:-1 },
@@ -23706,7 +23708,7 @@ const GOVERNO_EV = [
     { l:'Dai voce alle ragioni serie', e:'Credibilità e merito', cred:6, gov:-2 },
     { l:'Resta defilato', e:'Non cavalchi la piazza', cred:2, gov:-1 },
   ]},
-  { kick:'Gaffe internazionale', t:'Gaffe internazionale di %G', text:'%G inciampa in un imbarazzo sulla scena internazionale.', reactions:[
+  { kick:'Gaffe internazionale', t:'Gaffe internazionale del capo del governo', text:'Il capo del governo inciampa in un imbarazzo sulla scena internazionale.', reactions:[
     { l:'Ironizza senza pietà', e:'Visibilità su, ma rischi la statura', vis:9, gov:-3, cred:-3 },
     { l:'Critica con misura', e:'Credibilità da statista', cred:6, gov:-1 },
     { l:'Glissa', e:'Non infierisci su una gaffe', cred:2 },
@@ -23722,12 +23724,12 @@ const GOVERNO_EV = [
     { l:'Proponi come sbloccare il cantiere', e:'Critica che costruisce', cred:6, gov:-2 },
     { l:'Lasci parlare i ritardi', e:'I fatti lavorano per te', cred:2, gov:-1 },
   ]},
-  { kick:'Conti del governo', t:'%G rinvia i numeri', text:'Il governo rinvia la pubblicazione di dati attesi: l\'opposizione fiuta l\'imbarazzo.', reactions:[
+  { kick:'Conti del governo', t:'Il capo del governo rinvia i numeri', text:'Il governo rinvia la pubblicazione di dati attesi: l\'opposizione fiuta l\'imbarazzo.', reactions:[
     { l:'Denunci l\'insabbiamento', e:'Accusa pesante, eco garantita', vis:9, gov:-3, cred:-3 },
     { l:'Chiedi i dati con un\'interrogazione', e:'Pressione nelle sedi giuste', cred:6, gov:-2 },
     { l:'Aspetti i numeri veri', e:'Pazienza che paga al momento giusto', cred:3 },
   ]},
-  { kick:'Palazzo', t:'Una nomina di %G fa discutere', text:'Il governo piazza un fedelissimo in una poltrona che conta: gridare o incalzare?', reactions:[
+  { kick:'Palazzo', t:'Una nomina del capo del governo fa discutere', text:'Il governo piazza un fedelissimo in una poltrona che conta: gridare o incalzare?', reactions:[
     { l:'Gridi alla lottizzazione', e:'Indignazione rumorosa', vis:8, gov:-3, cred:-2 },
     { l:'Proponi criteri chiari per le nomine', e:'Alternativa di metodo: credibilità su', cred:6 },
     { l:'Non è la battaglia giusta', e:'Scegli le tue battaglie', cred:2, gov:-1 },
@@ -25865,7 +25867,7 @@ const QUESTIONE_FIDUCIA_EV = {
         militari:'%A vota il bilancio · i crediti passano, e i ragazzi partono' },
     log:'Concessa la condizione di %A: il bilancio passa, e il conto lo paga qualcuno.' },
   rifiuta:{ l:'Rifiuti: il governo non si compra', e:'Tieni il punto · e %A decide come votare',
-    log:'Rifiutata la condizione di %A: il governo non si compra.' },
+    log:'Rifiutata la condizione dell\'alleato: il governo non si compra.' },   // PANEL-R5 condotta: senza il nome del partito (era «di %A»)
 };
 
 /* LE FUSIONI DEL 2007-08 per CHI LE GIOCA. Stessa forma dei tre gemelli di L41-1 e stessi tre movimenti:
