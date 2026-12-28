@@ -646,6 +646,12 @@ const MUSICA_PRESENTI = ['mus-1950.mp3','mus-1960.mp3','mus-1970.mp3','mus-1980.
                             // L245-5: la guerra
                          'mus-lutto.mp3',    // L245-7: il lutto dopo un attacco grave
                          'mus-spoglio.mp3','mus-fondazione.mp3','mus-fondazione-b.mp3'];   // L218-30: lo spoglio (quarta variante della notte) e la fondazione A ↔ B
+/* PANEL-R4 #13 — the ten tracks made with Google Gemini/Lyria (documented above at L118-1 and L122-1; they are also the ten music
+   files without an Eleven Labs provenance manifest, work3/legal/annex.md §3). The demo slice build never plays or requests them:
+   a theme whose A is one of them starts from its Eleven Music variants (home: mus-tema-b, mus-tema-c), a rotation skips them. */
+const MUSICA_LYRIA = ['mus-tema.mp3','mus-1950-b.mp3','mus-1960-b.mp3','mus-1970-b.mp3','mus-1980-b.mp3','mus-1990-b.mp3','mus-2000-b.mp3',
+                      'mus-presente-b.mp3','mus-crisi-b.mp3','mus-campagna-b.mp3'];
+function musicaFuoriDemo(brano){ const M=MUSICA_MANIFEST[brano]; return typeof DEMO_SLICE!=='undefined' && !!DEMO_SLICE && !!M && MUSICA_LYRIA.indexOf(M.file)>=0; }
 const MUSICA_CHIAVE = 'hos_musica', MUSICA_GAIN = 0.35, MUSICA_XFADE_S = 2.5, MUSICA_DUCK_S = 0.8;
 let MUSICA_DIR = 'assets/audio/';     // `let`: la pagina di prova di L114-1 la punta ai segnaposto di .claude/musica-prova/
 let MUSICA_BUF = {}, MUSICA_CARICO = {}, MUSICA_ORA = null, MUSICA_VOCE = null, MUSICA_ZITTA = false;
@@ -776,6 +782,7 @@ function musicaAPaese(tema){
 function musicaVarianti(tema){
   const V=[musicaAPaese(tema)];
   Object.keys(MUSICA_MANIFEST).forEach(function(k){ const M=MUSICA_MANIFEST[k]; if(M.variante===tema && MUSICA_PRESENTI.indexOf(M.file)>=0) V.push(musicaAPaese(k)); });   // L218-30 bis: anche la B (e la C) può avere la traccia del paese
+  if(typeof DEMO_SLICE!=='undefined' && DEMO_SLICE){ const W=V.filter(function(b){ return !musicaFuoriDemo(b); }); if(W.length) return W; }   // PANEL-R4 #13: no Lyria track in the rotation
   return V;
 }
 function musicaGiroVariante(tema){ const V=musicaVarianti(tema); return V[(MUSICA_GIRO[tema]||0)%V.length]; }
@@ -817,6 +824,7 @@ function musicaCarica(brano){
   const M=MUSICA_MANIFEST[brano];
   if(!M || !AUDIO_CTX || MUSICA_BUF[brano] || MUSICA_CARICO[brano]) return;
   if(MUSICA_PRESENTI.indexOf(M.file)<0) return;       // niente file, niente richiesta: zero 404
+  if(musicaFuoriDemo(brano)) return;                  // PANEL-R4 #13: a Lyria file is never requested in the demo slice
   /* L114-2 · con risparmio dati o rete lenta i brani (fino a 2,9 MB) non si chiedono: gli effetti sì. Stessa condizione di rete
      delle clip (`reteLeggera()`, ui.js), senza quella del movimento. Letta qui, dove nasce la richiesta: il brano resta silenzio. */
   if(typeof reteLeggera==='function' && reteLeggera()){ musicaSegna(brano, 'risparmio dati (non caricato)'); return; }
