@@ -8,9 +8,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Head of State</title>
+<title>Rostrum</title>
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="Head of State">
+<meta name="apple-mobile-web-app-title" content="Rostrum">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -36,7 +36,9 @@
       </div>
       <!-- L125-1 — il LOGO (lo statista di spalle davanti alla mappa, col titolo HEAD OF STATE dentro l'immagine, uguale in IT ed EN)
            al posto dell'emblema con la colonna e del logotipo che stava sotto: il titolo ora è nel logo, due sarebbero doppi.
-           L'src lo mette il boot da EMBLEMA_IMG (js/emblema.js); le misure le dà il CSS (#home-emblema). -->
+           L'src lo mette il boot da EMBLEMA_IMG (js/emblema.js); le misure le dà il CSS (#home-emblema).
+           RINOMINA (07/12/2026): il gioco si chiama «Rostrum — From the Streets to the State», ma il logo porta ancora il vecchio
+           titolo dentro l'immagine (in arte-sorgente non c'è una versione senza scritta): va sostituito quando arriva il logo nuovo. -->
       <!-- L126-2 — la VETRINA: logo e comizio. Sul telefono e sull'iPad verticale il contenitore non esiste per il layout
            (display:contents: uno sotto l'altro come prima); da 900 a 999 px in orizzontale stanno sulla stessa riga, alla stessa altezza;
            dai 1000 px decide la griglia di .home-2col (L144-2: la scena a sinistra, logo e testo a destra). -->
@@ -60,7 +62,7 @@
       </div>
       <!-- L38-1 — l'h2 testuale resta nel DOM per screen reader e SEO (`.sr-only`, fuori schermo ma leggibile dalle
            tecnologie assistive): il titolo del gioco non deve sparire dalla pagina solo perché ora è disegnato (nel logo, L125-1). -->
-      <h2 class="sr-only">Head of State</h2>
+      <h2 class="sr-only">Rostrum: From the Streets to the State</h2>
       <!-- pitch GENERICO (statico, bilingue): la intro per-paese/ruolo vive ora nel setup (#setup-intro), dove si sceglie -->
       <p id="start-intro" data-i18n>Dal primo comizio al vertice del paese: scegli dove giocare, dai un volto alla tua carriera politica e guidala mese per mese, tra scelte, alleanze e imprevisti.</p>
       <div class="note" data-i18n><b>Nota.</b> I valori del gioco (debito, crescita, ecc.) sono <b>stilizzati</b> e non sono dati ufficiali. I nomi dei ministri sono di fantasia. È una simulazione di dinamiche politiche, non un modello economico reale.</div>
@@ -194,7 +196,7 @@
     <header>
       <div class="hbar">
         <div style="display:flex; align-items:flex-end; gap:10px;"><div id="hdr-avatar" class="hdr-avatar" style="display:none;"></div>
-        <div class="brand"><span class="k">Head of State</span><div class="namerow"><span class="flag" id="hdr-flag"></span><h1 id="hdr-paese"></h1></div></div></div>
+        <div class="brand"><span class="k">Rostrum</span><div class="namerow"><span class="flag" id="hdr-flag"></span><h1 id="hdr-paese"></h1></div></div></div>
         <div style="display:flex; align-items:center; gap:10px;">
           <button onclick="if(typeof suona==='function')suona('scorri');showPartita()" aria-label="Salva e carica" class="tondo-btn">≡</button>
           <button onclick="showHelp()" aria-label="Come si gioca" class="tondo-btn">?</button>

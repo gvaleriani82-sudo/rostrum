@@ -16980,7 +16980,7 @@ function commitSnap(){ if(!S) return; if(lampoSalvaSpento()) return; if(MESE_IN_
 function aMetaMese(){ return !!(S && S.agenda && S.agenda.some(function(a){return a.resolved;})); }   // ci sono carte già risolte questo mese?
 function parseSave(text){
   let o; try{ o=JSON.parse(text); }catch(e){ return {err:'Testo non leggibile (JSON non valido).'}; }
-  if(!o || typeof o!=='object' || !o.s || typeof o.s!=='object') return {err:'Non è un salvataggio di Head of State.'};
+  if(!o || typeof o!=='object' || !o.s || typeof o.s!=='object') return {err:'Non è un salvataggio di Rostrum.'};
   const s=o.s;
   if(!s.paese || !PAESI[s.paese] || !s.partito || !s.forze || !s.ind || s.year==null) return {err:'Salvataggio incompleto o corrotto.'};
   if(o.v!==SAVE_VERSION) return {ok:true, save:o, warn:'Salvataggio di una versione diversa (v'+(o.v||'?')+' ≠ v'+SAVE_VERSION+'): provo a caricarlo.'};
