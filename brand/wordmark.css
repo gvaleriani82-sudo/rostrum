@@ -1,0 +1,39 @@
+/* PANEL-R4 #14 — the "Rostrum" wordmark as live text (design candidate A: Fraunces capitals, optical size 144,
+   weight 560, tracking 0.115 em, between two gold rules) and the first-launch notice / credits screen.
+   Markup:  <span class="wm"><span class="wm-w">Rostrum</span></span>   (the rules are the box's own borders)
+   The outlined version for art outside the game is brand/rostrum-wordmark.svg (built by .claude/make-brand.py). */
+.wm{ display:inline-block; border-top:max(1px,.028em) solid #a9791a; border-bottom:max(1px,.028em) solid #a9791a; padding:.2em 0 .2em;
+  font-family:'Fraunces',serif; font-variation-settings:'opsz' 144; font-weight:560; font-size:46px; line-height:.76;
+  color:#1c1a14; text-transform:uppercase; white-space:nowrap; }
+.wm .wm-w{ display:block; letter-spacing:.115em; margin-right:-.115em; }
+.wm.wm-scuro{ color:#f3ecd8; border-color:#cfa14e; }
+
+/* home: where the square logo was (#home-emblema is gone). Same slot in every layout of the home. */
+#home-wordmark{ display:block; text-align:center; margin:14px auto 16px; }
+#home-wordmark .wm{ font-size:min(46px, 11.4vw); }
+@media (min-width:900px) and (orientation:landscape){ .home-vetrina #home-wordmark{ margin:0; flex:none; } }
+@media (min-width:1000px){
+  #start .home-2col #home-wordmark{ grid-column:2; margin:6px auto 14px; }
+  #start .home-2col #home-wordmark .wm{ font-size:58px; }
+  #start .home-2col:has(#start-continue .card) #home-wordmark .wm{ font-size:40px; }
+  #start .home-2col:not(:has(#home-hero.on)) #home-wordmark{ grid-column:1; }
+}
+/* header in play: the small wordmark above the country (was a plain 11 px grey label; same 16 px box) */
+.brand .k.wm{ display:inline-block; font-size:11.5px; line-height:12px; padding:1px 0; border-width:1px; letter-spacing:0; font-weight:600; font-variation-settings:'opsz' 36; }
+.brand .k.wm .wm-w{ letter-spacing:.2em; margin-right:-.2em; }
+
+/* first-launch notice and credits: one opaque full-window sheet above everything (text only: no image under it is visible) */
+#avviso{ position:fixed; inset:0; z-index:10001; background:#0d1017; color:#e8e4d6; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  display:flex; align-items:flex-start; justify-content:center; padding:28px 18px 32px; }
+#avviso .av-col{ width:100%; max-width:640px; margin:auto 0; text-align:center; }
+#avviso .wm{ font-size:min(54px, 12vw); }
+#avviso .av-lingua{ display:flex; justify-content:center; gap:8px; margin:18px 0 6px; }
+#avviso .av-lingua button{ min-height:44px; padding:0 16px; border-radius:10px; border:1px solid #384358; background:transparent; color:#cdd3e0; font:inherit; font-size:14px; cursor:pointer; }
+#avviso .av-lingua button.on{ border-color:#cfa14e; color:#f3ecd8; background:#161b26; }
+#avviso h3{ font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:#cfa14e; margin:22px 0 6px; }
+#avviso p{ font-size:15px; line-height:1.5; color:#e8e4d6; margin:0 auto 8px; max-width:600px; text-align:left; }
+#avviso .av-crediti p{ margin-bottom:4px; }
+#avviso .av-crediti .av-fine{ color:#aab1c2; font-size:13px; margin-top:10px; }
+#avviso .av-ok{ display:inline-flex; align-items:center; justify-content:center; min-height:48px; min-width:220px; padding:0 28px; margin-top:22px; border-radius:11px; border:1px solid #cfa14e;
+  background:#cfa14e; color:#0d1017; font:inherit; font-size:16px; font-weight:600; cursor:pointer; }
+#avviso .av-ok:hover{ background:#dcb468; } #avviso .av-ok:focus-visible, #avviso .av-lingua button:focus-visible{ outline:2px solid #f3ecd8; outline-offset:2px; }

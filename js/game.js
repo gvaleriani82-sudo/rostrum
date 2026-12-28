@@ -116,6 +116,9 @@ function famigliaPresente(){ return !!(S.famiglia && (S.famiglia.coniuge || (S.f
    la crisi familiare (il popup). Vale solo se hai una famiglia. */
 function serenitaMuovi(n){ if(S.famiglia && S.famiglia.serenita!=null) S.famiglia.serenita=clamp(S.famiglia.serenita+n,0,100); }
 function haFiglioInEta(a,b){ return !!(S.famiglia && S.famiglia.figli && S.famiglia.figli.some(function(f){return f.eta>=a && f.eta<=b;})); }
+/* PANEL-R4 #11 · il genere di un figlio: dal campo, o dal nome (le liste per genere del paese); nessuna estrazione in più */
+function genereDaNome(n){ try{ var F=PAESE.nomiF||[], M=PAESE.nomiM||[]; if(F.indexOf(n)>=0 && M.indexOf(n)<0) return 'f'; if(M.indexOf(n)>=0) return 'm'; }catch(e){} return 'm'; }
+function figlioGenere(a,b){ if(!S || !S.famiglia || !S.famiglia.figli) return 'm'; var f=S.famiglia.figli.find(function(x){ return x.eta>=a && x.eta<=b; }); return f ? (f.genere || genereDaNome(f.nome)) : 'm'; }
 function figlioNome(a,b){ if(!S.famiglia||!S.famiglia.figli) return T('tuo figlio'); const f=S.famiglia.figli.find(function(x){return x.eta>=a && x.eta<=b;}); return f?f.nome:T('tuo figlio'); }
 /* L143-1 · IL risolutore dei nomi della famiglia nei testi della vita privata: %FIGLIO e %CONIUGE. Lo usano la carta
    (ui.js, ramo personale), la scelta (resolveItem: fatto in biografia, esito, registro) e la scheda Persona in lettura
@@ -7892,6 +7895,7 @@ function buildIntervista(){
   return { cornice:intervistaCornice(), ruoli:ruoli, qs:picks, step:0, correct:0, done:[], esito:null };
 }
 function forseIntervista(){
+  if(LAMPO && lampoMazzoVivo()) return;   // PANEL-R4 #6: niente intervista-quiz nella sfida col mazzo fisso
   if(!intervistaDovuta()) return;
   try{ if(document.getElementById('ov').classList.contains('on')) return; }catch(e){}   // non stackare su un altro modale (telefonata/bilancio/notte)
   try{ var over=document.getElementById('over'); if(over && over.style.display!=='none') return; }catch(e){}   // niente sopra il gameOver
@@ -7948,10 +7952,17 @@ function concludiIntervista(){
   // l'ultima risposta sbagliata: la risposta giusta, come nel verdetto-P1 (esplicito, mai una figuraccia muta)
   var ultima=I.done[I.done.length-1];
   if(ultima && !ultima.ok) testo += ' '+T('La risposta giusta era «%R».').replace('%R', T(ultima.giusta));
-  I.esito={ testo:testo, deltas:deltas.join(' · ') };
+  I.esito={ testo:testo, deltas:sommaDelta(deltas).join(' · ') };   // PANEL-R4 #11: una riga sola per voce (era la stessa riga per ogni battuta)
   S.log.unshift({ t:T('L\'intervista incalzante'), x:testo });
   S.ind.consenso=computeConsenso();
   renderIntervista(); commitSnap();
+}
+/* PANEL-R4 #11 · «Reputazione +2 · Stampa +3 · Reputazione +2 · …»: le voci uguali si sommano, nell'ordine della prima uscita */
+function sommaDelta(arr){
+  var ord=[], tot={}, altri=[];
+  (arr||[]).join(' · ').split(' · ').forEach(function(p){ var m=/^(.*\S)\s+([+\-−]\d+(?:[.,]\d+)?)$/.exec(String(p).trim()); if(!m){ if(p) altri.push(p); return; }
+    var n=parseFloat(m[2].replace('−','-').replace(',','.')); if(tot[m[1]]==null){ tot[m[1]]=0; ord.push(m[1]); } tot[m[1]]+=n; });
+  return ord.filter(function(k){ return tot[k]!==0; }).map(function(k){ var v=Math.round(tot[k]*10)/10; return k+' '+(v>0?'+':'−')+String(Math.abs(v)).replace('.', (typeof curLang==='function' && curLang()==='en') ? '.' : ','); }).concat(altri);
 }
 function chiudiIntervista(){
   INTERVISTA=null;
@@ -8707,6 +8718,7 @@ const AGENDA_ORDINE=['terr','partito','ufficio','scrivania','aula','stampa','est
 /* la regola della voce per la fetta di oggi */
 function agendaRegola(v){
   var V=AGENDA_VOCI[v], f=agendaFetta(); if(!V || !f) return null;
+  if(v==='famiglia' && LAMPO && lampoMazzoVivo()) return null;   // PANEL-R4 #6: niente vita privata nella sfida col mazzo fisso
   if(V.cond && !V.cond()) return null;
   var r=V.tutte ? V.fette.tutte : V.fette[f];
   if(typeof r==='string') r=V.fette[r];
@@ -8794,6 +8806,7 @@ function agendaConferma(){
     }
     if((!aggiunta || n>=2) && r.g2 && (!r.g2c || r.g2c())) r.g2();
   });
+  if(LAMPO && lampoMazzoVivo()) lampoMazzoPulisci();   // PANEL-R4 #6: le carte delle giornate vengono dal mazzo della sfida
   S.agendaMese={ m:meseAss(), g:g, staff:false, agg:agg, rinv:rinv };
   AGENDA_BOZZA=null;
   ricAgenda(g);   // L271-2: giornalista e alleato (no-op spenta)
@@ -10458,7 +10471,8 @@ function pushArco(a){
      (nessuna rottura). Il ramo render/resolve arco ricostruisce da ARCHI_DEF, non da data → aggiungere data è sicuro. */
   var _def=(typeof ARCHI_DEF!=='undefined')?ARCHI_DEF.find(function(x){return x.id===a.id;}):null;
   var _k=(_def && _def.nodi && _def.nodi[a.nodo] && _def.nodi[a.nodo].kick) || null;
-  S.agenda.push({kind:'arco', arco:a.id, nodo:a.nodo, data:{kick:_k}, resolved:false});
+  S.agenda.push({kind:'arco', arco:a.id, nodo:a.nodo, data:{kick:_k}, resolved:false,
+    arcoFoto:{ id:a.id, filo:a.filo||null, eco:a.eco||'', cap:(a.scelte?a.scelte.length:0)+1 }});   // PANEL-R4 #11: il filo e l'eco restano sulla carta, così una carta decisa si ridisegna giusta anche dopo chiudiArco («la vicenda»)
 }
 /* sostituzione testi-arco (lotto PAYOFF NARRATIVO, fase A — «archi che si sentono»): il FILO ricorrente
    (%FILO=nome della figura fittizia, %RUOLO=il suo ruolo), l'ECO-callback (%ECO=la clausola lasciata dalla
@@ -10472,7 +10486,9 @@ function arcoSub(str, a){
     .replace(/%FUGA/g, (function(){ if(str.indexOf('%FUGA')<0) return ''; var D=(typeof ARCHI_DEF!=='undefined'&&a)?ARCHI_DEF.find(function(x){return x.id===a.id;}):null; if(!D||!D.fuga) return ''; var storica=(typeof S!=='undefined'&&S&&S.era&&S.era!=='contemporanea'); return T(storica?D.fuga.e50:D.fuga.p); })())   // G3 — la voce d'epoca della fuga di notizia (arco-scandalo): «lettera anonima al ministero» ('50) / «dossier in redazione» (oggi)
     .replace(/%FILO/g, (f&&f.nome) || T('la vicenda'))
     .replace(/%RUOLO/g, (f&&f.ruolo) || '')
-    .replace(/%FIGLIO/g, (typeof figlioNome==='function'?figlioNome(16,32):T('tuo figlio')));
+    .replace(/%FIGLIO/g, (typeof figlioNome==='function'?figlioNome(16,32):T('tuo figlio')))
+    .replace(/%FG\{([^|}]*)\|([^}]*)\}/g, function(m, masc, femm){ return (typeof figlioGenere==='function' && figlioGenere(16,32)==='f') ? femm : masc; })   // PANEL-R4 #11: il testo segue il genere del figlio
+    .replace(/%PG\{([^|}]*)\|([^}]*)\}/g, function(m, masc, femm){ return (S && S.personaggio && S.personaggio.genere==='f') ? femm : masc; });   // PANEL-R4 #11: «da padre / da madre»
   if(f && f.pot && typeof potSub==='function' && typeof potDi==='function'){ const p=potDi(f.pot); if(p) out=potSub(out,p); }   // cantiere paesi reali (Fetta B): l'arco con un VOLTO fissato (es. l'aggressione) risolve %POTdet/%POTdi… dalla potenza del filo
   return out;
 }
@@ -12819,6 +12835,7 @@ function genAgenda(first){
   genAgendaRamo(first);
   AGENDA_SOLO_MESE=!!(first || AG_SOLO);    // L270-2: il segno del mese per l'agenda (transitorio)
   if(!(first || AG_SOLO)) codaAgenda();      // primo mese e mesi-setpiece: nessuna coda
+  if(LAMPO && lampoMazzoVivo()) lampoMazzoAgenda(first);   // PANEL-R4 #6: il mazzo fisso della sfida (fuori dalla sfida LAMPO è null: niente)
   meseSobrioSegna();                         // L262-24: prima del titolo del mese, che gira dopo genAgenda
   if(!MESE_IN_CORSO) luogoTerrNasci();       // L239-5: le carte con `luogo:'terr'` ricevono il loro territorio (niente Math.random); dentro il mese alla fine (advanceMonth)
   if(_pre) segnaPrimaAgenda(_pre);
@@ -13009,7 +13026,11 @@ function resolveItem(idx,ci){
   const it=S.agenda[idx];
   if(it && !it.resolved){ if(typeof suona==='function') suona('tocco'); }   // L95-3: il tocco sull'opzione — qui, dove la scelta si DECIDE
   const prima=(it&&!it.resolved)?fotoEsiti():null;
+  LAMPOR_CARTA=(it && !it.resolved && it.data && it.data.id) ? { id:it.data.id, ci:ci } : null;   // PANEL-R4 #5: transitorio (mai in S), letto solo da lampoRCartaSlancio dentro la sfida
+  const _diario=(typeof LAMPO!=='undefined' && LAMPO && typeof lampoDiarioPrima==='function') ? lampoDiarioPrima(idx,ci) : null;   // PANEL-R4 #10 (fuori dalla sfida: null)
   const r=resolveItemCore(idx,ci);
+  LAMPOR_CARTA=null;   // PANEL-R4 #5
+  if(_diario){ try{ lampoDiarioDopo(_diario); }catch(e){} }   // PANEL-R4 #10
   /* la carta puo essere stata rigenerata (occasioni, salti di livello): si annota solo se e ancora la stessa */
   if(prima && S.agenda && S.agenda[idx]===it && it.resolved) it.esiti=diffEsiti(prima, fotoEsiti());
   /* L95-3: la riga-effetto con i suoi chip: UN suono per scelta, non uno per chip.
@@ -13396,7 +13417,8 @@ function bloccoElettorale(){
 }
 /* Lo slancio di campagna: punta al blocco elettorale del contesto e amplifica ×2 la spinta autorata, perché
    evolvePartiti RIASSORBE gli scossoni (~10%/mese verso l'equilibrio): senza compensazione, 6 mesi varrebbero ~1 punto. */
-function campSlancio(x){ applicaSlancio(bloccoElettorale(), x*2); campSfidante(); }   // L262-2quater: la campagna dello sfidante (sopra logorioMaturato)
+function campSlancio(x){ if(typeof lampoRCartaSlancio==='function' && lampoRCartaSlancio()) return;   /* PANEL-R4 #5: nella sfida con `avvio.regole.carte` la carta di campagna vale i suoi punti di blocco (lampoRCartaValore), non x*2 */
+  applicaSlancio(bloccoElettorale(), x*2); campSfidante(); }   // L262-2quater: la campagna dello sfidante (sopra logorioMaturato)
 /* L218-35 · il suono della promessa: l'effetto `promessa` a ogni promessa (nel gesto è il secondo suono, al posto dell'esito), la voce
    `voce-promessa` solo alla PRIMA promessa della campagna, dedotta da S.promesseCampagna PRIMA della scrittura (nessuna promessa negli
    ultimi 6 mesi, la lunghezza della stagione: le promesse della campagna prima restano per la resa dei conti ma sono più vecchie).
@@ -13937,6 +13959,94 @@ function generaOnde(sistema, vero){
   }
   return onde;
 }
+/* ================================================================================================================
+   PANEL-R4 #9 — THE UNCERTAIN NIGHT (challenges only: LAMPO, national night, parliamentary, with a coalition bloc).
+   THE GOLDEN RULE STANDS: the result is computed once (NOTTE.vero) and nothing here changes it; the last wave is still the truth.
+   Only the ORDER and the UNCERTAINTY of the reveal change:
+   · the exit poll (wave 0) and the first projections (wave 1) are shown as a RANGE of seats (centre ± NOTTE_FORBICE), not a figure;
+   · the centre of each wave is off the truth by a bounded error (exit poll ±3.5 hundredths of the house, projections ±2, the
+     sections from the territories ±2, the nearly-final data ±0.8), so a lead can be shown on the wrong side and then turn;
+   · in a close race (true margin within 3 hundredths: 12 seats of 400) one wave of the count ALWAYS shows the other side ahead
+     (the sections from the territories; within 1 hundredth it may be the nearly-final data instead), then the count turns;
+   · the eve-of-vote line (renderAttesa) no longer reads the frozen result: it gives a poll range whose centre can be up to 5
+     hundredths off, so «ahead in the polls» is not the result.
+   No Math.random: the errors come from a private generator seeded with the result itself (lampoRng on a hash of the frozen
+   seats, the date and the challenge), so the game's own random stream is untouched and a re-render shows the same night.
+   Transient: NOTTE.inc = { c:[centres, hundredths], w:NOTTE_FORBICE, vB }; nothing in S.
+   ================================================================================================================ */
+const NOTTE_FORBICE=[4, 2.5, 0, 0, 0];
+function incertaAttiva(sistema){ return !!(typeof LAMPO!=='undefined' && LAMPO && sistema==='parlamentare' && !notteSenzaCoalizione()); }
+function notteIncerta(){ return !!(NOTTE && NOTTE.inc && (!NOTTE.tipo || NOTTE.tipo==='nazionale')); }
+function incertaRng(vero, sale){
+  var ids=Object.keys(vero.seggi||{}).sort(), s=sale+'|'+((LAMPO && LAMPO.id)||'')+'|'+S.year+'|'+S.month+'|'+ids.map(function(id){ return id+':'+vero.seggi[id]; }).join(',');
+  return lampoRng(lampoSemeGiorno(s));
+}
+function incertaBlocco(vero){ return bloccoNotte().reduce(function(s,id){ return s+(vero.seggi[id]||0); },0); }
+/* pure: the five centres for a true bloc quota vB (hundredths; the line is 50) from a generator rnd() in [0,1) */
+function incertaCammino(vB, rnd){
+  var u=function(a){ return (rnd()*2-1)*a; }, s=(vB>=50)?1:-1, a=Math.abs(vB-50);
+  var c=[vB+u(3.5), vB+u(2), vB+u(2), vB+u(0.8), vB], r1=rnd(), r2=rnd();
+  if(a<=3){ var k=(a<=1 && r1<0.5) ? 3 : 2; c[k]=50-s*(0.6+r2*1.2)-(s<0?0:0.001); }   // the count shows the other side ahead once, then turns
+  return c.map(function(x){ return clamp(x, 0, 100); });
+}
+function incertaLato(c){ return Math.round(c)>=50 ? 1 : -1; }
+/* how many times the shown lead changes side from the exit poll to the declaration (for the measure and the narration) */
+function incertaCambi(c){ var n=0; for(var k=1;k<c.length;k++) if(incertaLato(c[k])!==incertaLato(c[k-1])) n++; return n; }
+function notteIncertaApplica(N){
+  if(!N || N.tipo || !incertaAttiva(N.sistema)) return;
+  var vB=incertaBlocco(N.vero), c=incertaCammino(vB, incertaRng(N.vero, 'notte')), bloc=bloccoNotte();
+  for(var k=0;k<N.onde.length-1;k++) N.onde[k]=spostaBlocco(N.onde[k], bloc, clamp(Math.round(c[k]), 0, 100));   // the last wave is the truth and is not touched
+  N.inc={ c:c, w:NOTTE_FORBICE, vB:vB };
+}
+/* a bloc quota in hundredths as real seats, on the same side of the majority line as the quota */
+function forbiceSeggi(q, NT){ var maj=maggioranzaVera(NT), n=Math.round(clamp(q,0,100)*NT/100); return q>=50 ? Math.max(maj, n) : Math.min(maj-1, n); }
+function forbiceOra(){ var I=NOTTE.inc, k=NOTTE.stadio, w=I.w[k]||0; return w>0 ? { lo:I.c[k]-w, hi:I.c[k]+w, c:I.c[k] } : null; }
+/* the eve of the vote: a poll range, not the result */
+function vigiliaForbice(vero){
+  var vB=incertaBlocco(vero), rnd=incertaRng(vero, 'vigilia'), c=clamp(vB+(rnd()*2-1)*5, 4, 96), NT=totaleAula(S.year);
+  var lo=forbiceSeggi(c-4, NT), hi=forbiceSeggi(c+4, NT), maj=maggioranzaVera(NT);
+  var coda = (c-4>=50) ? T('Sei davanti, ma i sondaggi hanno già sbagliato.') : ((c+4<50) ? T('Sei indietro, ma i sondaggi hanno già sbagliato.') : T('La maggioranza è dentro la forbice: tutto aperto.'));
+  return T('Gli ultimi sondaggi danno il tuo blocco tra %A e %B seggi: ne servono %M.').replace('%A', lo).replace('%B', hi).replace('%M', maj)+' '+coda;
+}
+/* the narration of waves 0-3, from what the screen shows (never from the frozen result); the declaration keeps the line of before */
+function notteNarrIncerta(stadio){
+  var I=NOTTE.inc, n=notteRiga().sd.length; if(stadio>=n-1) return null;
+  var NT=totaleAula(S.year), maj=maggioranzaVera(NT), c=I.c[stadio], w=I.w[stadio]||0;
+  if(w>0){
+    var su=(c-w>=50), giu=(c+w<50);
+    if(stadio===0){ var ex=notteExitPollVero();
+      return su ? T(ex?'Le urne si chiudono. L\'exit poll mette il tuo blocco sopra la maggioranza: è solo un exit poll.':'Le urne si chiudono. Le prime stime mettono il tuo blocco sopra la maggioranza: sono solo stime.')
+        : (giu ? T(ex?'Le urne si chiudono. L\'exit poll mette il tuo blocco sotto la maggioranza: è solo un exit poll.':'Le urne si chiudono. Le prime stime mettono il tuo blocco sotto la maggioranza: sono solo stime.')
+               : T(ex?'Le urne si chiudono. La forbice dell\'exit poll sta a cavallo della maggioranza: nulla è deciso.':'Le urne si chiudono. La forbice delle prime stime sta a cavallo della maggioranza: nulla è deciso.')); }
+    return su ? T('Le prime proiezioni stringono la forbice: per ora sei sopra la maggioranza.')
+      : (giu ? T('Le prime proiezioni stringono la forbice: per ora sei sotto la maggioranza.') : T('Le prime proiezioni stringono la forbice, ma la maggioranza è ancora dentro.'));
+  }
+  var seggi=forbiceSeggi(Math.round(c), NT), d=seggi-maj, girato=incertaLato(c)!==incertaLato(I.c[stadio-1]);
+  var quanto = d>=0 ? T('%N sopra la maggioranza').replace('%N', d) : T('%N sotto la maggioranza').replace('%N', -d);
+  if(stadio===2) return (girato ? T(d>=0?'Arrivano le sezioni dai territori e lo spoglio gira: ora sei davanti.':'Arrivano le sezioni dai territori e lo spoglio gira: ora sei dietro.')
+      : T(d>=0?'Arrivano le sezioni dai territori: sei davanti.':'Arrivano le sezioni dai territori: sei dietro.'))+' <span class="mono">('+quanto+')</span>';
+  return (girato ? T(d>=0?'A scrutinio quasi completo lo spoglio gira ancora: sei davanti.':'A scrutinio quasi completo lo spoglio gira ancora: sei dietro.')
+      : (Math.abs(d)<=Math.round(NT*0.02) ? T('A scrutinio quasi completo si decide sezione per sezione.') : T(d>=0?'A scrutinio quasi completo sei davanti.':'A scrutinio quasi completo sei dietro.')))+' <span class="mono">('+quanto+')</span>';
+}
+/* waves 0 and 1: the panel with RANGES. Same rows and bars as notteSeggi (the bars still count from the wave before), but the bloc
+   is a band between two figures against the majority line and every party has a range, not a number. */
+function notteSeggiForbice(shown, compatto){
+  const F=forbiceOra(), ps=PAESE.partiti, bloc=bloccoNotte(), NT=totaleAula(S.year), NV=seggiVeri(shown, NT, bloc), maj=maggioranzaVera(NT);
+  const lo=forbiceSeggi(F.lo, NT), hi=forbiceSeggi(F.hi, NT), su=F.lo>=50, giu=F.hi<50;
+  const rp=function(p){ return Math.max(2, Math.round((F.hi-F.lo)/2*NT/100*((shown[p.id]||0)>=10?0.45:0.25))); };
+  const sorted=[...ps].sort((a,b)=>shown[b.id]-shown[a.id]);
+  const riga=p=>{ const inBloc=bloc.includes(p.id), me=p.id===S.partito, r=rp(p);
+    return `<div style="padding:${compatto?3:5}px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:${me?700:500}">${T(p.nome)}${me?(' <span class="chip" style="background:var(--acc-bg);color:var(--acc-ink)">'+T('tu')+'</span>'):''}</span><span class="mono val">${Math.max(0,(NV[p.id]||0)-r)}–${(NV[p.id]||0)+r}</span></div>
+      <div class="bar">${fillI('notte:seg:'+p.id, clamp(shown[p.id],2,100), inBloc?'var(--acc)':'var(--mut2)')}</div></div>`; };
+  const nessuno=compatto && !!NOTTE.pannello;
+  const primi=compatto ? (nessuno ? [] : sorted.filter((p,k)=>k<4 || p.id===S.partito)) : sorted, altri=compatto ? sorted.filter(p=>primi.indexOf(p)<0) : [];
+  const rows=primi.map(riga).join('')+(altri.length ? `<details class="notte-tutti"${NOTTE.tutti?' open':''} ontoggle="if(NOTTE) NOTTE.tutti=this.open"><summary>${T('Tutti i partiti')} (${altri.length})</summary>${altri.map(riga).join('')}</details>` : '');
+  const stato=su ? T('sopra la maggioranza') : (giu ? T('sotto la maggioranza') : T('a cavallo della maggioranza'));
+  const a=clamp(F.lo,0,100), b=clamp(F.hi,0,100);
+  return `<div class="mtext">${T('Il tuo blocco:')} <b class="mono val" style="color:${su?'var(--pos)':'var(--acc)'};font-size:17px">${lo}–${hi}</b> ${T('seggi su %T').replace('%T',NT)} <small style="color:var(--mut2)">${T('(servono %M)').replace('%M',maj)}</small> · <span style="color:var(--txt2)">${stato}</span>
+      <div class="bar notte-forbice" style="position:relative;margin-top:8px"><i style="position:absolute;left:${a}%;width:${Math.max(1,b-a)}%;top:0;bottom:0;background:${su?'var(--pos)':'var(--acc)'};opacity:.9"></i>${tacca50()}</div></div>
+    <div style="padding:0 18px 6px">${rows}</div>`;
+}
 function tacca50(){ return '<span style="position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--neg);opacity:.55"></span>'; }
 /* L'EXIT POLL SALE DA ZERO: semina UIVALS a 0 per le barre della notte, così il primo stadio anima dal vuoto
    (gli stadi successivi partono già dal valore precedente, via playAnims). Solo transform → 60fps, GPU.
@@ -13976,12 +14086,14 @@ function sforzoIniziale(){ const pl=(S.potereLocale!=null)?S.potereLocale:50; re
 function campSforzo(){ if(!inCampagna()) return 0; if(!S.campNaz) S.campNaz={piazza:0,promMantenuta:false,n:0}; if(S.campNaz.sforzo==null){ S.campNaz.sforzo=sforzoIniziale(); S.campNaz.sforzo0=S.campNaz.sforzo; S.campNaz.speso={}; if(typeof parla==='function') parla(voceGesto('comizio', 'voce-campagna'));   /* L248-5bis: il comizio d'apertura nello strato · L218-6: si apre la campagna (C18), una volta per campagna */ S.log.unshift({t:T('Campagna sul territorio'), x:T('La campagna è aperta: hai %N punti di sforzo da spendere sulla mappa entro %M mesi. Quelli non spesi si perdono.').replace('%N',S.campNaz.sforzo).replace('%M',mesiAllaFine())}); } return S.campNaz.sforzo; }
 function tipoTerritorio(i){ const TE=PAESE.territori[i], t=S.territori[i]||{}; const tuo=compatibile(t.partito, mioPartito().asse, S.partito, i); const L=Math.abs(TE.lean); if(L>=2) return tuo?'roccaforte':'avversario'; return tuo?'bilico':'bilico'; }
 function costoInvestimento(i){ const tipo=tipoTerritorio(i); let c=(tipo==='avversario')?2:1; if(tipo==='avversario' && (S.potereLocale||0)>=60) c=1; return c; }
-function ritornoInvestimento(i){ const tipo=tipoTerritorio(i); const base=(tipo==='roccaforte')?4:(tipo==='bilico'?10:6); return base + ((S.potereLocale||0)>=60?2:0); }
+function ritornoInvestimento(i){ const tipo=tipoTerritorio(i); const base=(tipo==='roccaforte')?4:(tipo==='bilico'?10:6); const r0=base + ((S.potereLocale||0)>=60?2:0);
+  return (typeof lampoRTerraFattore==='function') ? r0*lampoRTerraFattore(i) : r0; }   // PANEL-R4 #5: nella sfida ogni ritorno sulla stessa area rende la metà del precedente (fattore 1 fuori dalla sfida)
 function investiTerritorio(i){
   if(!inCampagna()) return; const sf=campSforzo(); const c=costoInvestimento(i); if(sf<c) return;
   if(typeof suona==='function') suona('mappa');   // L95-3: il tocco che investe davvero su un territorio (dopo i controlli: un tocco a vuoto non suona)
   S.campNaz.sforzo=sf-c; S.campNaz.speso[i]=(S.campNaz.speso[i]||0)+c;
-  const t=S.territori[i]; t.spinta=(t.spinta||0)+ritornoInvestimento(i);
+  const t=S.territori[i];
+  if(!(typeof lampoRTerraInvesti==='function' && lampoRTerraInvesti(i))) t.spinta=(t.spinta||0)+ritornoInvestimento(i);   // PANEL-R4 #5: nella sfida la spinta non si accumula per la vigilia, matura nei sondaggi in tre mesi (lampoRTerraInvesti)
   if(tipoTerritorio(i)==='avversario') repd(1);   // il terreno avversario paga in prestigio anche quando perdi
   S.decisioniScadenza=(S.decisioniScadenza||0)+1;   // la misura del cantiere: decisioni a scadenza originate da una scheda
   const TE=PAESE.territori[i];
@@ -14110,9 +14222,10 @@ function urnaVero(){
 function renderAttesa(){
   if(!ATTESA) return;
   const mg=calcMargineEsito(ATTESA.sistema, ATTESA.vero);
-  const clima = T(mg.m>=8 ? 'I sondaggi della vigilia ti danno in vantaggio.'
+  let clima = T(mg.m>=8 ? 'I sondaggi della vigilia ti danno in vantaggio.'
               : (mg.m<=-8 ? 'I sondaggi della vigilia ti danno a rincorrere.'
                           : 'I sondaggi della vigilia danno un testa a testa: tutto aperto.'));
+  try{ if(incertaAttiva(ATTESA.sistema)) clima=vigiliaForbice(ATTESA.vero); }catch(e){}   // PANEL-R4 #9: in a challenge the eve gives a poll range, never the frozen result
   const opts=(typeof MOSSE_CHIUSURA!=='undefined'?MOSSE_CHIUSURA:[]).map(function(m,i){
     if(m.cond && !m.cond()) return '';   // Cantiere C: le chiusure SBLOCCABILI compaiono solo se la condotta le ha guadagnate (indici originali preservati per chiudiCampagna(i))
     return `<button class="opt" onclick="chiudiCampagna(${i})"><span class="ol">${T(m.l)}</span><span class="oe">${T(m.e)}</span></button>`; }).join('');
@@ -14133,7 +14246,7 @@ function stakesPersonali(){
   const mw=S.mandatesWon||0, anni=Math.max(1,S.year-(S.annoInizio||2025));
   if(S.opposizione) return T('Dopo la traversata all\'opposizione, torni a giocarti tutto.');
   if(mw>=3) return T('Dopo %N mandati, rimetti in palio la tua storia.').replace('%N',mw);
-  if(mw>=1) return T('Il paese giudica i tuoi anni al governo.');
+  if(mw>=1 || (LAMPO && lampoCampagna())) return T('Il paese giudica i tuoi anni al governo.');   // PANEL-R4 #11: nella sfida sei il capo del governo uscente, non alla «prima vera prova»
   return T('La tua prima vera prova davanti alle urne.');
 }
 function avviaNotte(){
@@ -14141,6 +14254,7 @@ function avviaNotte(){
   if(ATTESA){ sistema=ATTESA.sistema; vero=ATTESA.vero; ATTESA=null; }   // usa il VERO congelato nell'attesa (non ricalcola: la chiusura non lo tocca)
   else { const u=urnaVero(); sistema=u.sistema; vero=u.vero; }         // fallback (chiamata diretta): congela ora (L251-3: urnaVero, lo stesso calcolo di avviaAttesa)
   NOTTE={ sistema:sistema, vero:vero, stadio:0, onde:generaOnde(sistema, vero), dich:null, saltata:false, timer:null };
+  try{ notteIncertaApplica(NOTTE); }catch(e){ NOTTE.inc=null; }   // PANEL-R4 #9: in a challenge the reveal is uncertain (ranges, a count that can turn); the result is not touched
   NOTTE_TERR=null; try{ notteTerritori(NOTTE); }catch(e){ NOTTE.cambiTerr=null; NOTTE.pienoTerr=null; }   // L239-3: i territori si decidono qui, dopo le onde (D-M2), e si applicano al clic dell'esito
   try{ seedNotteAnim(); }catch(e){}   // l'exit poll sale da zero; le tappe successive partono dalla precedente
   if(typeof suona==='function') suona('urne');   // L95-3: il brusio dello spoglio, in loop fino alla proclamazione
@@ -14181,7 +14295,7 @@ function notteSuonoOndata(){
   const sorpasso=(ora>=0)!==(prima>=0), eff=sorpasso ? 'spoglio-sorpasso' : 'spoglio-ondata';
   if(typeof suona==='function') suona(eff);
   let v=null;
-  if(!NOTTE.voceSpoglio && ora!==0 && typeof parla==='function' && !(typeof voceInCorso==='function' && voceInCorso())){
+  if(!NOTTE.voceSpoglio && ora!==0 && typeof parla==='function' && !(typeof voceInCorso==='function' && voceInCorso()) && !(notteIncerta() && NOTTE.inc.w[k]>0)){   // PANEL-R4 #9: no «we are ahead» while the screen shows a range
     v = ora>0 ? 'voce-spoglio-testa' : 'voce-spoglio-rimonta';
     NOTTE.voceSpoglio=v; parla(v);
   }
@@ -14679,6 +14793,7 @@ function applicaMargineBio(mg){
    già scritta), che converge sul verdetto. Calcolata dal `vero` congelato → onesta, mai una sorpresa contraddittoria. */
 function notteNarr(stadio){
   if(!NOTTE) return '';
+  if(notteIncerta()){ const ni=notteNarrIncerta(stadio); if(ni!=null) return ni; }   // PANEL-R4 #9: waves 0-3 of a challenge speak of what the screen shows
   const mv=calcMargineEsito(NOTTE.sistema, NOTTE.vero), sc=notteNarrScarto(stadio, null);   // L261-5: prima della proclamazione la lettura della barra
   const mg= sc==null ? mv : { m:sc, win:sc>=0, tag:mv.tag }, serrato=Math.abs(mg.m)<4;
   if(stadio===0 && !notteExitPollVero()) return serrato?T('Le urne si chiudono. Le prime stime danno un equilibrio perfetto: nulla è deciso.')   // L261-9
@@ -14834,6 +14949,7 @@ function notteMovimento(scN, ultima){
 /* Parlamentare: barre per-partito col rumore, RI-NORMALIZZATE a 100 coi resti (lo spoglio rispetta la somma 100);
    riga grossa "Il tuo blocco: N seggi" con la tacca del 50. Alla proclamazione (sd 0) i seggi sono esatti. */
 function notteSeggi(shown, ultima, compatto){
+  if(notteIncerta() && !ultima && forbiceOra()) return notteSeggiForbice(shown, compatto);   // PANEL-R4 #9: exit poll and first projections as ranges
   const ps=PAESE.partiti;
   const sd=ultima?0:1;   // solo per l'emiciclo finale (compat: la vecchia firma usava sd)
   /* F4 — il blocco mostrato è quello che DECIDE: nel '53 con la legge approvata è l'APPARENTAMENTO (bloccoElettorale),
@@ -14910,6 +15026,7 @@ function pescaTelefonata(){
   var pool=F1_TELEFONATE.filter(function(t){
     return (typeof eraVivaT!=='function' || eraVivaT(t)) && (!t.paese || S.paese===t.paese) && (!t.cond || t.cond());
   });
+  if(LAMPO && lampoMazzoVivo()) pool=pool.filter(function(t){ return lampoMazzoAmmette('tel:'+t.id); });   // PANEL-R4 #6: solo le telefonate del mazzo
   if(!pool.length) return null;
   return (typeof pescaBag==='function') ? pescaBag('tel|'+((S&&S.era)||'p'), pool) : pool[0];
 }
@@ -14950,6 +15067,7 @@ function telTicSpento(){
 }
 function armaTimerTel(){
   if(!TEL) return; stopTimerTel();
+  if(LAMPO && lampoMazzoVivo()) return;   // PANEL-R4 #6: nella sfida col mazzo fisso la telefonata aspetta (nessun conto alla rovescia)
   if(typeof F1_TIMER==='undefined' || !F1_TIMER) return;   // timer in prova: spento → la chiamata aspetta, nessuno scadere
   if(TEL.missed) return;                                    // la schermata «hai lasciato squillare» non riparte
   TEL.timer=setTimeout(function(){ if(TEL && !TEL.missed) scadeTel(); }, (typeof F1_TIMER_MS!=='undefined'?F1_TIMER_MS:13000));
@@ -14965,7 +15083,7 @@ function apriTelefonata(){
 function renderTelefonata(){
   if(!TEL) return; var def=TEL.def;
   var dur=(typeof F1_TIMER_MS!=='undefined'?F1_TIMER_MS:13000);
-  var barra=(typeof F1_TIMER!=='undefined' && F1_TIMER)
+  var barra=(typeof F1_TIMER!=='undefined' && F1_TIMER && !(LAMPO && lampoMazzoVivo()))   // PANEL-R4 #6: senza timer, senza barra
     ? `<div class="telbar" aria-hidden="true"><i style="--teldur:${dur}ms"></i></div>` : '';
   var scT=(typeof scenaTelefono==='function')?scenaTelefono(TEL.missed):null;   // L191-2: il telefono del decennio (telefonoEpoca, ui.js) / corridoio (chiamata chiusa)
   var scImgT=scenaMomentoHtml(scT);   // L127-1: immagine + clip, le regole delle carte
@@ -15151,7 +15269,7 @@ function renderTrattativa(){
     <div class="mtext">${mgFrase}${T('Servono <b>%M seggi</b> su %T. La tua coalizione ha').replace('%M',maggioranzaVera(TT)).replace('%T',TT)} <b class="mono" style="color:${reached?'var(--pos)':'var(--acc)'}">${totV}</b> ${T('seggi')}${cb?` <b class="mono" style="color:${cb>=0?'var(--pos)':'var(--neg)'}">${cb>=0?'+':''}${cbV}</b> ${T('dalla credibilità')} → <b class="mono">${Math.round(effV)}</b>`:''}.
       <div class="bar" style="margin-top:8px"><i style="width:${clamp(eff,2,100)}%;background:${reached?'var(--pos)':'var(--acc)'}"></i></div>${trattativaSenatoRiga(COAL.membri)}</div>
     <div style="padding:0 18px">${memberRows}</div>
-    ${comp.length?`<div class="mtext" style="padding-bottom:4px">${T('Partiti compatibili da imbarcare (|asse|≤1):')}</div>`:''}
+    ${comp.length?`<div class="mtext" style="padding-bottom:4px">${T('Partiti abbastanza vicini alla tua linea da entrare nel governo:')   /* PANEL-R4 #11: via «(|asse|≤1)» */}</div>`:''}
     <div class="choices">${addRows}${action}</div>`;
   document.getElementById('ov').classList.add('on');
 }
@@ -15367,6 +15485,7 @@ function confirmRinnovo(){
    `probSfiducia` non viene proprio invocata. Misurato: 0 chiamate in 120 mesi sulla linea italiana.
    ================================================================================================================ */
 function probSfiducia(){
+  if(typeof lampoRRegole==='function' && lampoRRegole() && lampoRRegole().sfiducia===false && lampoCampagna()) return 0;   // PANEL-R4 #4: nella sfida che lo dichiara (avvio.regole.sfiducia:false — oggi solo it_gov) nessun tiro di sfiducia: finisce alle urne a scadenza, mai per un dado che il giocatore non vede. Le altre sfide restano com'erano.
   /* L250-9 · parlamentarismo negativo: con l'appoggio esterno che porta a 50 nessun tiro; senza, solo se un blocco avverso vero c'è */
   if(PAESE.minoranzaNorma && S.seggi){ if(minoranzaSostenuta()) return 0; if(bloccoAvverso().seggi<50) return 0; }
   const D=dif(), m=S.mesiMinoranza||0, c=S.ind.consenso;
@@ -16270,7 +16389,7 @@ function governoEventDa(idx){
 function credBonus(){ return S.opposizione ? (S.credibilita-50)*0.1 : 0; }
 
 /* ===== Leggi (riforme on/off, distinte dalle politiche a cursore) ===== */
-function leggiDelPaese(){ return (typeof LEGGI==='undefined')?[]:LEGGI.filter(L=> (!L.paesi || L.paesi.indexOf(S.paese)>-1) && (typeof eraVivaT!=='function' || eraVivaT(L))); }   // Build B: eraVivaT (default universale) — le leggi moderne (matrimonio/droghe/reddito_citt…) non compaiono nel '50
+function leggiDelPaese(){ return (typeof LEGGI==='undefined')?[]:LEGGI.filter(L=> (!L.paesi || L.paesi.indexOf(S.paese)>-1) && (typeof eraVivaT!=='function' || eraVivaT(L)) && !(typeof lampoRLeggeEsclusa==='function' && lampoRLeggeEsclusa(L.id))/* PANEL-R4 #7 */); }   // Build B: eraVivaT (default universale) — le leggi moderne (matrimonio/droghe/reddito_citt…) non compaiono nel '50
 /* Approva/abroga una legge: paga gli RP, applica gli effetti, fa reagire la coalizione. */
 function setLegge(id, gesto){   // L248-5bis: `gesto` = il tocco del giocatore (il bottone della scheda Leggi); il banco (leggiBanco) chiama senza
   if(S.opposizione) return;                                            // all'opposizione non si legifera
@@ -16504,9 +16623,26 @@ const LAMPO_SCENARI=[
     avvio:{ forze:{ de_spd:5.5, de_cdu:-5.5 } } },
   { id:'it_gov', formato:'campagna', paese:'italia', scenario:'presente', lato:'governo', partito:'it_fi', mesi:12, minuti:12, valuta:'campagna',
     titolo:'Italia: l\'ultimo anno', luogo:'Italia, oggi · al governo',
-    situazione:'Guidi un governo di centro-destra all\'ultimo anno della legislatura. La coalizione tiene, ma il campo avversario si è unito e i sondaggi danno i due blocchi a un passo.',
-    obiettivo:'Vinci le elezioni fra dodici mesi.', stelle:LAMPO_STELLE_CAMPAGNA,
-    avvio:{ forze:{ it_pd:8, it_fdi:-8 }, coalizione:['it_fdi','it_lega'] } },
+    situazione:'Guidi un governo di centro-destra all\'ultimo anno della legislatura. La coalizione tiene e in Parlamento hai i numeri, ma il campo avversario si è unito e il vento è dalla sua parte: mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno perdi.',   // PANEL-R4 #3
+    obiettivo:'Vinci le elezioni fra dodici mesi.', stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 212 seggi su 400', 'Vinci con almeno 224 seggi su 400'],   // PANEL-R4 #5: le soglie di regole.stelle [3,6] sono centesimi dell'aula sopra la metà: 53% e 56% dei 400 seggi della Camera (integr.: scritte in seggi, come lo schermo)
+    /* PANEL-R4 #3 · la partenza: maggioranza vera (51 seggi su 100: forze ∓1 invece di ∓8, quindi `S.minoranza` è falsa e «la coalizione
+       tiene» è vero), e il vento contro: le àncore della molla 20 punti (18 prima della fusione) sotto la forza d'avvio per il blocco (tutti sul primo alleato) e
+       10+10 sopra per i due avversari maggiori. `regole.rimpasto:false`: la carta «Rifare il governo» non si offre. Misure in impl/core.md. */
+    avvio:{ forze:{ it_pd:1, it_fdi:-1 }, ancore:{ it_pd:10, it_m5s:10, it_fdi:-20 }, coalizione:['it_fdi','it_lega'],   // PANEL-R4 #5 (integr.): àncore da 18 a 20 punti dopo la fusione (mazzo fisso, cinque carte di campagna, ordine delle scelte): misure in TEST-REPORT-STAGE1.md
+      /* PANEL-R4 #7 · nel presente della sfida i partiti hanno etichette generiche (decisione 1 del verdetto; bozza in work3/legal/annex.md §4):
+         valgono ovunque si stampi p.nome, notte elettorale compresa (PAESE è la copia della sfida). L'inglese è in lang-en.js.
+         `leggiNo`: la pena di morte esce dal mazzo delle leggi della sfida (leggiDelPaese). */
+      nomi:{ it_fdi:'Destra nazionale', it_pd:'Democratici progressisti', it_m5s:'Movimento dei cittadini', it_fi:'Centrodestra liberale', it_lega:'Federalisti', it_azione:'Centro riformista' },
+      leggiNo:['pena_morte'],
+      /* PANEL-R4 #5 (integr.) · la posizione delle scelte. Carte di campagna: nei dati la prima scelta era la migliore su 5 carte su 7 (misura:
+         .claude/ordine-opzioni.js, 40 semi). Con «Il grande comizio» scambiata: nettamente migliore la prima su 2 (TV, attacco), la seconda su 2
+         (comizio, conti), le altre tre quasi pari — nessuna posizione è favorita nel complesso. Solo nella sfida (lampoMazzoOrdina). */
+      ordine:{ cn_piazza:[1,0],
+        /* le carte di governo: nei dati la prima scelta era la più gentile col consenso su 40 carte su 62 (65%). Nove scambiate — quattro dove la prima
+           era anche la migliore per la coalizione, cinque dove non lo era — portano le due misure vicino a metà. */
+        energia:[1,0], anziani:[1,0], agricoltori:[1,0], grandeopera:[1,0], industria:[1,0], sciopero:[1,0], reddito:[1,0], salariomin:[1,0], precari_scuola:[1,0] },
+      /* PANEL-R4 #5 · le regole della sfida (il blocco «LE REGOLE DELLA SFIDA» più sotto); ogni numero ha la sua misura in impl/core.md */
+      regole:{ rimpasto:false, sfiducia:false, sondaggi:{ amp:1.8 }, carte:true, terra:{ mesi:3, ripeti:0.5 }, deficit:{ soglia:5, k:3 }, stelle:[3,6] } } },
   { id:'fr_gov', formato:'campagna', paese:'francia', scenario:'presente', lato:'governo', partito:'fr_ren', mesi:12, minuti:12, valuta:'campagna',
     titolo:'Francia: la successione', luogo:'Francia, oggi · al governo',
     situazione:'Guidi il partito di centro che governa dall\'Eliseo. Fra dodici mesi c\'è la presidenziale, e al ballottaggio ti aspetta la destra nazionale, avanti nei sondaggi.',
@@ -16611,7 +16747,8 @@ const LAMPO_VALUTE={
      parità di stelle) */
   campagna:function(mg){ if(!mg) return { stelle:0, punti:0, riga:'' };
     var perso=(mg.tag==='sconfittaMisura' || mg.tag==='sconfittaNetta' || mg.tag==='valanga');
-    var st=perso ? 0 : (mg.m>=5 ? 3 : (mg.m>=2 ? 2 : 1));
+    var sg=(typeof lampoRRegole==='function' && lampoRRegole() && lampoRRegole().stelle) || [2,5];   // PANEL-R4 #5: le soglie della sfida (avvio.regole.stelle), 2/5 senza
+    var st=perso ? 0 : (mg.m>=sg[1] ? 3 : (mg.m>=sg[0] ? 2 : 1));
     return { stelle:st, punti:mg.m, riga:T('Margine: %M punti').replace('%M', (mg.m>0 ? '+' : '')+mg.m) }; },
   /* L251-5 · la crisi da risolvere: ★★★ chiusa senza aver toccato l'ultimatum · ★★ chiusa · ★ aperta al 12° mese senza ultimatum
      respinto · 0 con l'ultimatum respinto (e con ogni gameOver, in gameOver). punti = i mesi rimasti alla chiusura (0 se aperta):
@@ -16661,6 +16798,7 @@ function lampoAvvia(def, giorno){
     if(typeof assegnaVoltiGruppo==='function'){ mins.forEach(function(m){ m.rit=null; }); assegnaVoltiGruppo(mins); }
     startGame(mins); }
   LAMPO.mese0=lampoMeseAss(); LAMPO.c0=S.ind.consenso;
+  if(typeof lampoRAvvio==='function') lampoRAvvio(def);   // PANEL-R4 #3 #5: lo stato della sfida con `avvio.regole` (niente senza il campo)
   if(def.valuta==='crisi') lampoCrisiAvvio(def);   // L251-5: la crisi è aperta al mese 0
   render();
   /* L251-4 (⚠ 4 di L251-3) · la sfida da una porta mostra le clip della porta, come la carriera che parte da lì (storiciPorta):
@@ -16725,11 +16863,20 @@ function lampoChiudi(){
 function lampoCampagna(){ var d=LAMPO && lampoDef(LAMPO.id); return !!(d && d.valuta==='campagna'); }   // la campagna lampo vera (non la prova della cornice, che è formato 'campagna' con la sua valuta)
 function lampoPaeseAvvio(def){
   var f=(def.avvio && def.avvio.forze) || {}, ks=Object.keys(f).filter(function(k){ return f[k]; });
-  if(!ks.length) return;
+  // PANEL-R4 #2 · due campi in più su `avvio`, letti solo qui e scritti solo sulla COPIA di PAESE (mai PAESI né SCENARI):
+  //   ancore:{id:delta} = punti aggiunti all'àncora della molla (forzaAncora) rispetto alla forza d'avvio: «il vento» dell'anno;
+  //   nomi:{id:'etichetta'} = il nome del partito dentro la sfida (l'italiano è la sorgente, l'inglese in lang-en.js via T(p.nome)).
+  // Senza i due campi la funzione è quella di prima, riga per riga.
+  var a=(def.avvio && def.avvio.ancore) || {}, nm=(def.avvio && def.avvio.nomi) || {};
+  var ka=Object.keys(a).filter(function(k){ return a[k]; }), kn=Object.keys(nm).filter(function(k){ return nm[k]; });
+  if(!ks.length && !ka.length && !kn.length) return;
   PAESE=Object.assign({}, PAESE, { partiti:PAESE.partiti.map(function(p){
-    if(!f[p.id]) return p;
-    var q=Object.assign({}, p, { forza:Math.max(1, Math.round((p.forza+f[p.id])*10)/10) });
-    if(p.forzaAncora!=null) q.forzaAncora=Math.max(1, Math.round((p.forzaAncora+f[p.id])*10)/10);
+    if(!f[p.id] && !a[p.id] && !nm[p.id]) return p;
+    var q=Object.assign({}, p);
+    if(f[p.id]){ q.forza=Math.max(1, Math.round((p.forza+f[p.id])*10)/10);
+      if(p.forzaAncora!=null) q.forzaAncora=Math.max(1, Math.round((p.forzaAncora+f[p.id])*10)/10); }
+    if(a[p.id]) q.forzaAncora=Math.max(1, Math.round(((q.forzaAncora!=null ? q.forzaAncora : q.forza)+a[p.id])*10)/10);
+    if(nm[p.id]) q.nome=nm[p.id];
     return q; }) });
 }
 /* l'urna a scadenza a 12 mesi dal mese d'avvio (il metodo di sonda-l251-1-lampo.js, ma qui, prima di genAgenda): se il mese d'avvio è
@@ -16753,14 +16900,518 @@ function lampoCoalizioneAvvio(){
   render();
   return true;
 }
+/* ================================================================================================================
+   PANEL-R4 #3 #5 · LE REGOLE DELLA SFIDA (`avvio.regole` sulla definizione; oggi solo `it_gov`). Tutto qui dentro è spento
+   senza quel campo: lampoRRegole() rende null fuori da una sfida che lo dichiara, e ogni aggancio nel resto del gioco è
+   `typeof sfidaX==='function' && sfidaX(...)` con ripiego sul valore di prima. Lo stato è S.lampoR (dato puro).
+     regole = {
+       rimpasto:false          la carta «Rifare il governo» non si offre (S.rimpastoOfferto all'avvio)                         (#3)
+       sfiducia:false          nessun tiro casuale di sfiducia nei mesi della sfida (probSfiducia rende 0)                     (#4)
+       sondaggi:{ amp }        a fine mese i sondaggi del blocco si muovono di un passo estratto dal seme della sfida:
+                               (u1+u2−1)·amp punti, triangolare, media zero. Si vede nel sondaggio e in lampoRStoria().        (#5)
+       carte:true              le carte di campagna (cn_*) valgono da 1 a 3 punti di blocco secondo LAMPOR_CARTE: 1 di base,
+                               fino a +2 se la condizione scritta sulla scelta è vera OGGI (gruppi, stampa, conti, sondaggi).  (#5)
+       terra:{ mesi, ripeti }  un punto di sforzo vale ritorno × simbolo(2) × regione(1,5) / 20 punti di blocco, che maturano
+                               in `mesi` rate mensili (quelle non maturate al voto si perdono); ogni ritorno sulla stessa area
+                               rende `ripeti` volte il precedente.                                                             (#5)
+       deficit:{ soglia, k }   ogni punto di deficit oltre `soglia` toglie `k` punti al target di OGNI gruppo (targetGroup).   (#5)
+       stelle:[a,b]            ★★ con margine ≥ a seggi, ★★★ con margine ≥ b (LAMPO_VALUTE.campagna).                          (#5)
+     }
+   Per la UI (sola lettura): lampoRCartaValore(id, ci), lampoRTerraValore(i), lampoRStoria(), lampoRDeficitMalus(), lampoRQuota().
+   ================================================================================================================ */
+let LAMPOR_CARTA=null;   // transitorio: la carta che resolveItem sta risolvendo
+function lampoRRegole(){ if(typeof LAMPO==='undefined' || !LAMPO || typeof S==='undefined' || !S) return null; var d=lampoDef(LAMPO.id); return (d && d.avvio && d.avvio.regole) || null; }
+function lampoRQuota(){ return bloccoNotte().reduce(function(s,id){ return s+((S.forze && S.forze[id])||0); }, 0); }
+function lampoRAvvio(def){
+  var R=def && def.avvio && def.avvio.regole; if(!R || !S) return;
+  S.lampoR={ seme:(Math.floor(Math.random()*4294967296)>>>0)||1, terra:[], volte:{}, storia:[], carte:0, quota:lampoRQuota(), q0:lampoRQuota() };
+  if(R.rimpasto===false) S.rimpastoOfferto=(S.mandate||0);   // #3: nessun alleato gratis a metà anno
+}
+function lampoRDado(){   // mulberry32 sul seme della sfida (S.lampoR.seme): non tocca Math.random
+  var t=(S.lampoR.seme=(S.lampoR.seme+0x6D2B79F5)|0); t=Math.imul(t^(t>>>15), 1|t); t=(t+Math.imul(t^(t>>>7), 61|t))^t; return ((t^(t>>>14))>>>0)/4294967296;
+}
+function lampoRRampa(x, a, b){ return clamp((x-a)/(b-a), 0, 1); }   // 0 sotto a, 1 sopra b (a>b = rampa in discesa)
+/* le condizioni: ognuna rende 0-1 da un numero che lo schermo mostra già (gruppi, stampa, deficit, crescita, sondaggio dei seggi) */
+function lampoRCondizione(se){
+  if(!se) return 0; var k=se[0], a=se[1];
+  if(k==='gruppi'){ var s=0; a.forEach(function(g){ s+=S.groups[g]; }); return lampoRRampa(s/a.length, 46, 58); }
+  if(k==='gruppiVs'){ var m=function(l){ var t=0; l.forEach(function(g){ t+=S.groups[g]; }); return t/l.length; }; return lampoRRampa(m(a)-m(se[2]), -6, 6); }   // il mondo a cui parli ti crede più dell'altro
+  if(k==='non') return 1-lampoRCondizione([a]);
+  if(k==='consenso') return lampoRRampa(S.ind.consenso, 48, 60);
+  if(k==='stampa') return lampoRRampa((S.ind.stampa!=null ? S.ind.stampa : 50), 45, 65);
+  if(k==='conti') return lampoRRampa(S.ind.deficit, 5, 2);
+  if(k==='crescita') return lampoRRampa(S.ind.growth, 0.4, 1.6);
+  if(k==='dietro'){ var q=seggiCoalizione(bloccoNotte(), calcSeggi()); return lampoRRampa(50-q, -3, 3); }
+  if(k==='avanti'){ var q2=seggiCoalizione(bloccoNotte(), calcSeggi()); return lampoRRampa(q2-50, -3, 3); }
+  if(k==='terra'){ return lampoRRampa(Object.keys((S.lampoR && S.lampoR.volte)||{}).length, 0, 4); }
+  return 0;
+}
+const LAMPOR_CARTE={
+  cn_apertura:[ { v:1, piu:2, se:['gruppiVs',['lavoratori','giovani'],['cetomedio','imprenditori']] }, { v:1, piu:2, se:['gruppiVs',['cetomedio','imprenditori'],['lavoratori','giovani']] } ],
+  cn_economia:[ { v:1, piu:2, se:['crescita'] },                            { v:1, piu:2, se:['non','crescita'] } ],
+  cn_promessa:[ { v:1, piu:2, se:['gruppi',['lavoratori']] },               { v:1, piu:2, se:['gruppi',['cetomedio']] },               { v:1, piu:2, se:['gruppi',['pensionati']] } ],
+  cn_attacco: [ { v:1, piu:2, se:['dietro'] },                              { v:1, piu:2, se:['avanti'] } ],
+  cn_piazza:  [ { v:1, piu:2, se:['consenso'] },                            { v:1, piu:2, se:['terra'] } ],
+  cn_visione: [ { v:1, piu:2, se:['gruppiVs',['giovani','lavoratori'],['pensionati','cattolici']] }, { v:1, piu:2, se:['gruppiVs',['pensionati','cattolici'],['giovani','lavoratori']] } ],
+  cn_tv:      [ { v:1, piu:2, se:['stampa'] },                              { v:1, piu:1, se:['avanti'] } ]
+};
+/* i punti di blocco di una scelta di campagna OGGI, arrotondati al mezzo punto: { v, base, piu, se, q } o null fuori dalla sfida */
+function lampoRCartaValore(id, ci){
+  var R=lampoRRegole(); if(!R || !R.carte) return null;
+  var _d=lampoDef(LAMPO.id), _o=_d && _d.avvio && _d.avvio.ordine && _d.avvio.ordine[id];   // PANEL-R4 #5 (integr.): `avvio.ordine` cambia la posizione delle scelte sulla carta; la tabella resta nell'ordine dei dati
+  var c=LAMPOR_CARTE[id] && LAMPOR_CARTE[id][_o ? _o[ci] : ci]; if(!c) return null;
+  var q=lampoRCondizione(c.se), v=Math.round((c.v+(c.piu||0)*q)*2)/2;
+  return { v:v, base:c.v, piu:c.piu||0, se:c.se||null, q:q };
+}
+function lampoRCartaSlancio(){
+  if(!LAMPOR_CARTA) return false; var x=lampoRCartaValore(LAMPOR_CARTA.id, LAMPOR_CARTA.ci); if(!x) return false;
+  var meglio=x.v; try{ (LAMPOR_CARTE[LAMPOR_CARTA.id]||[]).forEach(function(c, ci){ var y=lampoRCartaValore(LAMPOR_CARTA.id, ci); if(y && y.v>meglio) meglio=y.v; }); }catch(e){}   // PANEL-R4 #10 (integr.): quanto valeva la scelta migliore, PRIMA che questa cambi lo stato
+  applicaSlancio(bloccoElettorale(), x.v);
+  if(S.lampoR){ S.lampoR.carte=(S.lampoR.carte||0)+x.v;
+    S.lampoR.cartePrese=(S.lampoR.cartePrese||0)+x.v; S.lampoR.carteMeglio=(S.lampoR.carteMeglio||0)+meglio; S.lampoR.carteN=(S.lampoR.carteN||0)+1; }   // PANEL-R4 #10 (integr.): per la fine della sfida
+  return true;
+}
+/* il territorio: quante volte hai già investito sull'area → il fattore del prossimo ritorno */
+function lampoRTerraFattore(i){ var R=lampoRRegole(); if(!R || !R.terra || !S.lampoR) return 1; return Math.pow(R.terra.ripeti, (S.lampoR.volte[i]||0)); }
+/* i punti di blocco del PROSSIMO punto di sforzo sull'area i: { v, ritorno, simbolo, regione, fattore, mesi, rate (quante ne maturano prima del voto) } */
+function lampoRTerraValore(i){
+  var R=lampoRRegole(); if(!R || !R.terra || !S.lampoR) return null;
+  var TE=PAESE.territori[i], r=ritornoInvestimento(i), ms=TE.simbolo?2:1, mr=(TE.tipo==='regione')?1.5:1;
+  var rate=Math.min(R.terra.mesi, Math.max(0, mesiAllaFine()));
+  return { v:Math.round(r*ms*mr/20*(rate/R.terra.mesi)*100)/100, pieno:Math.round(r*ms*mr/20*100)/100, ritorno:r, simbolo:ms, regione:mr, fattore:lampoRTerraFattore(i), mesi:R.terra.mesi, rate:rate };
+}
+function lampoRTerraInvesti(i){
+  var R=lampoRRegole(); if(!R || !R.terra || !S.lampoR) return false;
+  var x=lampoRTerraValore(i);
+  S.lampoR.terra.push({ i:i, v:x.pieno, rate:R.terra.mesi, fatte:0 });
+  S.lampoR.volte[i]=(S.lampoR.volte[i]||0)+1;
+  return true;
+}
+/* a fine mese, dopo la molla delle forze (evolvePartiti, model.js): le rate del territorio e il passo dei sondaggi; poi il registro del mese */
+function lampoRMeseForze(){
+  var R=lampoRRegole(); if(!R || !S.lampoR || !S.forze) return;
+  var prev=S.forzePrev, ids=bloccoNotte(), terra=0, caso=0;
+  if(R.terra) S.lampoR.terra.forEach(function(x){ if(x.fatte<x.rate){ terra+=x.v/x.rate; x.fatte++; } });
+  if(R.sondaggi) caso=(lampoRDado()+lampoRDado()-1)*R.sondaggi.amp;
+  if(terra+caso) applicaSlancio(ids, terra+caso);
+  S.forzePrev=prev;   // le frecce del mese confrontano col mese prima, come sempre
+  var q=lampoRQuota(), q0=(S.lampoR.quota!=null) ? S.lampoR.quota : q, carte=S.lampoR.carte||0, r1=function(x){ return Math.round(x*10)/10; }, sg=function(x){ var y=r1(x); return (y>0 ? '+' : '')+fmt(y,1); };
+  S.lampoR.storia.push({ m:lampoTrascorsi(), q:r1(q), d:r1(q-q0), carte:r1(carte), terra:r1(terra), caso:r1(caso), resto:r1(q-q0-carte-terra-caso) });
+  S.log.unshift({ t:T('Sondaggi del mese'), x:T('Il tuo blocco è al %Q% dei voti (%D nel mese): campagna %A, territorio %B, oscillazione dei sondaggi %C, tendenza %E.').replace('%Q', fmt(q,1)).replace('%D', sg(q-q0)).replace('%A', sg(carte)).replace('%B', sg(terra)).replace('%C', sg(caso)).replace('%E', sg(q-q0-carte-terra-caso)) });
+  S.lampoR.quota=q; S.lampoR.carte=0;
+  try{ var _dm=lampoRDeficitMalus(); if(_dm>0){ S.lampoR.defMesi=(S.lampoR.defMesi||0)+1; S.lampoR.defMax=Math.max(S.lampoR.defMax||0, _dm); } }catch(e){}   // PANEL-R4 #10 (integr.): i mesi col deficit oltre la soglia, per la fine della sfida
+}
+/* il registro mese per mese della quota del blocco, per la riga dell'obiettivo: [{m, q, d, carte, terra, caso, resto}] (resto = tendenza + carte ordinarie) */
+function lampoRStoria(){ return (S && S.lampoR && S.lampoR.storia) || []; }
+/* i punti tolti al target di ogni gruppo dal deficit oltre la soglia (0 fuori dalla sfida, e all'opposizione) */
+function lampoRDeficitMalus(){
+  var R=lampoRRegole(); if(!R || !R.deficit || S.opposizione) return 0;
+  var d=computeDeficit(); return d>R.deficit.soglia ? (d-R.deficit.soglia)*R.deficit.k : 0;
+}
+/* PANEL-R4 #5 · le righe che lo schermo mostra.
+   PANEL-R4 #5 #8 (integr.) · riscritte dall'integratore sopra le letture del blocco: ogni riga dice il valore di OGGI, da quale numero
+   dipende, quanto vale quel numero adesso e fra quali soglie si muove. Due rese della stessa informazione: `.lr-corto` (una riga
+   dentro il testo che c'era: il telefono) e `.lr-ricco` (un blocco suo: sopra i 1000 px). Il CSS sceglie; il telefono non cambia forma. */
+function lampoRNomiGruppi(l){ return l.map(function(g){ return nomeGruppo(g); }).join(' + '); }
+function lampoRMediaGruppi(l){ var t=0; l.forEach(function(g){ t+=S.groups[g]; }); return t/l.length; }
+function lampoRSeggiOggi(){ var tot=seggiTotali(), q=seggiCoalizione(bloccoNotte(), calcSeggi()); return { q:q, seggi:Math.round(q*tot/100), tot:tot, meta:Math.round(tot/2) }; }
+/* la ragione di una condizione, coi numeri: `se` come in LAMPOR_CARTE */
+function lampoRCartaPerche(se){
+  if(!se) return ''; var k=se[0], f0=function(x){ return fmt(x,0); };
+  if(k==='gruppi') return T('sale con il tuo consenso tra %G (ora %N; minimo a %LO, massimo a %HI)').replace('%G', lampoRNomiGruppi(se[1])).replace('%N', f0(lampoRMediaGruppi(se[1]))).replace('%LO', 46).replace('%HI', 58);
+  if(k==='gruppiVs') return T('sale se %G ti approvano più di %H (ora %N contro %M; minimo con %HI punti di svantaggio, massimo con %HI di vantaggio)').replace('%G', lampoRNomiGruppi(se[1])).replace('%H', lampoRNomiGruppi(se[2])).replace('%N', f0(lampoRMediaGruppi(se[1]))).replace('%M', f0(lampoRMediaGruppi(se[2]))).replace(/%HI/g, 6);
+  if(k==='consenso') return T('sale con il tuo consenso (ora %N; minimo a %LO, massimo a %HI)').replace('%N', f0(S.ind.consenso)).replace('%LO', 48).replace('%HI', 60);
+  if(k==='stampa') return T('sale con la stampa dalla tua (ora %N; minimo a %LO, massimo a %HI)').replace('%N', f0(S.ind.stampa!=null ? S.ind.stampa : 50)).replace('%LO', 45).replace('%HI', 65);
+  if(k==='crescita') return T('sale con la crescita (ora %N%; minimo a %LO%, massimo a %HI%)').replace('%N', fmt(S.ind.growth,1)).replace('%LO', fmt(0.4,1)).replace('%HI', fmt(1.6,1));
+  if(k==='non') return T('sale se l\'economia è ferma (crescita ora %N%; massimo a %LO% o meno, minimo a %HI%)').replace('%N', fmt(S.ind.growth,1)).replace('%LO', fmt(0.4,1)).replace('%HI', fmt(1.6,1));
+  if(k==='dietro' || k==='avanti'){ var z=lampoRSeggiOggi(), lo=Math.round(47*z.tot/100), hi=Math.round(53*z.tot/100);
+    return T(k==='dietro' ? 'sale se sei indietro (ora %N seggi su %T; massimo a %LO o meno, minimo a %HI o più)' : 'sale se sei avanti (ora %N seggi su %T; minimo a %LO o meno, massimo a %HI o più)').replace('%N', z.seggi).replace('%T', z.tot).replace('%LO', lo).replace('%HI', hi); }
+  if(k==='terra') return T('sale con le aree che hai lavorato sulla mappa (ora %N; massimo da %HI)').replace('%N', Object.keys((S.lampoR && S.lampoR.volte)||{}).length).replace('%HI', 4);
+  return '';
+}
+function lampoRCartaRiga(id, ci){
+  var x=lampoRCartaValore(id, ci); if(!x) return '';
+  var val=T('Coalizione <b>+%V</b> nei sondaggi, oggi').replace('%V', fmt(x.v,1)), campo=T('Può valere da %A a %B').replace('%A', fmt(x.base,0)).replace('%B', fmt(x.base+x.piu,0)), perche=lampoRCartaPerche(x.se);
+  return '<span class="lr-corto"> · '+val+' <small>('+campo+': '+perche+')</small></span>'
+    +'<span class="lr-ricco lr-carta"><span class="lr-val">'+val+'</span><span class="lr-perche">'+campo+': '+perche+'.</span></span>';
+}
+/* il bottone «Investi qui»: costo e valore del prossimo punto */
+function lampoRInvestiRiga(i){
+  var x=lampoRTerraValore(i); if(!x) return null;
+  var n=[]; if(x.simbolo>1) n.push(T('area simbolo ×2')); if(x.regione>1) n.push(T('regione ×1,5'));
+  if(x.fattore<1) n.push(T('già lavorata: rende ×%F').replace('%F', fmt(x.fattore,2)));
+  if(x.rate<x.mesi) n.push(T('al voto maturano solo %R rate su %M').replace('%R', x.rate).replace('%M', x.mesi));
+  return T('costo %C · coalizione +%V nei sondaggi').replace('%C', costoInvestimento(i)).replace('%V', fmt(x.v,2))+(n.length ? '<span class="lr-corto"> ('+n.join(', ')+')</span>' : '');
+}
+/* il conto del prossimo punto sull'area i, riga per riga (il pannello dell'area): ritorno dell'area × moltiplicatori ÷ 20, il dimezzamento
+   al ritorno, le rate. '' fuori dalla sfida. */
+function lampoRTerraScheda(i){
+  var x=lampoRTerraValore(i); if(!x) return '';
+  var tipo=tipoTerritorio(i), r0=x.fattore>0 ? x.ritorno/x.fattore : x.ritorno, f=function(v, d){ return fmt(v, d==null ? 2 : d); };
+  var conto=fmt(r0,0)+' ('+T(tipo==='roccaforte' ? 'roccaforte' : tipo==='bilico' ? 'area in bilico' : 'terreno avversario')+')';
+  if(x.simbolo>1) conto+=' × 2 ('+T('area simbolo')+')';
+  if(x.regione>1) conto+=' × '+fmt(1.5,1)+' ('+T('regione')+')';
+  if(x.fattore<1) conto+=' × '+f(x.fattore)+' ('+T('già lavorata')+')';
+  conto+=' ÷ 20 = <b>+'+f(x.pieno)+'</b>';
+  var righe=['<span>'+T('Il prossimo punto qui vale')+' '+conto+' '+T('punti nei sondaggi per la coalizione.')+'</span>'];
+  righe.push('<span>'+(x.rate<x.mesi
+    ? '<b class="lr-allarme">'+T('Arriva in %M rate mensili, ma al voto ne maturano solo %R: oggi vale +%V.').replace('%M', x.mesi).replace('%R', x.rate).replace('%V', f(x.v))+'</b>'
+    : T('Arriva in %M rate mensili: per averlo tutto va speso quando mancano almeno %M mesi al voto.').replace(/%M/g, x.mesi))+'</span>');
+  righe.push('<span>'+T('Ogni ritorno sulla stessa area rende la metà: il punto dopo questo varrebbe +%V.').replace('%V', f(x.pieno*(lampoRRegole().terra.ripeti)))+'</span>');
+  return '<div class="lr-ricco lr-terra">'+righe.join('')+'</div>';
+}
+/* dove la molla del mese sta tirando la quota del blocco: { ora, verso, passo }. Il conto è quello di evolvePartiti (model.js), in sola
+   lettura; `gruppi` e `cons` opzionali = «se i gruppi fossero questi» (per le leve). null fuori dalla sfida con le regole. */
+function lampoRTendenza(gruppi, cons){
+  if(!lampoRRegole() || !S.forze || !PAESE.partiti) return null;
+  var G=gruppi||S.groups, c=(cons!=null) ? cons : (((S.ind && S.ind.consenso!=null) ? S.ind.consenso : 50) - ((typeof guerraEccesso==='function') ? guerraEccesso() : 0));
+  var logorio=S.opposizione ? (S.logorioAvv||0) : logorioTotale(), swing=(dif().swingGoverno!=null ? dif().swingGoverno : 1);
+  var bonus=Math.min(Math.max(c-50,0)/100*swing, logorio*0.7), malus=Math.max(50-c,0)/100*swing, govF=clamp(1-logorio+bonus-malus, 0.4, 1.2);
+  var score={}, tot=0;
+  PAESE.partiti.forEach(function(p){ var s1=0, w=0; for(var g in p.base){ s1+=G[g]*p.base[g]; w+=p.base[g]; } var sodd=w>0 ? s1/w : 50;
+    var anc=Math.max(1, (p.forzaAncora!=null ? p.forzaAncora : p.forza)+((S.ancoraTappa && S.ancoraTappa[p.id])||0)), sc=anc*(0.5+sodd/100);
+    if(S.coalizione && S.coalizione.includes(p.id)) sc*=govF; score[p.id]=sc; tot+=sc; });
+  var ora=0, verso=0; bloccoNotte().forEach(function(id){ ora+=S.forze[id]||0; verso+=tot>0 ? score[id]/tot*100 : (S.forze[id]||0); });
+  return { ora:ora, verso:verso, passo:(verso-ora)*0.10 };
+}
+/* il deficit contro la soglia della sfida: { d, soglia, malus } (malus = punti tolti al bersaglio di ogni gruppo) o null */
+function lampoRDeficitDati(){
+  var R=lampoRRegole(); if(!R || !R.deficit || S.opposizione) return null;
+  var d=computeDeficit(); return { d:d, soglia:R.deficit.soglia, k:R.deficit.k, malus:(d>R.deficit.soglia ? (d-R.deficit.soglia)*R.deficit.k : 0) };
+}
+/* la nota della campagna sul territorio (il banner della scheda Paese e la nota della mappa): le tre regole in una riga */
+function lampoRCampNota(){
+  var R=lampoRRegole(); if(!R || !R.terra) return '';
+  return ' <span class="lr-ricco lr-in">'+T('Ogni punto arriva nei sondaggi in %M rate mensili (quelle che non maturano prima del voto si perdono) e ogni ritorno sulla stessa area rende la metà.').replace('%M', R.terra.mesi)+'</span>';
+}
+/* PANEL-R4 #7 · le leggi tolte dal mazzo della sfida (`avvio.leggiNo`) */
+function lampoRLeggeEsclusa(id){ if(typeof LAMPO==='undefined' || !LAMPO) return false; var d=lampoDef(LAMPO.id), l=d && d.avvio && d.avvio.leggiNo; return !!(l && l.indexOf(id)>-1); }
 /* alla fine della notte (concludiNotte), prima di trattativa ed esito: la campagna lampo finisce qui, qualunque urna sia (anche
    un'anticipata dentro i 12 mesi). true = la sfida è finita, il chiamante non prosegue. */
 function lampoFineCampagna(mg){
   if(!LAMPO || LAMPO.finito || !lampoCampagna()) return false;
   var d=lampoDef(LAMPO.id), f=d && LAMPO_VALUTE[d.valuta];
+  try{ LAMPO.fineDati=(typeof lampoFineDati==='function') ? lampoFineDati(mg) : null; }catch(e){ LAMPO.fineDati=null; }   // PANEL-R4 #10: seggi e cause, prima che lo schermo si disegni
   lampoFine(f ? f(mg) : { stelle:0, punti:0, riga:'' });
   return true;
 }
+/* ================================================================================================================
+   PANEL-R4 #6 · IL MAZZO FISSO DELLA SFIDA (`avvio.mazzo`). INIZIO DEL BLOCCO.
+   Una sfida con `avvio.mazzo` pesca SOLO dalle carte scritte nella sua lista: niente intervista-quiz (forseIntervista), niente vita
+   privata, niente carte leggere o di retroscena, niente proposte dei ministri fuori lista. Fuori dalla sfida (LAMPO null) e nelle
+   sfide senza mazzo nessun lettore cambia strada.
+   · LA LISTA: stringhe «specie:id». Le specie: dossier, event, stampa, puntopartito, arco, scandalo, tel (la telefonata).
+     Suffissi: «@a-b» = la carta si pesca solo fra il mese a e il mese b della sfida (0 = gennaio, il mese d'avvio);
+     «!» (solo archi) = l'arco nasce dal mazzo anche se la sua `cond` di carriera è falsa (è una storia scritta per la sfida).
+     Le voci «specie:*» sono le carte DI SISTEMA: non si pescano, sono la conseguenza dello stato (un alleato che minaccia la crisi,
+     il rimpasto dopo un'uscita, i mercati, l'inchiesta): restano come le genera il gioco.
+   · IL RITMO (`LAMPO_MAZZO_RITMO`): quante decisioni ha un mese. Il gioco genera il mese come sempre; `lampoMazzoAgenda` (chiamata da
+     genAgenda, dopo la coda) toglie quello che non è in lista e riempie fino al ritmo con carte della lista non ancora uscite in
+     questa partita. Da agosto a dicembre la carta di campagna del mese ha accanto una decisione di governo: due al mese.
+   · La telefonata: solo quelle in lista, e senza conto alla rovescia (lampoMazzoVivo() spegne timer e barra).
+   · Transitorio: LAMPO.mazzo = {usate:{chiave:1}, mese, viste:[chiavi], fuori:[chiavi tolte]} — mai in S, come tutto LAMPO.
+   · Il mazzo si attacca alla sfida QUI SOTTO (LAMPO_MAZZI → def.avvio.mazzo), senza toccare la riga `avvio:{…}` di LAMPO_SCENARI,
+     che il lavoro sul bilanciamento cambia in parallelo.
+   ================================================================================================================ */
+const LAMPO_MAZZI={
+  it_gov:[
+    /* l'avvio e la stagione elettorale (fisse: le genera il gioco) */
+    'dossier:spazio', 'event:ev_rimpasto', 'event:liste', 'event:richiamo_correnti',
+    'event:cn_apertura', 'event:cn_economia', 'event:cn_promessa', 'event:cn_attacco', 'event:cn_piazza', 'event:cn_visione', 'event:cn_tv',
+    /* governo: i conti */
+    'dossier:evasione', 'dossier:privat', 'dossier:ms_ec_aliquota', 'dossier:ms_ec_extraprofitti', 'dossier:ms_ec_giudizio',
+    'dossier:ms_ec_adeguamento', 'dossier:affitti', 'dossier:contanti',
+    /* governo: il lavoro */
+    'dossier:salariomin', 'dossier:reddito', 'dossier:ms_lv_uscita', 'dossier:ms_lv_fabbrica', 'dossier:ms_lv_statali', 'dossier:ms_lv_servizi',
+    /* governo: l'ordine, i diritti, la maggioranza */
+    'dossier:cittadinanza', 'dossier:ordine', 'dossier:sgombero', 'dossier:ms_in_accoglienza', 'dossier:maggioranza', 'dossier:stampa',
+    /* governo: la sanità e la scuola */
+    'dossier:pronto_soccorso', 'dossier:farmaci', 'dossier:anziani', 'dossier:scuola', 'dossier:precari_scuola',
+    /* governo: le opere e l'industria */
+    'dossier:grandeopera', 'dossier:ponti', 'dossier:ms_sv_acciaio', 'dossier:agricoltori', 'dossier:ms_sv_bollette', 'dossier:ms_sv_acquisizione',
+    /* governo: la giustizia */
+    'dossier:giustizia_riforma', 'dossier:prescrizione', 'dossier:intercettazioni', 'dossier:carceri',
+    /* governo: fuori dai confini */
+    'dossier:ms_df_spesa', 'dossier:ms_es_armi', 'dossier:connazionale',
+    'event:g7', 'event:nato_vertice', 'event:accordo_comm',
+    /* gli eventi del paese */
+    'event:sciopero', 'event:industria', 'event:migranti', 'event:energia', 'event:ue',
+    /* la stampa e il partito (prima della campagna) */
+    'stampa:cf_bilancio', 'stampa:cf_priorita', 'stampa:cf_carovita', 'stampa:cf_opposizione',
+    'puntopartito:pp_linea@1-6', 'puntopartito:pp_malumori@1-6', 'puntopartito:pp_nomine@1-6',
+    /* due storie in più tempi */
+    'arco:vertenza!@1-4', 'arco:istituzionale@1-4',
+    /* gli scandali dei ministri che il gioco può generare (non si pescano dal mazzo) */
+    'scandalo:scn_dichiarazioni', 'scandalo:scn_rimborsi', 'scandalo:scn_nepotismo', 'scandalo:scn_lusso',
+    /* le telefonate */
+    'tel:tel_alleato', 'tel:tel_sindacato', 'tel:tel_banca', 'tel:tel_industriale', 'tel:tel_ministro', 'tel:tel_opposizione',
+    /* le carte di sistema: conseguenze dello stato, non pescate */
+    'alleato:*', 'rimpasto:*', 'mercati:*', 'inchiesta:*', 'intermedia:*',
+    'dossier:pp_pensioni_conti', 'dossier:pp_welfare_mercati', 'dossier:pp_fisco_gettito', 'dossier:pp_ambiente_industria',
+    'dossier:pp_fisco_cetomedio', 'dossier:pp_sanita_liste', 'dossier:pp_welfare_piazza', 'dossier:pp_scuola_sciopero'
+  ]
+};
+/* decisioni per mese della sfida (indice = mesi trascorsi; oltre l'ultimo vale l'ultimo). 0 = gennaio: la carta del bilancio da sola. */
+const LAMPO_MAZZO_RITMO={ it_gov:[1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2] };
+LAMPO_SCENARI.forEach(function(d){ if(LAMPO_MAZZI[d.id]){ d.avvio=d.avvio||{}; d.avvio.mazzo=LAMPO_MAZZI[d.id]; } });
+function lampoMazzoDef(){ var d=LAMPO && lampoDef(LAMPO.id); return (d && d.avvio && Array.isArray(d.avvio.mazzo)) ? d.avvio.mazzo : null; }
+function lampoMazzoVivo(){ return !!lampoMazzoDef(); }
+/* la lista letta una volta per sfida: {chiave: {a, b, forza}} */
+function lampoMazzoTavola(){
+  if(!LAMPO) return null;
+  if(LAMPO.mazzo && LAMPO.mazzo.tav) return LAMPO.mazzo.tav;
+  var L=lampoMazzoDef(); if(!L) return null;
+  var tav={}, ord=[];
+  L.forEach(function(v){ var m=/^([^@!]+)(!)?(?:@(\d+)-(\d+))?$/.exec(String(v)); if(!m) return;
+    tav[m[1]]={ a:(m[3]!=null ? +m[3] : 0), b:(m[4]!=null ? +m[4] : 99), forza:!!m[2] }; ord.push(m[1]); });
+  LAMPO.mazzo={ tav:tav, ord:ord, usate:{}, mese:null, viste:[], fuori:[] };
+  return tav;
+}
+/* la chiave di una carta dell'agenda, nella forma della lista */
+function lampoMazzoChiave(it){
+  if(!it) return '?:?';
+  if(it.kind==='arco') return 'arco:'+it.arco;
+  if(it.kind==='rimpasto') return 'rimpasto:*';
+  if(it.kind==='inchiesta') return 'inchiesta:*';
+  if(it.kind==='intermedia') return 'intermedia:*';
+  if(it.ally) return 'alleato:*';
+  var d=it.data||it.prop||it.req||it.scn||it.confl||{};
+  if(typeof FIDUCIA_EV!=='undefined' && (d===FIDUCIA_EV.warn || d===FIDUCIA_EV.declass || d===FIDUCIA_EV.crisi)) return 'mercati:*';
+  return it.kind+':'+(d.id||'?');
+}
+function lampoMazzoAmmette(chiave){ var t=lampoMazzoTavola(); return !t || !!t[chiave]; }
+/* una carta della lista, costruita come la costruisce il gioco; null se non si può (già uscita, condizione falsa, specie non pescabile) */
+function lampoMazzoCarta(chiave, libero){   // libero = dalla giornata dell'agenda del mese: l'appuntamento chiesto dal giocatore non conta il tetto «uno al mese»
+  var i=chiave.indexOf(':'), sp=chiave.slice(0, i), id=chiave.slice(i+1), v=LAMPO.mazzo.tav[chiave], mese=S.year*12+S.month;
+  function viva(e){ try{ return !!e && (!e.cond || e.cond()); }catch(x){ return false; } }
+  if(sp==='dossier'){ if(/^pp_/.test(id) || id==='spazio') return null;
+    var d=DOSSIERS.find(function(x){ return x.id===id; }); if(!viva(d) || !eraViva(d)) return null;
+    S.recentDoss.push(d.id); if(S.recentDoss.length>22) S.recentDoss.shift();
+    return { kind:'dossier', data:d, resolved:false }; }
+  if(sp==='event'){ if(/^cn_/.test(id) || id==='liste' || id==='ev_rimpasto' || id==='richiamo_correnti') return null;
+    var e=EVENTS.find(function(x){ return x.id===id; }) || ((typeof INTERNAZIONALI!=='undefined') ? INTERNAZIONALI.find(function(x){ return x.id===id; }) : null);
+    if(!viva(e) || !eraViva(e)) return null;
+    return { kind:'event', data:e, resolved:false }; }
+  if(sp==='stampa'){ var q=(typeof CONFERENZE!=='undefined') ? CONFERENZE.find(function(x){ return x.id===id; }) : null; if(!viva(q)) return null;
+    if(!libero && S.agenda.some(function(a){ return a.kind==='stampa' || a.kind==='puntopartito'; })) return null;   // al più un appuntamento al mese, come nel gioco
+    S.confUltimo=mese; S.lastConfQ=q.id; return { kind:'stampa', data:confCarta(q), resolved:false }; }
+  if(sp==='puntopartito'){ var pq=(typeof PUNTO_PARTITO!=='undefined' && S.correnti) ? PUNTO_PARTITO.find(function(x){ return x.id===id; }) : null; if(!pq) return null;
+    if(!libero && S.agenda.some(function(a){ return a.kind==='stampa' || a.kind==='puntopartito'; })) return null;
+    S.puntoUltimo=mese; return { kind:'puntopartito', data:pq, resolved:false }; }
+  if(sp==='arco'){ var A=ARCHI_DEF.find(function(x){ return x.id===id; }); if(!A || !S.archi || arcoInCorso(id) || slotsArchi()>=2) return null;
+    if(S.archiCooldown && S.archiCooldown[id]!=null) return null;   // una volta per sfida
+    if(!v.forza && !viva(A)) return null;
+    var f=(A.filo ? filoArco(A) : null); if(f && f.ruolo) f.ruolo=T(f.ruolo);
+    var a={ id:A.id, nodo:A.start||'start', scelte:[], nato:mese, prossimo:mese, filo:f, eco:'', peso:0 };
+    S.archi.push(a); S.archiUltimoStart=mese; pushArco(a);
+    return S.agenda.pop(); }   // pushArco l'ha messa in agenda: la riprendo, la rimette il chiamante
+  return null;
+}
+/* PANEL-R4 #5 (integr.) · l'ordine delle scelte della sfida (`avvio.ordine`) sulle carte in agenda non ancora decise: una volta per carta */
+function lampoMazzoOrdina(){
+  var d=LAMPO && lampoDef(LAMPO.id), ORD=d && d.avvio && d.avvio.ordine; if(!ORD || !S || !Array.isArray(S.agenda)) return;
+  S.agenda.forEach(function(it){ var o=it && !it.resolved && it.data && it.data.ch && !it.data.ordineSfida && ORD[it.data.id];
+    if(o && o.length===it.data.ch.length) it.data=Object.assign({}, it.data, { ch:o.map(function(i){ return it.data.ch[i]; }), ordineSfida:o }); });
+}
+/* chiamata da genAgenda dopo il ramo e la coda: filtra e riempie. first = il mese d'avvio (solo il filtro). */
+function lampoMazzoAgenda(first){
+  var tav=lampoMazzoTavola(); if(!tav || !S || !Array.isArray(S.agenda)) return;
+  var M=LAMPO.mazzo, mese=S.year*12+S.month, t=Math.max(0, lampoTrascorsi());
+  /* PANEL-R4 #5 (integr.) · `avvio.ordine` = { idCarta:[posizioni] }: nella sfida le scelte di quella carta si mostrano in quest'ordine
+     (una copia della carta, i dati non si toccano: fuori dalla sfida la carta è quella di sempre). Serve a non avere la scelta migliore
+     sempre al primo posto (misura: .claude/ordine-opzioni.js). */
+  lampoMazzoOrdina();
+  /* PANEL-R4 #11: «Un alleato se n'è andato» detto quando nessuno se n'è andato. Se la coalizione è quella dell'avvio, la carta del
+     rimpasto dice solo quello che è vero (i numeri non bastano); il resto della carta è quello di sempre. */
+  if(!first && M.coal0==null && S.coalizione) M.coal0=S.coalizione.length;   // al primo mese dopo l'avvio: la coalizione dichiarata dalla sfida
+  S.agenda.forEach(function(it){ if(it && it.data && it.data.id==='ev_rimpasto' && !it.data.mazzoVero && S.coalizione && M.coal0!=null && S.coalizione.length>=M.coal0)
+    it.data=Object.assign({}, it.data, { mazzoVero:true, text:'In aula i numeri non bastano più. C\'è un partito disposto a entrare nel governo, ma non gratis: vuole ministeri veri, e li vuole adesso.' }); });
+  /* 1 · fuori quello che non è in lista (le carte già decise restano: sono storia del mese) */
+  var tenute=[];
+  S.agenda.forEach(function(it){ var k=lampoMazzoChiave(it);
+    var doppia=!!tav[k] && !it.resolved && M.usate[k] && !(M.mese===mese && M.delMese && M.delMese[k]) && !/:\*$/.test(k) && it.kind!=='arco';   // già uscita in un mese prima: in una partita una carta esce una volta
+    if(it.resolved || (tav[k] && !doppia)){ tenute.push(it); return; }
+    M.fuori.push(k); });
+  S.agenda=tenute;
+  if(M.mese!==mese) M.delMese={};
+  if(S.archi) S.archi=S.archi.filter(function(a){ return !!tav['arco:'+a.id]; });   // un arco fuori lista nato questo mese non resta in attesa
+  if(first){ M.delMese={}; S.agenda.forEach(function(it){ var k=lampoMazzoChiave(it); M.usate[k]=1; M.delMese[k]=1; M.viste.push(k); }); M.mese=mese; return; }
+  /* 2 · i tempi successivi delle storie in lista, anche nei mesi di campagna (dove il gioco non chiama aggiornaArchi) */
+  if(S.archi) S.archi.forEach(function(a){ if(mese>=a.prossimo && !S.agenda.some(function(it){ return it.kind==='arco' && it.arco===a.id; }) && ARCHI_DEF.find(function(d){ return d.id===a.id; })) pushArco(a); });
+  /* 3 · si riempie fino al ritmo del mese, una volta sola per mese */
+  if(M.mese!==mese){
+    M.mese=mese;
+    var R=LAMPO_MAZZO_RITMO[LAMPO.id]||[2], vuole=R[Math.min(t, R.length-1)], guardia=0;
+    var aperte=function(){ return S.agenda.filter(function(it){ return !it.resolved; }).length; };
+    while(aperte()<vuole && guardia++<40){
+      var cand=M.ord.filter(function(k){ var v=tav[k]; return !M.usate[k] && t>=v.a && t<=v.b && !/:\*$/.test(k) && !/^(tel|scandalo):/.test(k)
+        && !/^event:(cn_|liste$|ev_rimpasto$|richiamo_correnti$)/.test(k) && !/^dossier:(pp_|spazio$)/.test(k)   // PANEL-R4 #6 (integr.): le carte che il gioco piazza da sé non si pescano — prima il riempimento le «provava», le segnava uscite e il filtro del mese dopo le toglieva: le carte di campagna sparivano a caso (2-3 su 5 per partita)
+        && !S.agenda.some(function(it){ return lampoMazzoChiave(it)===k; }); });
+      if(!cand.length) break;
+      var k=cand[Math.floor(Math.random()*cand.length)], c=lampoMazzoCarta(k);
+      M.usate[k]=1;   // provata: se non si può costruire (condizione falsa) non si riprova in questa partita
+      if(c) S.agenda.push(c);
+    }
+  }
+  S.agenda.forEach(function(it){ var k=lampoMazzoChiave(it); M.usate[k]=1; if(M.delMese) M.delMese[k]=1; if(M.viste.indexOf(k)<0) M.viste.push(k); });
+  lampoMazzoOrdina();   // PANEL-R4 #5 (integr.): anche le carte appena pescate dal mazzo
+}
+/* dopo «agendaConferma» (le giornate dell'agenda del mese aggiungono carte per conto loro: il partito, la stampa, l'estero, il riposo):
+   una carta fuori lista si cambia con una della lista della stessa specie non ancora uscita; se non ce n'è, esce. */
+function lampoMazzoPulisci(){
+  var tav=lampoMazzoTavola(); if(!tav || !S || !Array.isArray(S.agenda)) return;
+  var M=LAMPO.mazzo, t=Math.max(0, lampoTrascorsi()), vecchia=S.agenda.slice(); S.agenda=[];
+  vecchia.forEach(function(it){ var k=lampoMazzoChiave(it);
+    var doppia=!!tav[k] && !it.resolved && M.usate[k] && !(M.delMese && M.delMese[k]) && !/:\*$/.test(k) && it.kind!=='arco';
+    if(it.resolved || (tav[k] && !doppia)){ S.agenda.push(it); return; }
+    M.fuori.push(k);
+    var sp=it.kind, int=(sp==='event' && typeof INTERNAZIONALI!=='undefined' && it.data && INTERNAZIONALI.some(function(e){ return e.id===it.data.id; }));
+    if(sp!=='stampa' && sp!=='puntopartito' && !int) return;
+    var cand=M.ord.filter(function(k2){ var v=tav[k2]; if(k2.indexOf(sp+':')!==0 || M.usate[k2] || t<v.a || t>v.b || /:\*$/.test(k2)) return false;
+      return !int || INTERNAZIONALI.some(function(e){ return 'event:'+e.id===k2; }); });
+    while(cand.length){ var j=Math.floor(Math.random()*cand.length), k2=cand.splice(j,1)[0], c=lampoMazzoCarta(k2, true); M.usate[k2]=1; if(c){ S.agenda.push(c); break; } }
+  });
+  S.agenda.forEach(function(it){ var k=lampoMazzoChiave(it); M.usate[k]=1; if(M.delMese) M.delMese[k]=1; if(M.viste.indexOf(k)<0) M.viste.push(k); });
+  lampoMazzoOrdina();   // PANEL-R4 #5 (integr.): anche le carte appena pescate dal mazzo
+}
+/* PANEL-R4 #6 · FINE DEL BLOCCO DEL MAZZO */
+/* ================================================================================================================
+   PANEL-R4 #8 · LA RIGA DELL'OBIETTIVO E «CHI CI GUADAGNA» SULLE LEVE. INIZIO DEL BLOCCO. Solo nella sfida col mazzo (la fetta della
+   demo): fuori, sliceViva() è falsa e nessuna resa cambia.
+   · lampoMetaHtml(): chi sei, l'obiettivo, la quota del tuo blocco (le forze di oggi: il sondaggio, dal primo mese), i seggi che
+     varrebbe contro la soglia della maggioranza, i mesi che restano e la variazione sul mese prima. La mette render() in #lampo-meta,
+     un nodo creato qui sotto #keys (index.html non si tocca). Sopra i 1000 px: sotto, il telefono resta com'è (regola 3).
+   · levaChiHtml(p, i): per il livello i della leva p, i gruppi il cui bersaglio (targetGroup, model.js: la formula vera, non una
+     tabella copiata) sale o scende rispetto al livello di adesso. ▲▲/▼▼ = sei punti o più.
+   Transitorio: LAMPO.meta = {mese, inizio:{mese:quota}} — mai in S.
+   ================================================================================================================ */
+function sliceViva(){ return !!(typeof LAMPO!=='undefined' && LAMPO && S && typeof lampoMazzoVivo==='function' && lampoMazzoVivo()); }
+function lampoMetaDati(){
+  if(!sliceViva() || !S.forze || !S.seggi || S.opposizione || LAMPO.mese0==null) return null;   // mese0 null = l'avvio non è finito (la coalizione della sfida non c'è ancora)
+  var ids=bloccoNotte(), quota=ids.reduce(function(s,id){ return s+(S.forze[id]||0); }, 0);
+  /* PANEL-R4 #8 (integr.): i seggi «se si votasse oggi» sono calcSeggi() sulle forze di OGGI (la stessa chiamata che fa l'urna); S.seggi
+     è l'aula in carica e non si muove per tutto l'anno. Con metà esatta dei seggi il gioco dà la vittoria: lo schermo mostra la soglia. */
+  var tot=seggiTotali(), qs=seggiCoalizione(ids, calcSeggi()), seggi=Math.round(qs*tot/100), soglia=Math.floor(tot/2)+1, mese=lampoMeseAss();
+  if(qs>=50 && seggi<soglia) seggi=soglia;
+  var M=LAMPO.meta||(LAMPO.meta={ inizio:{} });
+  if(M.inizio[mese]==null) M.inizio[mese]=quota;
+  var prima=M.inizio[mese-1], var1=(prima!=null) ? Math.round((quota-prima)*10)/10 : null;
+  var st=(typeof lampoRStoria==='function') ? lampoRStoria() : [], ult=st.length ? st[st.length-1] : null;
+  return { quota:quota, seggi:seggi, tot:tot, soglia:soglia, restano:lampoRestano(), var1:var1, n:ids.length, ult:ult,
+    tend:(typeof lampoRTendenza==='function') ? lampoRTendenza() : null, def:(typeof lampoRDeficitDati==='function') ? lampoRDeficitDati() : null };
+}
+function lampoMetaHtml(){
+  var d=lampoMetaDati(); if(!d) return '';
+  var su=d.seggi>=d.soglia, col=su ? 'var(--pos)' : 'var(--neg)';
+  var tempo=(d.restano===0) ? T('si vota questo mese') : (d.restano===1 ? T('1 mese all\'urna') : T('%N mesi all\'urna').replace('%N', d.restano));
+  /* PANEL-R4 #8 (integr.): la seconda riga — il mese scorso diviso nelle sue cause (lampoRStoria), dove tira la tendenza, il deficit contro la soglia */
+  var cs=function(x){ return '<b class="mono" style="color:'+(x>0 ? 'var(--pos)' : x<0 ? 'var(--neg)' : 'inherit')+'">'+sign(x,1)+'</b>'; };
+  var r2='';
+  /* PANEL-R4 #8 (integr.): la rivolta di un gruppo chiude la partita prima del voto: il conto alla rovescia stava solo nella scheda Paese. Qui si vede sempre. */
+  if(S.rivolta && !S.opposizione){ var NR=dif().mesiRivolta||6; GROUPS.forEach(function(gr){ var mr=S.rivolta[gr.id]; if(!mr) return;
+    var testo=T('%G sotto la soglia da %M mesi: fra %N mesi il governo cade').replace('%G', '<b>'+nomeGruppo(gr.id)+'</b>').replace('%M', mr).replace('%N', Math.max(0, NR-mr));
+    r2+='<span class="lm-c lm-allarme" style="color:var(--neg)">⚠ '+((typeof plur1==='function') ? plur1(testo) : testo)+'</span>'; }); }
+  if(d.ult) r2+='<span class="lm-c"><b>'+T('Il mese scorso')+'</b> '+cs(d.ult.d)+': '+T('carte di campagna')+' '+cs(d.ult.carte)+' · '+T('lavoro sul territorio')+' '+cs(d.ult.terra)+' · '+T('oscillazione dei sondaggi')+' '+cs(d.ult.caso)+' · '+T('tendenza')+' '+cs(d.ult.resto)+'</span>';
+  if(d.tend) r2+='<span class="lm-c" title="'+escAttr(T('La tendenza è dove i sondaggi vanno da soli: dipende da quanto ti approvano i gruppi che votano i partiti della tua coalizione e dal vento contrario dell\'anno.'))+'"><b>'+T('Tendenza')+'</b> '
+    +T('%N il mese prossimo, se non cambia niente').replace('%N', cs(Math.round(d.tend.passo*10)/10))+'</span>';
+  if(d.def) r2+='<span class="lm-c" title="'+escAttr(T('Sopra il %S% ogni punto di deficit in più costa %K punti di consenso in ogni gruppo.').replace('%S', d.def.soglia).replace('%K', d.def.k))+'"><b>'+T('Deficit')+'</b> <b class="mono"'+(d.def.malus>0 ? ' style="color:var(--neg)"' : '')+'>'+fmt(d.def.d,1)+'%</b> '
+    +(d.def.malus>0 ? '<span style="color:var(--neg)">'+T('oltre il %S%: ti costa %N punti di consenso in ogni gruppo').replace('%S', d.def.soglia).replace('%N', fmt(d.def.malus,1))+'</span>'
+      : T('(costa consenso oltre il %S%)').replace('%S', d.def.soglia))+'</span>';
+  return '<span class="lm-chi">'+T('Sei il Presidente del Consiglio')+'</span>'
+    +'<span class="lm-ob"><b>'+T('Obiettivo')+'</b> '+T('vincere le elezioni: %S seggi su %T').replace('%S', d.soglia).replace('%T', d.tot)+'</span>'
+    +'<span class="lm-q">'+T(d.n>1 ? 'La tua coalizione nei sondaggi' : 'Il tuo partito nei sondaggi')+' <b class="mono">'+fmt(d.quota,1)+'%</b></span>'
+    +'<span class="lm-s">'+T('Seggi oggi')+' <b class="mono" style="color:'+col+'">'+d.seggi+'</b> / '+d.soglia+' <span class="lm-var" style="color:'+col+'">'
+      +(su ? (d.seggi===d.soglia ? T('la maggioranza esatta') /* PANEL-R4 #8 (integr.): non «0 sopra» */ : T('%N sopra la maggioranza').replace('%N', d.seggi-d.soglia)) : T('ne mancano %N').replace('%N', d.soglia-d.seggi))+'</span></span>'
+    +'<span class="lm-t">'+tempo+'</span>'
+    +(r2 ? '<span class="lm-riga2">'+r2+'</span>' : '');
+}
+function lampoMetaAggiorna(){
+  try{
+    var k=document.getElementById('keys'), el=document.getElementById('lampo-meta'); if(!k || !k.parentNode) return;
+    var h=(typeof lampoMetaHtml==='function') ? lampoMetaHtml() : '';
+    if(!h){ if(el && el.parentNode) el.parentNode.removeChild(el); return; }
+    if(!el){ el=document.createElement('div'); el.id='lampo-meta'; el.className='lampo-meta'; el.setAttribute('role','status'); k.parentNode.insertBefore(el, k.nextSibling); }
+    el.innerHTML=h;
+  }catch(e){}
+}
+const LEVA_CHI_NOMI={ lavoratori:'lavoratori', pensionati:'pensionati', cetomedio:'ceto medio', imprenditori:'imprese', giovani:'giovani', cattolici:'cattolici' };
+function levaChiHtml(p, i){
+  if(!sliceViva() || !p || S.pol[p.id]==null || S.pol[p.id]===i || typeof targetGroup!=='function') return '';
+  var old=S.pol[p.id], su=[], giu=[];
+  try{
+    var prima={}; GROUPS.forEach(function(gr){ prima[gr.id]=targetGroup(gr.id); });
+    /* PANEL-R4 #8 (integr.): la quota a cui la coalizione tende coi gruppi arrivati al loro bersaglio, prima e dopo la mossa (lampoRTendenza),
+       e il deficit dopo la mossa contro la soglia della sfida (lampoRDeficitDati) */
+    var cons=function(G){ var s1=0, w=0; GROUPS.forEach(function(gr){ s1+=G[gr.id]*gr.w; w+=gr.w; }); return s1/w; };
+    var t0=(typeof lampoRTendenza==='function') ? lampoRTendenza(prima, cons(prima)) : null, d0=(typeof lampoRDeficitDati==='function') ? lampoRDeficitDati() : null;
+    S.pol[p.id]=i;
+    var dopo={}; GROUPS.forEach(function(gr){ dopo[gr.id]=targetGroup(gr.id); });
+    GROUPS.forEach(function(gr){ var dd=dopo[gr.id]-prima[gr.id]; if(Math.abs(dd)<1) return;
+      var n=T(LEVA_CHI_NOMI[gr.id]||gr.id); (dd>0?su:giu).push({ n:n, d:Math.abs(dd) }); });
+    var t1=t0 ? lampoRTendenza(dopo, cons(dopo)) : null, d1=d0 ? lampoRDeficitDati() : null, extra='';
+    if(t0 && t1){ var dq=Math.round((t1.verso-t0.verso)*10)/10; if(dq) extra+='<span class="'+(dq>0 ? 'leva-su' : 'leva-giu')+'">'+T('coalizione, col tempo: %N').replace('%N', sign(dq,1))+'</span>'; }
+    if(d0 && d1 && Math.abs(d1.d-d0.d)>=0.05 && (d1.malus>0 || d0.malus>0)) extra+='<span class="'+(d1.d>d0.d ? 'leva-giu' : 'leva-su')+'">'+T('deficit %A% → %B% (soglia %S%)').replace('%A', fmt(d0.d,1)).replace('%B', fmt(d1.d,1)).replace('%S', d0.soglia)+'</span>';
+  } finally { S.pol[p.id]=old; }
+  if(!su.length && !giu.length && !extra) return '<small class="leva-chi leva-chi-0">'+T('nessun gruppo si muove')+'</small>';
+  var riga=function(arr, freccia, cls){ arr.sort(function(a,b){ return b.d-a.d; });
+    return arr.length ? '<span class="'+cls+'">'+arr.map(function(x){ return '<i>'+(x.d>=6 ? freccia+freccia : freccia)+' '+x.n+'</i>'; }).join(' ')+'</span>' : ''; };
+  return '<small class="leva-chi">'+riga(su, '▲', 'leva-su')+riga(giu, '▼', 'leva-giu')+(extra||'')+'</small>';
+}
+/* PANEL-R4 #8 · FINE DEL BLOCCO */
+/* ================================================================================================================
+   PANEL-R4 #10 · LA FINE DELLA SFIDA CHE SPIEGA IL RISULTATO. INIZIO DEL BLOCCO. Solo nella sfida col mazzo (sliceViva()).
+   · IL DIARIO (LAMPO.diario, transitorio): per ogni carta decisa il titolo, la scelta, il mese e quanto si sono mossi, in quel
+     momento, la quota del blocco (S.forze) e il consenso (computeConsenso). Lo scrive resolveItem (lampoDiarioPrima/Dopo).
+     È una misura dell'effetto IMMEDIATO: l'effetto lento sui gruppi (la molla del mese) sta nella «tendenza dell'anno».
+   · LA FINE (lampoFineDati, chiamata da lampoFineCampagna prima di lampoFine): i seggi veri della notte contro la soglia, e le tre
+     cause — la tendenza dell'anno (quota a gennaio → quota al voto), la decisione che ha pesato di più dal lato dell'esito, e la
+     coalizione (se è cambiata) o la campagna sul territorio (punti spesi / lasciati).
+   · Lo schermo (lampoFineSchermoSlice, ui.js): titolo e tre paragrafi per esito (vittoria larga ≥ 5 punti di seggi, vittoria di
+     misura, sconfitta), immagine FERMA (nessuna clip), stelle scritte anche a parole.
+   ================================================================================================================ */
+function lampoDiarioPrima(idx, ci){
+  if(!sliceViva()) return null;
+  var it=S.agenda[idx]; if(!it || it.resolved) return null;
+  var o=null; try{ var d=it.data||it.prop||it.req||it.scn||it.confl||{};
+    if(it.kind==='arco'){ var A=ARCHI_DEF.find(function(x){ return x.id===it.arco; }), nd=A && A.nodi[it.nodo]; o=nd && nd.ch && nd.ch[ci]; }
+    else o=d.ch && d.ch[ci]; }catch(e){}
+  var tit=''; try{ tit=(typeof titoloSegnalino==='function') ? titoloSegnalino(it) : ''; }catch(e){}
+  if(it.kind==='arco'){ try{ var A2=ARCHI_DEF.find(function(x){ return x.id===it.arco; }); tit=arcoSub(T(A2.nodi[it.nodo].t), it.arcoFoto); }catch(e){} }
+  var scelta=''; try{ scelta=o ? (typeof o.l==='function' ? '' : (it.kind==='arco' ? arcoSub(T(o.l), it.arcoFoto) : subMin(T(o.l)))) : ''; }catch(e){}
+  if(/%[A-Z]{2,}/.test(scelta)) scelta='';
+  return { it:it, tit:tit, scelta:scelta, mese:S.month, b:bloccoNotte().reduce(function(s,id){ return s+(S.forze[id]||0); }, 0), c:computeConsenso() };
+}
+function lampoDiarioDopo(z){
+  if(!z || !LAMPO || !S || !z.it.resolved) return;
+  var b=bloccoNotte().reduce(function(s,id){ return s+(S.forze[id]||0); }, 0), c=computeConsenso();
+  (LAMPO.diario||(LAMPO.diario=[])).push({ tit:z.tit, scelta:z.scelta, mese:z.mese, dB:Math.round((b-z.b)*10)/10, dC:Math.round((c-z.c)*10)/10 });
+}
+function lampoFineDati(mg){
+  if(!sliceViva() || !mg) return null;
+  var tot=seggiTotali(), soglia=Math.floor(tot/2)+1;
+  var vero=(typeof NOTTE!=='undefined' && NOTTE && NOTTE.vero && NOTTE.vero.seggi) ? NOTTE.vero.seggi : null;
+  var q=vero ? quotaNotte(vero) : (50+mg.m), seggi=Math.round(q*tot/100);
+  if(mg.win && seggi<soglia) seggi=soglia; if(!mg.win && seggi>=soglia) seggi=soglia-1;   // l'arrotondamento non contraddice l'esito
+  var M=LAMPO.meta||{ inizio:{} }, ks=Object.keys(M.inizio).map(Number).sort(function(a,b){ return a-b; });
+  var q0=ks.length ? M.inizio[ks[0]] : null, qF=bloccoNotte().reduce(function(s,id){ return s+(S.forze[id]||0); }, 0);
+  var D=(LAMPO.diario||[]).filter(function(x){ return x.tit; }), peso=function(x){ return x.dB + x.dC/4; };   // solo per l'ordine: un punto di blocco vale quattro di consenso
+  var su=D.slice().sort(function(a,b){ return peso(b)-peso(a); })[0], giu=D.slice().sort(function(a,b){ return peso(a)-peso(b); })[0];
+  if(su && peso(su)<=0) su=null; if(giu && peso(giu)>=0) giu=null;
+  var cn=S.campNaz||{}, speso=(cn.sforzo0!=null && cn.sforzo!=null) ? cn.sforzo0-cn.sforzo : null;
+  var coal0=(LAMPO.mazzo && LAMPO.mazzo.coal0!=null) ? LAMPO.mazzo.coal0 : null, coalF=S.coalizione ? S.coalizione.length : null;
+  /* PANEL-R4 #10 (integr.): il conto vero dell'anno, dal registro delle regole della sfida (lampoRStoria): campagna, territorio, oscillazione dei
+     sondaggi, tendenza (= il resto), più le carte prese contro le migliori, le rate del territorio non maturate, i mesi col deficit oltre la soglia */
+  var R=null; try{ var LR=S.lampoR, st=lampoRStoria(); if(LR && lampoRRegole()){
+      var a={ carte:(LR.carte||0), terra:0, caso:0 }; st.forEach(function(x){ a.carte+=x.carte; a.terra+=x.terra; a.caso+=x.caso; });
+      var qa=(LR.q0!=null) ? LR.q0 : (q0!=null ? q0 : qF), persa=0; (LR.terra||[]).forEach(function(x){ persa+=x.v*(x.rate-x.fatte)/x.rate; });
+      var r1=function(x){ return Math.round(x*10)/10; };
+      R={ q0:qa, qF:qF, carte:r1(a.carte), terra:r1(a.terra), caso:r1(a.caso), tendenza:r1(qF-qa-a.carte-a.terra-a.caso), prese:r1(LR.cartePrese||0), meglio:r1(LR.carteMeglio||0), nCarte:(LR.carteN||0),
+        terraPersa:r1(persa), defMesi:(LR.defMesi||0), defMax:r1(LR.defMax||0) }; } }catch(e){ R=null; }
+  var sg=(typeof lampoRRegole==='function' && lampoRRegole() && lampoRRegole().stelle) || null;
+  return { win:!!mg.win, m:mg.m, largo:!!mg.win && mg.m>=(sg ? sg[0] : 5), seggi:seggi, tot:tot, soglia:soglia, q0:q0, qF:qF, su:su, giu:giu,
+    speso:speso, lasciati:(cn.sforzo!=null ? cn.sforzo : null), coal0:coal0, coalF:coalF, decisioni:D.length, R:R };
+}
+/* PANEL-R4 #10 · FINE DEL BLOCCO */
 /* L251-5 (07/11) · LA CRISI DA RISOLVERE (DESIGN-SFIDE.md §2 (B), «⚑ L251-5» §10). Gli scenari sono in LAMPO_CRISI (non in
    LAMPO_SCENARI: quella resta la campagna lampo, e le sue prove la camminano intera), in elenco solo con LAMPO_CRISI_ATTIVO.
    · L'avvio: al governo, coalizione dichiarata come la campagna lampo (lampoCoalizioneAvvio), mandato al primo anno (lampoCalendario:
@@ -16980,7 +17631,7 @@ function commitSnap(){ if(!S) return; if(lampoSalvaSpento()) return; if(MESE_IN_
 function aMetaMese(){ return !!(S && S.agenda && S.agenda.some(function(a){return a.resolved;})); }   // ci sono carte già risolte questo mese?
 function parseSave(text){
   let o; try{ o=JSON.parse(text); }catch(e){ return {err:'Testo non leggibile (JSON non valido).'}; }
-  if(!o || typeof o!=='object' || !o.s || typeof o.s!=='object') return {err:'Non è un salvataggio di Head of State.'};
+  if(!o || typeof o!=='object' || !o.s || typeof o.s!=='object') return {err:'Non è un salvataggio di Rostrum.'};
   const s=o.s;
   if(!s.paese || !PAESI[s.paese] || !s.partito || !s.forze || !s.ind || s.year==null) return {err:'Salvataggio incompleto o corrotto.'};
   if(o.v!==SAVE_VERSION) return {ok:true, save:o, warn:'Salvataggio di una versione diversa (v'+(o.v||'?')+' ≠ v'+SAVE_VERSION+'): provo a caricarlo.'};

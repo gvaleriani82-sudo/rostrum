@@ -158,6 +158,7 @@ function targetGroup(id){
   if(id==='cetomedio')   t+=[-2,0,3][lv('trasporti')]+[-2,0,3][lv('manutenzione')];
   if(id==='cattolici')   t+=[-2,0,0][lv('diritto_studio')];
   t+=(mm[id]||0)+(lm[id]||0);
+  if(typeof lampoRDeficitMalus==='function'){ const _dm=lampoRDeficitMalus(); if(_dm) t-=_dm; }   // PANEL-R4 #5: nella sfida il deficit oltre la soglia costa consenso a tutti i gruppi (0 fuori dalla sfida: nessuna operazione)
   return clamp(t,0,100);
 }
 /* L72-1 (3 set 2026) — IL PAVIMENTO RELATIVO. Un gruppo «ti ha voltato le spalle» quando sta sotto il 60% del target
@@ -541,6 +542,7 @@ function evolvePartiti(){
   for(const p of parts) S.forze[p.id]=Math.max(2,S.forze[p.id]);
   let sum=0; for(const p of parts) sum+=S.forze[p.id];
   for(const p of parts) S.forze[p.id]=S.forze[p.id]/sum*100;
+  if(typeof lampoRMeseForze==='function') lampoRMeseForze();   // PANEL-R4 #5: nella sfida, le rate del territorio e il passo dei sondaggi (niente fuori)
 }
 
 /* Slancio post-intermedia: sposta `amount` punti di forza VERSO il blocco (su `ids`) e via dal resto, poi

@@ -91,7 +91,44 @@ function reteLeggera(){
     if(c && (c.saveData || /2g/.test(c.effectiveType||'') || c.type==='cellular')) return true; }catch(e){}
   return false;
 }
+/* PANEL-R4 #13 — clips off in the demo slice build: every clip, the intro film, the career-start and scenario-door films.
+   The still under each clip is what the player sees (the <video> is never written, so assets/video is never requested). */
+function clipSpente(){ return typeof DEMO_SLICE!=='undefined' && !!DEMO_SLICE; }
+try{ if(clipSpente()) document.documentElement.classList.add('demo-slice'); }catch(e){}   // PANEL-R4 #15: the CSS hook of the demo slice build (the cartoon figure is hidden on desktop)
+/* ================================================================================================================
+   PANEL-R4 #15 (S1) — THE STAGE ZOOM. The desktop layout is designed on a 1280 x 720 stage (work3/design/LAYOUT-SPEC.md). On a
+   wider landscape window the page is zoomed by z = min(width / 1280, height / 720): 1920x1080 -> 1.5, 2560x1440 -> 2,
+   1366x768 -> 1.067, 1280x720 and 1280x800 -> 1 (no zoom). Never below 1, never under 1000 px or upright (phone, tablet: untouched).
+   · It is a CSS zoom on <html>, set here and on resize. A desktop wrapper that zooms the window itself (Electron setZoomFactor)
+     makes the window 1280 wide for the page, so z comes out 1 here and nothing is zoomed twice.
+   · Under a page zoom two things stay in WINDOW pixels and are corrected: the viewport units (the CSS block «PANEL-R4 #15»
+     restates the desktop rules that use them with --stageVh / --stageVw, written here), and getBoundingClientRect(), which every
+     caller in this file uses as layout pixels (map scale, flying figures, drawer scroll): while z is not 1 it answers in layout pixels.
+   · STAGE_ZOOM=false switches all of it off (the page of before). Transient: nothing in S, nothing stored.
+   ================================================================================================================ */
+const STAGE_ZOOM=true, STAGE_W=1280, STAGE_H=720;
+let STAGE_Z=1;
+function stageZoomCalc(){
+  try{ if(!STAGE_ZOOM || !window.matchMedia || !window.matchMedia('(min-width:1000px) and (orientation:landscape)').matches) return 1;
+    const z=Math.min(window.innerWidth/STAGE_W, window.innerHeight/STAGE_H);
+    return z>1.01 ? Math.round(z*1000)/1000 : 1; }catch(e){ return 1; }
+}
+function stageZoom(){
+  try{ const z=stageZoomCalc(), r=document.documentElement;
+    STAGE_Z=z;
+    if(z===1){ r.style.zoom=''; r.style.removeProperty('--stageVh'); r.style.removeProperty('--stageVw'); }
+    else { r.style.zoom=String(z); r.style.setProperty('--stageVh', (window.innerHeight/z/100)+'px'); r.style.setProperty('--stageVw', (window.innerWidth/z/100)+'px'); }
+  }catch(e){}
+  return STAGE_Z;
+}
+try{
+  (function(){ const P=Element.prototype, vero=P.getBoundingClientRect;
+    P.getBoundingClientRect=function(){ const r=vero.call(this), z=STAGE_Z; return (z===1) ? r : new DOMRect(r.x/z, r.y/z, r.width/z, r.height/z); }; })();
+  stageZoom();
+  window.addEventListener('resize', stageZoom);
+}catch(e){}
 function videoConsentito(){
+  if(clipSpente()) return false;   // PANEL-R4 #13
   if(motionReduced()) return false;
   return !reteLeggera();
 }
@@ -238,10 +275,13 @@ function veloVecchioVia(id){ try{ const e=document.getElementById(id); if(e){ e.
    ================================================================================================================ */
 const INTRO_CHIAVE='hos_intro_visto';
 let INTRO_APERTA=false, INTRO_HERO_FERME=[];
-function introDisponibile(){ return typeof INTRO_VIDEO!=='undefined' && !!(INTRO_VIDEO && INTRO_VIDEO.clip); }
+function introDisponibile(){ if(clipSpente()) return false;   // PANEL-R4 #13: no intro film in the demo slice (and no «Rivedi l'introduzione» button)
+  return typeof INTRO_VIDEO!=='undefined' && !!(INTRO_VIDEO && INTRO_VIDEO.clip); }
 function introVista(){ return (typeof lsGet==='function') && lsGet(INTRO_CHIAVE)==='1'; }
 function introSullaHome(){ const e=document.getElementById('start'); return !!(e && getComputedStyle(e).display!=='none'); }
 function introPrimoTocco(ev){
+  /* PANEL-R4 #12: la lingua si sceglie PRIMA dell'intro — un tocco sul selettore della lingua non apre il video (e non consuma il primo tocco) */
+  try{ if(ev && ev.target && ev.target.closest && ev.target.closest('#lang-seg')) return; }catch(e){}
   try{ window.removeEventListener('pointerdown', introPrimoTocco, true); window.removeEventListener('touchend', introPrimoTocco, true); }catch(e){}
   if(!introDisponibile() || introVista() || INTRO_APERTA || !introSullaHome()) return;
   if(reteLeggera() || motionSpento()) return;            // niente video: dritti alla home (e «Rivedi» resta)
@@ -1148,6 +1188,7 @@ function partenzaDelRuolo(){
 }
 function apriPartenza(nome){
   if(!nome || PARTENZA_APERTA || typeof document==='undefined' || !document.body) return;
+  if(clipSpente()) return;   // PANEL-R4 #13
   if(motionReduced() || reteLeggera()) return;
   PARTENZA_APERTA=true;
   veloVecchioVia('partenza-uscente');   // L181-4: il velo di prima, se sta ancora uscendo
@@ -1246,6 +1287,7 @@ function clipDellaPorta(id){
 }
 function apriClipPorta(id){
   if(PORTA_CLIP_APERTA || PARTENZA_APERTA || typeof document==='undefined' || !document.body) return;
+  if(clipSpente()) return;   // PANEL-R4 #13
   if(motionReduced() || reteLeggera()) return;
   const seq=clipDellaPorta(id).filter(function(n){ return !PORTA_CLIP_VISTE[n]; }); if(!seq.length) return;   // L154-1: per nome di clip
   seq.forEach(function(n){ PORTA_CLIP_VISTE[n]=true; }); PORTA_CLIP_APERTA=true; veloVecchioVia('clip-porta-uscente');   // L181-4
@@ -1976,7 +2018,7 @@ function lampoGioca(id){
 /* la riga sotto l'intestazione, al posto del mandato (render) */
 function lampoRigaTempo(){
   var n=lampoRestano(), tot=LAMPO.mesi||1, w=Math.max(0, Math.min(100, Math.round(100*(tot-n)/tot)));
-  var t=(LAMPO.formato==='campagna') ? (n===1 ? T('1 mese all\'urna') : T('%N mesi all\'urna').replace('%N', n)) : (n===1 ? T('1 mese alla fine') : T('%N mesi alla fine').replace('%N', n));
+  var t=(LAMPO.formato==='campagna') ? (n===0 ? T('si vota questo mese') /* PANEL-R4 #11: non «0 mesi all'urna» */ : n===1 ? T('1 mese all\'urna') : T('%N mesi all\'urna').replace('%N', n)) : (n===1 ? T('1 mese alla fine') : T('%N mesi alla fine').replace('%N', n));
   if(LAMPO.formato==='crisi' && S && S.crisi && typeof CRISI_GRADINI!=='undefined') t+=' · '+T('crisi: %G').replace('%G', T(CRISI_GRADINI[S.crisi.t]||''));   // L251-5: il gradino della crisi da risolvere
   return '<span class="lampo-tempo contorno">'+T(LAMPO.giorno ? 'Sfida del giorno' : 'Sfida')+' · '+t+'<span class="lampo-barra" aria-hidden="true"><i style="width:'+w+'%"></i></span></span>';
 }
@@ -2009,7 +2051,81 @@ function lampoFineGiornoHtml(e, d){
     +(v ? '<div class="lampo-rec">'+lampoStelleHtml(v.stelle)+' <span>'+lampoGiornoRecTesto(d, v)+'</span></div>' : '');
 }
 /* la schermata finale: in #over (lo stesso contenitore del finale di carriera) */
+/* PANEL-R4 #10 · lo schermo di fine della sfida col mazzo: seggi, tre cause, tre paragrafi per esito, immagine ferma. INIZIO */
+function lampoFineCausaDec(x){
+  var eff=(Math.abs(x.dB)>=0.1) ? T('coalizione %N punti nei sondaggi').replace('%N', sign(x.dB,1)) : T('gradimento %N punti').replace('%N', sign(x.dC,1));
+  return T('«%T»').replace('%T', x.tit)+(x.scelta ? ', '+T('la tua scelta: %S').replace('%S', x.scelta) : '')+' ('+T(MONTHS[(x.mese-1+12)%12])+'). '+T('Effetto immediato: %E.').replace('%E', eff);
+}
+function lampoFineSchermoSlice(e, F){
+  var d=lampoDef(LAMPO.id)||{titolo:''}, k=F.win ? (F.largo ? 'largo' : 'misura') : 'perso';
+  var tit=T({ largo:'Hai vinto, e con margine.', misura:'Hai vinto, di misura.', perso:'Hai perso le elezioni.' }[k]);
+  var diff=Math.abs(F.seggi-F.soglia);
+  var rigaSeggi=T('La tua coalizione: %S seggi su %T alla Camera dei deputati. La maggioranza è %M.').replace('%S', '<b class="mono">'+F.seggi+'</b>').replace('%T', F.tot).replace('%M', F.soglia)
+    +' '+(F.win ? (diff===0 ? T('Nemmeno uno più del necessario.') /* PANEL-R4 #10 (integr.): non «0 più del necessario» */ : T('%N più del necessario.').replace('%N', F.seggi-F.soglia)) : T('Ne mancano %N.').replace('%N', diff));
+  /* le tre cause */
+  var cause=[];
+  /* PANEL-R4 #10 (integr.): con le regole della sfida le tre cause sono il conto vero dell'anno (F.R, da lampoRStoria): la tendenza, le carte di
+     campagna prese contro le migliori, il territorio. Senza F.R restano le tre di prima. */
+  var dec=F.win ? (F.su||F.giu) : (F.giu||F.su);
+  if(F.R){ var R=F.R, sg=function(x){ return sign(x,1); };
+    var c1=T('Nei sondaggi la tua coalizione era al %A% a gennaio ed è arrivata al voto al %B% (%D punti).').replace('%A', fmt(R.q0,1)).replace('%B', fmt(R.qF,1)).replace('%D', sg(Math.round((R.qF-R.q0)*10)/10))
+      +' '+T('Da sola la tendenza valeva %N punti; le oscillazioni dei sondaggi, mese per mese, %C.').replace('%N', sg(R.tendenza)).replace('%C', sg(R.caso));
+    if(R.defMesi>0) c1+=' '+plur1(T('Per %N mesi il deficit è rimasto oltre la soglia: fino a %P punti di consenso in meno in ogni gruppo.').replace('%N', R.defMesi).replace('%P', fmt(R.defMax,1)));
+    if(F.coal0!=null && F.coalF!=null && F.coalF<F.coal0) c1+=' '+T('Hai cominciato l\'anno con %A partiti al governo e sei arrivato al voto con %B.').replace('%A', F.coal0).replace('%B', F.coalF);
+    cause.push('<b>'+T('La tendenza dell\'anno.')+'</b> '+c1);
+    cause.push('<b>'+T('Le carte di campagna.')+'</b> '+(R.nCarte ? T('Le tue %N scelte di campagna hanno portato %P punti. Scegliendo ogni volta l\'opzione che valeva di più ne avresti avuti %M.').replace('%N', R.nCarte).replace('%P', sg(R.prese)).replace('%M', sg(R.meglio))
+      : T('Non hai giocato nessuna carta di campagna.')));
+    var c3=(F.speso ? plur1(T('I %A punti spesi sulla mappa hanno portato %P punti nei sondaggi.').replace('%A', F.speso).replace('%P', sg(R.terra))) : T('Non hai speso nessun punto sulla mappa.'));
+    if(R.terraPersa>=0.05) c3+=' '+T('Altri %N si sono persi: spesi troppo tardi, le rate non sono maturate prima del voto.').replace('%N', sg(R.terraPersa));
+    if(F.lasciati>0) c3+=' '+plur1(T('Hai lasciato %B punti non spesi: non hanno portato un voto.').replace('%B', F.lasciati));
+    cause.push('<b>'+T('La campagna sul territorio.')+'</b> '+c3);
+  } else {
+  if(F.q0!=null){ var dq=Math.round((F.qF-F.q0)*10)/10;
+    cause.push('<b>'+T('La tendenza dell\'anno.')+'</b> '+T('Nei sondaggi la tua coalizione era al %A% a gennaio ed è arrivata al voto al %B% (%D punti).').replace('%A', fmt(F.q0,1)).replace('%B', fmt(F.qF,1)).replace('%D', sign(dq,1))); }
+  if(dec) cause.push('<b>'+T(dec===F.su ? 'La decisione che ti ha aiutato di più.' : 'La decisione che ti è costata di più.')+'</b> '+lampoFineCausaDec(dec));
+  if(F.coal0!=null && F.coalF!=null && F.coalF!==F.coal0)
+    cause.push('<b>'+T('La coalizione.')+'</b> '+(F.coalF<F.coal0 ? T('Hai cominciato l\'anno con %A partiti al governo e sei arrivato al voto con %B.') : T('Hai cominciato l\'anno con %A partiti al governo e ne hai portati al voto %B.')).replace('%A', F.coal0).replace('%B', F.coalF));
+  if(cause.length<3 && F.speso!=null)
+    cause.push('<b>'+T('La campagna sul territorio.')+'</b> '+(F.lasciati>0 ? T('Hai speso %A punti sulla mappa e ne hai lasciati %B: quelli non spesi non hanno portato un voto.').replace('%A', F.speso).replace('%B', F.lasciati)
+      : T('Hai speso sulla mappa tutti i %A punti che avevi.').replace('%A', F.speso)));
+  var altra=F.win ? F.giu : F.su;
+  if(cause.length<3 && altra && altra!==dec) cause.push('<b>'+T(altra===F.su ? 'La decisione che ti ha aiutato di più.' : 'La decisione che ti è costata di più.')+'</b> '+lampoFineCausaDec(altra));
+  }
+  /* i tre paragrafi */
+  var ric=dec ? T('Di quest\'ultimo anno resterà una scelta: «%T».').replace('%T', dec.scelta || dec.tit) : T('Di quest\'ultimo anno non resterà una scelta sola, ma il conto di tutte.');
+  var P={
+    largo:[ T('L\'Italia ti ha dato altri cinque anni. La tua coalizione torna alla Camera con %S seggi, %N più del necessario, e nessuno dei tuoi alleati metterà in dubbio chi guida il governo.'),
+            ric,
+            T('L\'opposizione si era unita contro di te, e non è bastato. Domani il Presidente della Repubblica ti chiamerà al Quirinale, il suo palazzo, per affidarti di nuovo l\'incarico.') ],
+    misura:[ T('Sei ancora Presidente del Consiglio, per %N seggi. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.'),
+             ric,
+             T('Hai vinto le elezioni. Governare, con questi numeri, sarà un\'altra partita: ogni legge passerà per un voto o due.') ],
+    perso:[ T('Poco dopo mezzanotte riconosci la sconfitta. La tua coalizione si ferma a %S seggi, %N meno di quelli che servivano, e l\'opposizione unita ha i numeri per governare.'),
+            ric,
+            T('Lunedì si liberano gli uffici di Palazzo Chigi, la sede del governo. Resti in Parlamento, sui banchi dell\'opposizione, dove un anno fa sedevano loro.') ]
+  }[k].map(function(s){ return s.replace('%S', F.seggi).replace('%N', diff); });
+  if(k==='misura' && diff===0) P[0]=T('Sei ancora Presidente del Consiglio, senza un seggio di scarto. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.');   // PANEL-R4 #10 (integr.): non «per 0 seggi»
+  var img=(typeof SCENA_MOMENTO!=='undefined' && SCENA_MOMENTO.notte) ? SCENA_MOMENTO.notte[F.win ? 'vittoria' : 'sconfitta'] : null;
+  var o=document.getElementById('ov'); if(o) o.classList.remove('on');
+  document.getElementById('over').innerHTML=(img ? '<div class="mscene-box fin"><img class="mscene" src="'+img+'" alt=""></div>' : '')   // immagine ferma: nessuna clip
+    +'<div class="screen center lampo-fine lampo-fine-slice"><div class="em contorno">'+T('Sfide veloci')+' · '+T(d.titolo)+'</div><h2>'+tit+'</h2>'
+    +'<div class="lampo-stelle" role="img" aria-label="'+escAttr(T(e.stelle===1 ? '1 stella su 3' : '%N stelle su 3').replace('%N', e.stelle))+'">'+lampoStelleHtml(e.stelle, 'lampo-st lampo-st-fine')+'</div>'
+    +'<div class="lampo-stelle-parole contorno">'+T(e.stelle===1 ? '1 stella su 3' : '%N stelle su 3').replace('%N', e.stelle)+(e.record ? ' · '+T('Record!') : '')+'</div>'   // PANEL-R4 #10 (integr.): «1 stella», non «1 stelle»
+    +'<p class="lampo-esito lampo-seggi">'+rigaSeggi+'</p>'
+    +'<div class="lampo-testo-fine">'+P.map(function(s){ return '<p>'+s+'</p>'; }).join('')+'</div>'
+    +(cause.length ? '<div class="contorno lampo-etich">'+T('Perché è andata così')+'</div><ol class="lampo-cause">'+cause.slice(0,3).map(function(s){ return '<li>'+s+'</li>'; }).join('')+'</ol>' : '')
+    +(e.giorno ? lampoFineGiornoHtml(e, d) : '')
+    +'<div class="barra-avanti lampo-bottoni"><button class="btn" onclick="lampoRigioca()">'+T(e.giorno ? 'Rigioca (allenamento)' : 'Rigioca')+'</button>'
+    +'<button class="btn lampo-menu-btn" onclick="lampoAltre()">'+T('Altre sfide')+'</button>'
+    +'<button class="btn lampo-menu-btn" onclick="lampoTornaHome()">'+T('Torna al menu')+'</button></div></div>';
+  document.getElementById('game').style.display='none';
+  document.getElementById('over').style.display='block';
+  window.scrollTo(0,0);
+  if(e.stelle && typeof suona==='function') suona(e.stelle===3 ? 'fanfara' : 'traguardo');   // le stelle sono già accese: nessun momento in cui lo schermo ne mostra meno di quelle vinte
+}
+/* PANEL-R4 #10 · FINE */
 function lampoFineSchermo(e){
+  if(LAMPO && LAMPO.fineDati && !e.motivo && typeof lampoFineSchermoSlice==='function'){ lampoFineSchermoSlice(e, LAMPO.fineDati); return; }   // PANEL-R4 #10: la fine che spiega il risultato (solo la sfida col mazzo)
   var vinta=e.stelle>0, d=lampoDef(LAMPO.id)||{titolo:''};
   var tit=e.motivo ? T('La sfida finisce prima del tempo') : (vinta ? T('Sfida compiuta') : T('Sfida mancata'));
   var riga=e.motivo ? ((typeof esitoLabel==='function') ? esitoLabel(e.motivo) : e.motivo) : e.riga;
@@ -2177,7 +2293,7 @@ function uiSlotLoad(i){ if(!confirm(T('Caricare lo slot %N? La partita in corso 
 function uiSlotDel(i){ if(!confirm(T('Eliminare lo slot %N?').replace('%N',i+1))) return; eliminaSlot(i); showPartita(); }
 function uiExport(){ const ta=document.getElementById('io-text'); ta.readOnly=true; ta.value=exportText(); ta.focus(); ta.select(); document.getElementById('io-msg').textContent=T('Pronto: copia il testo o scarica il file.'); }
 function uiCopy(){ const ta=document.getElementById('io-text'); if(!ta.value) ta.value=exportText(); ta.readOnly=false; ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.readOnly=true; document.getElementById('io-msg').textContent= ok?T('Copiato negli appunti.'):T('Seleziona tutto il testo e copia a mano.'); }
-function uiDownload(){ const txt=exportText(); try{ const b=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='head-of-state-'+(S?S.paese:'partita')+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },1500); document.getElementById('io-msg').textContent=T('File scaricato.'); }catch(e){ document.getElementById('io-msg').textContent=T('Download non disponibile qui: usa Copia.'); } }
+function uiDownload(){ const txt=exportText(); try{ const b=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='rostrum-'+(S?S.paese:'partita')+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },1500); document.getElementById('io-msg').textContent=T('File scaricato.'); }catch(e){ document.getElementById('io-msg').textContent=T('Download non disponibile qui: usa Copia.'); } }
 function uiImportToggle(){ const ta=document.getElementById('io-text'); ta.readOnly=false; ta.value=''; ta.placeholder=T('Incolla qui un salvataggio…'); ta.focus(); document.getElementById('io-msg').innerHTML=`<button class="mini-btn" style="color:var(--brand);border-color:var(--brand)" onclick="uiImportDo()">${T('Carica dal testo')}</button>`; }
 function uiImportDo(){ const ta=document.getElementById('io-text'); const r=caricaSalvataggio(ta.value); if(r.err){ document.getElementById('io-msg').innerHTML='<span style="color:var(--neg)">'+escAttr(r.err)+'</span>'; } else { hideMenu(); if(r.warn) alert(r.warn); } }
 function showCarriere(){
@@ -2454,6 +2570,7 @@ function render(){
     : S.opposizione
     ? `${meseSpan()} · <span style="color:var(--neg);font-weight:700">${T('OPPOSIZIONE')}</span> · ${T('governa')} ${T((part(S.governoAvversario)||{}).nome||'—')} · ${T('anno')} ${S.turnInMandate+1}/${PAESE.mandatoMesi/12} ${T('al voto')}`
     : `${meseSpan()} · ${T('Mandato')} ${S.mandate}, ${T('anno')} ${S.turnInMandate+1}/${PAESE.mandatoMesi/12}`)+((liv4||liv5)?'':dsk);
+  if(typeof lampoMetaAggiorna==='function') lampoMetaAggiorna();   // PANEL-R4 #8: la riga dell'obiettivo della sfida (fuori dalla sfida toglie il nodo)
   const I=S.ind,P=S.prev; const riK=S.relInt||{}; const rk=id=>riK[id]!=null?riK[id]:50;
   document.getElementById('keys').innerHTML= liv0
     ? keyCard('Base','base',S.attivista.base,fmt(S.attivista.base,0),0,false,'')+   // ATTIVISTA (Build A): le 3 valute della gavetta, così il gate di laurea è VISIBILE (niente gate invisibile)
@@ -2660,7 +2777,7 @@ function renderMinistroCard(m, mode){
   const role=T(MINISTRIES.find(x=>x.id===m.min).nm);
   let footer='';
   if(mode==='lista') footer=`<button class="mini-btn" style="background:var(--acc-bg);border-color:var(--acc);color:var(--acc-ink);font-weight:600" onclick="apriMinistero('${m.min}')">${T('Apri il ministero →')}</button>`;
-  else if(mode==='pagina') footer=`<button class="mini-btn" onclick="askReplace('${m.min}')">Sostituisci ministro</button>`;
+  else if(mode==='pagina') footer=`<button class="mini-btn" onclick="askReplace('${m.min}')">${T('Sostituisci ministro')}</button>`;   /* PANEL-R4 #11: mancava T() */
   /* L12-1 — il VOLTO nella scheda Governo (playtest: «i volti si vedono solo al momento della scelta»). Tondo a
      sinistra di ruolo+nome: 34px in lista (come la nomina), 56px nella pagina del singolo ministero — è l'unico
      punto in cui hai una persona sola davanti. Il caso «Dicastero vacante» esce prima e resta intatto. */
@@ -2698,7 +2815,7 @@ function renderPolicySlider(p){
     const old=S.pol[p.id]; S.pol[p.id]=i; const cost=rpUsed(); S.pol[p.id]=old;
     const dis=(!on && cost>curRpMax());
     const rec=(press && !on && i===press.verso);   // il livello a cui porta il «rivedi»: un anello lo indica, così la mossa è visibile
-    h+=`<button class="${on?'on':''}" ${dis?'disabled':''} onclick="setPol('${p.id}',${i})"${rec?' style="box-shadow:inset 0 0 0 2px var(--acc)"':''}>${T(lab)}</button>`;
+    h+=`<button class="${on?'on':''}" ${dis?'disabled':''} onclick="setPol('${p.id}',${i})"${rec?' style="box-shadow:inset 0 0 0 2px var(--acc)"':''}>${T(lab)}${(typeof levaChiHtml==='function')?levaChiHtml(p,i):''}</button>`;   /* PANEL-R4 #8: chi ci guadagna e chi ci perde (solo nella sfida) */
   });
   return h+`</div></div>`;
 }
@@ -2837,7 +2954,7 @@ function renderStampaTab(){
     <div class="bar">${fillI('stampa:sala', clamp(st,2,100), st>=60?'var(--pos)':st<=40?'var(--neg)':'var(--brand)')}</div>
     <div style="font-size:12px;color:var(--mut2);margin-top:5px">${T('Sopra ~64 i colpi politici si attutiscono; sotto ~36 si gonfiano. Nel silenzio torna verso %N%X.').replace('%N',50+etaAutorev()).replace('%X',etaAutorev()?' ('+T('l\'età pesa:')+' '+T(etaAutorev()>0?'l\'autorevolezza aiuta':'devi conquistarti il rispetto')+')':'')}</div>${fascia}</div>`;
   if(S.titoloMese) h+=`<div class="card" style="padding:11px 14px;margin-bottom:12px"><div class="contorno" style="letter-spacing:.16em;text-transform:uppercase;color:var(--mut)">${T('La prima pagina')} · ${T(MONTHS[S.month-1])}</div>
-    <div style="font-family:'Fraunces',serif;font-style:italic;font-size:16.5px;margin-top:4px;line-height:1.3">«${S.titoloMese.testo}»</div>${ricFirmaHtml()}</div>`;
+    <div style="font-family:'Fraunces',serif;font-style:italic;font-size:16.5px;margin-top:4px;line-height:1.3">${T('«%T»').replace('%T', S.titoloMese.testo)}</div>${ricFirmaHtml()}</div>`;
   if(S.promessa) h+=`<div class="banner" style="font-size:12.5px">${T('Intervista in piedi: hai promesso attenzione a <b>%G</b>. Colpirlo con le tue scelte nei prossimi mesi sarà rinfacciato.').replace('%G',nomeGruppo(S.promessa.grp))}</div>`;
   const stResto=disp?0:Math.max(1,cdStampa()-((S.year*12+S.month)-S.mossaUltima));   // il contatore legge cdStampa(): col personaggio anziano dice il numero vero
   /* Lotto 1: la sala EVIDENZIA la mossa che conviene (affinamento #1: segnale → capisco → agisco, niente caccia al tesoro) */
@@ -2918,10 +3035,10 @@ function bilancioRiga(){
    Prevedibile e visibile e' informazione; prevedibile e nascosto sarebbe inganno (L59-4). Testo di decisione: 12px. */
 function pavTick(id){ if(typeof pavimentoGruppo!=='function'||!S.groups||S.opposizione) return ''; const p=pavimentoGruppo(id); return `<b class="pav" style="left:${clamp(p,0,100)}%" title="${T('soglia')} ${fmt(p,0)}"></b>`; }
 function rivoltaHtml(id){ const R=S.rivolta; if(S.opposizione||!R||!R[id]) return ''; const n=Math.max(0,(dif().mesiRivolta||6)-R[id]);
-  return `<div class="rivolta">${T('Sotto la soglia da <b>%M</b> mesi · crisi fra <b>%N</b>').replace('%M',R[id]).replace('%N',n)}</div>`; }
+  return `<div class="rivolta">${T('Sotto la soglia da <b>%M</b> mesi · crisi fra <b>%N</b>').replace('%M',R[id]).replace('%N',n).replace(/<b>1<\/b> (mesi|months)/, function(m, w){ return '<b>1</b> '+(w==='mesi' ? 'mese' : 'month'); })}</div>`; }   // PANEL-R4 #11 (integr.): «1 mese», non «1 mesi»
 function rivoltaBanner(){ const R=S.rivolta; if(S.opposizione||!R) return ''; let h='';
   for(const gr of GROUPS){ if(!R[gr.id]) continue; const n=Math.max(0,(dif().mesiRivolta||6)-R[gr.id]);
-    h+=`<div class="banner rivolta-banner">${T('<b>%G</b> — un pezzo di paese ti ha voltato le spalle: sotto la soglia di %P da %M mesi. Riportalo sopra con le politiche, o fra <b>%N mesi</b> la crisi ti travolge.').replace('%G',nomeGruppo(gr.id)).replace('%P',fmt(pavimentoGruppo(gr.id),0)).replace('%M',R[gr.id]).replace('%N',n)}</div>`; }
+    h+=`<div class="banner rivolta-banner">${plur1(T('<b>%G</b> — un pezzo di paese ti ha voltato le spalle: sotto la soglia di %P da %M mesi. Riportalo sopra con le politiche, o fra <b>%N mesi</b> la crisi ti travolge.').replace('%G',nomeGruppo(gr.id)).replace('%P',fmt(pavimentoGruppo(gr.id),0)).replace('%M',R[gr.id]).replace('%N',n))}</div>`; }   // PANEL-R4 #11 (integr.): «da 1 mese», «fra 1 mese» (plur1)
   return h; }
 function mediaGruppi(){ if(typeof GROUPS==='undefined'||!S.groups) return 0; var s=0,n=0; GROUPS.forEach(function(g){ if(S.groups[g.id]!=null){ s+=S.groups[g.id]; n++; } }); return n?s/n:0; }
 /* L260-2 · LE RADICI DEL MOVIMENTO (game.js, accanto alla gavetta): «Dove lavori questo mese» — la scelta libera del mese, non una
@@ -3225,7 +3342,7 @@ function renderGov(){
   if(!S.opposizione && S.livello!==4 && S.livello!==5 && S.titoloMese){   // la striscia-stampa nazionale non vale per il Segretario (liv 4) né per il diplomatico (liv 5)
     const tm=S.titoloMese;
     stampa=`<div class="pressa" onclick="setTab('stampa')"><div class="pk">${T('La stampa')} · ${T(MONTHS[S.month-1])} · <span style="color:${tm.tono==='amica'?'var(--pos)':'var(--neg)'}">${T(tm.tono==='amica'?'benevola':'ostile')}</span></div>
-      <div class="pt">«${tm.testo}»</div>${ricFirmaHtml()}<div class="pl">${T('Ufficio stampa →')}</div></div>`;
+      <div class="pt">${T('«%T»').replace('%T', tm.testo)}</div>${ricFirmaHtml()}<div class="pl">${T('Ufficio stampa →')}</div></div>`;
   }
   /* vita personale: indicatore visibile (valore/100 + barra animata + etichetta umana) — prima dell'agenda fuori dal cassetto, dopo nel cassetto */
   if(cassetto){ sotto=ruolo+sotto+stampa+vitaPersonaleCard(); }
@@ -3287,11 +3404,11 @@ function renderGov(){
     } else if(it.kind==='arco'){
       /* gli archi narrativi (lotto 4 + payoff fase A): carta maggiore. Il marker discreto = titolo dell'arco +
          capitolo (a.scelte.length+1), nella riga .kick esistente. Testi via arcoSub (%FILO/%RUOLO/%ECO/%FIGLIO). */
-      const A=ARCHI_DEF.find(x=>x.id===it.arco); const a=S.archi&&S.archi.find(x=>x.id===it.arco); const node=A&&A.nodi[it.nodo];
+      const A=ARCHI_DEF.find(x=>x.id===it.arco); const aViva=S.archi&&S.archi.find(x=>x.id===it.arco); const a=(it.arcoFoto && (it.resolved || !aViva)) ? it.arcoFoto : aViva; const node=A&&A.nodi[it.nodo];   // PANEL-R4 #11: la carta decisa (o di un arco chiuso) si legge dalla sua foto
       if(node){
         const sub=(s)=>(typeof arcoSub==='function')?arcoSub(T(s),a):T(s);   // i18n: T() sul template PRIMA di arcoSub (i %FILO/%ECO sopravvivono)
-        const cap=(a&&a.scelte?a.scelte.length:0)+1;
-        const filoTit=T(A.titolo||'la storia');
+        const cap=(a&&a.cap!=null)?a.cap:((a&&a.scelte?a.scelte.length:0)+1);   // PANEL-R4 #11
+        const filoTit=sub(A.titolo||'la storia');   // PANEL-R4 #11: il titolo dell'arco passa da arcoSub (%FG{…})
         /* L11-1 — il VOLTO del filo (archetipo fisso del fuori-verbale): riga sobria sotto il titolo, solo se
            l'arco ha un `filo` con `arc` mappato. Senza archetipo la riga non compare (nessun degrado brutto). */
         const _rf=(a&&a.filo&&typeof ritrattoArc==='function')?ritrattoArc(a.filo):null;
@@ -3423,7 +3540,7 @@ function renderGov(){
       const d=it.data;
       h+=`<div class="ag ${it.resolved?'done':''}">${agScene(it)}<div class="ah"><div class="kick">${T('Conferenza stampa')}</div>
         <h3>${d.t}</h3></div>
-        <div class="atext" style="font-style:italic">«${d.text}»</div>`;
+        <div class="atext" style="font-style:italic">${T('«%T»').replace('%T', d.text)}</div>`;   /* PANEL-R4 #18: virgolette della lingua */
       if(!it.resolved){ h+=`<div class="opts">`+d.ch.map((c,i)=>`<button class="opt" onclick="resolveItem(${idx},${i})"><span class="ol">${T(c.l)}</span><span class="oe">${T(c.e)}</span></button>`).join('')+`</div>`; }
       else h+=`<div class="outcome">${it.outcome}</div>${esitiHtml(it)}${tornaTavoloHtml(it)}`;
       h+=`</div>`;
@@ -3472,7 +3589,7 @@ function renderGov(){
         const cEnte=c.ente!=null?(typeof ENTI_INT!=='undefined'&&ENTI_INT.find(x=>x.id===c.ente)):null;   // soglia di STANDING con un ente (fase A)
         const lockedEnte=c.ente!=null && (!S.relInt || (S.relInt[c.ente]||0) < (c.enteMin!=null?c.enteMin:60));
         const locked=lockedRep||lockedUE||lockedEnte;
-        return `<button class="opt" ${locked?'disabled':''} onclick="resolveItem(${idx},${i})"><span class="ol">${entiSub(T(c.l))}</span><span class="oe">${lockedRep?(T('Serve reputazione ≥ %N').replace('%N',c.need)):lockedUE?(T('Serve peso a Bruxelles ≥ %N').replace('%N',c.pesoUE)):lockedEnte?(T('Serve rapporto con %E ≥ %N').replace('%E',(c.ente==='consesso'&&typeof foriDEpoca==='function'&&foriDEpoca())?T(consessoBreve()):((cEnte&&cEnte.breve)||c.ente)).replace('%N',(c.enteMin!=null?c.enteMin:60))):entiSub(T(c.e))}</span>${locked?'':costoChip(c)}${locked?'':cadeChip(c)}${locked?'':compraChip(c)}</button>`;
+        return `<button class="opt" ${locked?'disabled':''} onclick="resolveItem(${idx},${i})"><span class="ol">${entiSub(T(c.l))}</span><span class="oe">${lockedRep?(T('Serve reputazione ≥ %N').replace('%N',c.need)):lockedUE?(T('Serve peso a Bruxelles ≥ %N').replace('%N',c.pesoUE)):lockedEnte?(T('Serve rapporto con %E ≥ %N').replace('%E',(c.ente==='consesso'&&typeof foriDEpoca==='function'&&foriDEpoca())?T(consessoBreve()):((cEnte&&cEnte.breve)||c.ente)).replace('%N',(c.enteMin!=null?c.enteMin:60))):entiSub(T(c.e))+((typeof lampoRCartaRiga==='function')?lampoRCartaRiga(d.id,i):'')/* PANEL-R4 #5 */}</span>${locked?'':costoChip(c)}${locked?'':cadeChip(c)}${locked?'':compraChip(c)}</button>`;
       }).join('')+`</div>`; }
       else h+=`<div class="outcome">${it.outcome}</div>${esitiHtml(it)}${tornaTavoloHtml(it)}`;
       h+=`</div>`;
@@ -3757,7 +3874,9 @@ function aulaRiga(L){
   const br=(V.alta && k!=='sicura' && typeof bundesratVivo==='function' && bundesratVivo()) ? ' · '+T('il Bundesrat è contro')   // L263-10bis: il Bundesrat contrario (nessun numero); L263-11bis: solo se l'esito non è «sicura»
     : (V.alta && k!=='sicura' && typeof altaTerritoriViva==='function' && altaTerritoriViva()) ? ' · '+altaTerrTesti(cameraAlta()).contro   // L263-11bis: Francia, India, Sudafrica, la stessa regola
     : (V.alta && k!=='sicura' && typeof altaPopViva==='function' && altaPopViva() && !camereLeggi()) ? ' · '+altaPopTesti(cameraAlta()).contro : '';   // L263-12bis: Giappone e Spagna, la stessa regola
-  return ` · ${T('In aula')}: <b class="aula-esito" style="color:${col}">${T(k)}</b>${sen}${br}`;
+  /* PANEL-R4 #11: nella sfida l'etichetta dice quello che è — una probabilità: la legge «a rischio» può passare al primo voto */
+  const quanto=(typeof LAMPO!=='undefined' && LAMPO && typeof lampoMazzoVivo==='function' && lampoMazzoVivo() && k!=='sicura') ? ' ('+T('circa %N su 10 che l\'aula la respinga').replace('%N', Math.max(1, Math.round(V.p*10)))+')' : '';
+  return ` · ${T('In aula')}: <b class="aula-esito" style="color:${col}">${T(k)}</b>${quanto}${sen}${br}`;
 }
 function renderLegge(L){
   const inVigore=!!S.leggi[L.id], oppo=S.opposizione;
@@ -4453,7 +4572,7 @@ function aggiornaTavolo(){
   /* la nota in alto: la campagna sul territorio o il territorio che chiama; il pannello dell'area in basso */
   const camp=(typeof inCampagna==='function' && inCampagna());
   const nota=box.querySelector('.tv-nota'), info=box.querySelector('.tv-info');
-  nota.innerHTML = camp ? T('Campagna sul territorio: <b>%N punti</b> da spendere sulla mappa, %M mesi al voto.').replace('%N',campSforzo()).replace('%M',mesiAllaFine())
+  nota.innerHTML = camp ? plur1(T('Campagna sul territorio: <b>%N punti</b> da spendere sulla mappa, %M mesi al voto.').replace('%N',campSforzo()).replace('%M',mesiAllaFine()))+((typeof lampoRCampNota==='function')?lampoRCampNota():'')   /* PANEL-R4 #11 · #5 (integr.) */
     : (chiamaIdx!=null && MAPSEL!==chiamaIdx) ? `<b>${T('Il territorio ti chiama')}</b> · ${cap(nomeTerr(TE[chiamaIdx]))}` : '';
   nota.style.display=nota.innerHTML?'':'none';
   const vista=box.querySelector('.tv-vista');
@@ -4522,6 +4641,7 @@ function notteTavolo(){
   const su=notteSuTavolo();
   if(ov) ov.classList.toggle('notte-tavolo', su);
   document.body.classList.toggle('notte-sul-tavolo', su);
+  notteSottoInerte(su);   // PANEL-R4 #9
   if(!su) return false;
   if(NOTTE_RIGHE.stadio===NOTTE.stadio) return true;   // lo stesso stadio reso di nuovo (lingua, dichiarazione): le righe sono già lì
   NOTTE_RIGHE.stadio=NOTTE.stadio;
@@ -4539,7 +4659,13 @@ function notteTavolo(){
 /* fine della notte (concludiNotte, e il reset di un caricamento): le righe svaniscono (0,6 s; in spento di colpo) e il tavolo torna
    al suo posto. Il `fill` delle aree che la campagna conquista cambia al render dopo il clic dell'esito (territoriDopoUrna), con la
    transizione di sempre: dal L239-3 è il pieno che l'ultima ondata ha già mostrato a righe (NOTTE.pienoTerr), quindi niente salto. */
+/* PANEL-R4 #9 — while the night is on the table the game under it takes no click and no key: the header, the drawer and the
+   bottom bar are `inert` (the map stays visible; it already ignores the pointer). The sheet's backdrop takes the clicks (CSS). */
+function notteSottoInerte(su){
+  try{ document.querySelectorAll('#game > header, #game > main, #game > .endbar, #game > #tavolo, #topbtn').forEach(function(el){ if(su) el.setAttribute('inert', ''); else el.removeAttribute('inert'); }); }catch(e){}
+}
 function notteTavoloFine(){
+  notteSottoInerte(false);   // PANEL-R4 #9
   notteRigheFerma(); NOTTE_RIGHE.stadio=null;
   const ov=document.getElementById('ov'); if(ov) ov.classList.remove('notte-tavolo');
   document.body.classList.remove('notte-sul-tavolo');
@@ -4576,12 +4702,22 @@ let LUCE_MESE=null, LUCE_ARMATA=false, LUCE_ASCOLTO=null, LUCE_PARTITE=0;   // L
 const SEG_R=13, SEG_TOCCO=22; // il disegno (26 px di diametro) e il bersaglio (44 px), in pixel reali
 
 /* il titolo della carta per l'aria-label (già tradotto): il campo `t` della carta, per qualunque specie */
+/* PANEL-R4 #11 · «1 mesi al voto», «1 punti», «1 months»: il singolare dopo la sostituzione, nelle due lingue (anche dentro <b>) */
+function plur1(s){ return String(s).replace(/(^|[^0-9.,])1 (mesi|punti|months|points|effort points|campaign points)(?![a-z])/g, function(m, p, w){
+  return p+'1 '+({ mesi:'mese', punti:'punto', months:'month', points:'point', 'effort points':'effort point', 'campaign points':'campaign point' })[w]; }); }
 function titoloSegnalino(it){
   if(!it) return T('Una decisione');
   if(it.kind==='rimpasto') return T('Rimpasto di governo');
   const o=it.data||it.prop||it.node||it.confl||it.ev||{};
   const t=o.t||o.tema;
-  return t ? subMin(T(t)) : T('Una decisione');
+  if(!t) return T('Una decisione');
+  /* PANEL-R4 #11: i segnaposto che subMin non conosce (%FIGLIO, %CONIUGE, %FILO, %RUOLO, %TERR…): i risolutori di game.js, e se
+     ne resta uno il titolo generico, mai un segnaposto a schermo */
+  let s=subMin(T(typeof t==='function' ? '' : t));
+  try{ if(/%(FIGLIO|CONIUGE)/.test(s) && typeof subFamiglia==='function') s=subFamiglia(s);
+    if(/%(FILO|RUOLO|ECO|FUGA|FG\{)/.test(s) && typeof arcoSub==='function') s=arcoSub(s, it.arcoFoto||null);
+    if(/%(TERR|TV\{)/.test(s) && typeof luoghiSub==='function') s=luoghiSub(s); }catch(e){}
+  return (!s || /%[A-Z]{2,}/.test(s)) ? T('Una decisione') : s;
 }
 /* un punto appena FUORI dalla terra, sulla sagoma, deterministico dall'id della carta (come luogoPunto): un vertice dell'anello
    più grande dello sfondo, spinto verso l'esterno lungo la direzione dal baricentro; nessun dato del paese straniero */
@@ -5350,6 +5486,7 @@ window.addEventListener('resize', function(){ try{ if(S && tavoloAttivo()) aggio
 /* il bottone in fondo: con decisioni aperte e il tavolo in vista, apre il cassetto Governo (prima era spento) */
 function premiAvanza(){
   if(S && S.agenda && S.agenda.some(function(a){ return !a.resolved; })){ if(S.tab!=='gov') setTab('gov'); return; }
+  if(typeof MAPSEL!=='undefined' && MAPSEL!=null) MAPSEL=null;   // PANEL-R4 #15: the area pop-up closes when the month advances (it stayed open and covered the next month's buttons)
   advanceMonth();
 }
 function renderMappaInfo(){
@@ -5366,7 +5503,7 @@ function renderMappaInfo(){
       const nota=T(tipo==='roccaforte'?'roccaforte: rende poco, ci voti già':tipo==='bilico'?'in bilico: rende molto, se arrivi in tempo':'terreno avversario: costa il doppio, paga in prestigio anche se perdi')+(((S.potereLocale||0)>=60)?' · '+T('il potere locale abbassa il costo'):'');
       return `<div class="camp-area" style="margin:2px 14px 10px;padding:10px 12px;border:1px solid var(--brand);border-radius:11px;background:var(--brand-bg)">
         <div style="font-size:12px;color:var(--txt2);margin-bottom:6px">${nota}${qui?' · '+T('già investito: %C').replace('%C',qui):''}</div>
-        <button class="opt" ${sf>=c?'':'disabled style="opacity:.5"'} onclick="investiTerritorio(${MAPSEL})"><span class="ol">${T('Investi qui')}</span><span class="oe">${T('costo %C · spinta +%S').replace('%C',c).replace('%S',r)} · ${sf} ${T('punti')}</span></button></div>`; })():'';
+        <button class="opt" ${sf>=c?'':'disabled style="opacity:.5"'} onclick="investiTerritorio(${MAPSEL})"><span class="ol">${T('Investi qui')}</span><span class="oe">${((typeof lampoRInvestiRiga==='function')&&lampoRInvestiRiga(MAPSEL))/* PANEL-R4 #5 */||T('costo %C · spinta +%S').replace('%C',c).replace('%S',r)} · ${sf} ${T('punti')}</span></button>${(typeof lampoRTerraScheda==='function')?lampoRTerraScheda(MAPSEL):''/* PANEL-R4 #5 (integr.): il conto del punto, riga per riga (solo nella sfida, sopra i 1000 px) */}</div>`; })():'';
   /* L182-3 — col giro acceso il territorio che chiama apre la sua scena dal bottone «Vai in visita», nel foglietto: la mini-scheda qui sotto non si disegna */
   const giroOn=(typeof GIRO_SUL_TAVOLO!=='undefined' && GIRO_SUL_TAVOLO);
   const scheda=(chiama&&def&&!giroOn)?`<div class="terr-call" style="margin:2px 14px 10px;padding:10px 12px;border:1px solid var(--acc);border-radius:11px;background:var(--acc-bg)">
@@ -5408,7 +5545,7 @@ function renderMappaPage(){
   const mie=S.territori.filter((t,i)=>compatibile(t.partito,asseTuo,S.partito,i)).length;
   let h=`<button class="mini-btn" style="margin-bottom:10px" onclick="chiudiMappa()">← ${T('Partiti')}</button>`;
   h+=`<div class="contorno" style="font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin:2px 2px 8px;">${T('Il territorio · controllo politico')}</div>`;
-  if(typeof inCampagna==='function' && inCampagna()){ const sf=campSforzo(); h+=`<div class="banner camp-banner">${(sf>0?T('<b>Campagna sul territorio</b>: %N punti di sforzo da spendere, %M mesi al voto. Tocca un\'area e investi: dove vai, sposti; dove non vai, perdi terreno. Quel che resta a fine campagna si perde.').replace('%N',sf):T('<b>Campagna sul territorio</b>: sforzo esaurito, %M mesi al voto. Le aree lavorate sono segnate in blu.')).replace('%M',mesiAllaFine())}</div>`; }   // L64-2
+  if(typeof inCampagna==='function' && inCampagna()){ const sf=campSforzo(); h+=`<div class="banner camp-banner">${plur1((sf>0?T('<b>Campagna sul territorio</b>: %N punti di sforzo da spendere, %M mesi al voto. Tocca un\'area e investi: dove vai, sposti; dove non vai, perdi terreno. Quel che resta a fine campagna si perde.').replace('%N',sf):T('<b>Campagna sul territorio</b>: sforzo esaurito, %M mesi al voto. Le aree lavorate sono segnate in blu.')).replace('%M',mesiAllaFine()))}${(typeof lampoRCampNota==='function')?lampoRCampNota():''/* PANEL-R4 #5 (integr.) */}</div>`; }   /* PANEL-R4 #11: plur1 */   // L64-2
   if(pl!=null) h+=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:12px"><span style="font-size:12.5px;color:var(--mut)">${gergo(T('Potere locale'),'potereLocale')}${pl>50?` · <b style="color:var(--acc-ink)">${T('controlli il territorio')}</b>`:''} · <b>${mie}</b>/${S.territori.length} ${T('aree')}</span><span class="mono" style="font-weight:600;font-size:16px;color:${pl>50?'var(--acc-ink)':'var(--txt)'}">${pl}<span class="contorno" style="color:var(--mut2);">/100</span></span></div>`;
   h+=`<div class="card uno"><div class="ct">${T('La mappa')}</div><div class="mappa-wrap">${renderMappaSVG()}</div>
     <div class="mappa-leg"><span><i style="background:var(--acc)"></i>${T('il tuo blocco')}</span><span><i style="background:var(--mut2)"></i>${T('avversario')}</span><span><i style="background:var(--acc);opacity:.5"></i>${T('tinta chiara = contendibile')}</span><span><i style="border:1.6px solid var(--brand)"></i>${T('area simbolo')}</span></div>
@@ -5731,7 +5868,7 @@ function renderPartiti(){
       <line x1="${pad}" y1="${y50}" x2="${W-pad}" y2="${y50}" stroke="var(--neg)" stroke-width="1" opacity="0.45" stroke-dasharray="3 3"/>
       <path d="${linea}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       ${punti}</svg>
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut2);margin:-2px 0 4px"><span>${T('%N mesi fa').replace('%N',span)}</span><span>${T('oggi')}</span></div>`;
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mut2);margin:-2px 0 4px"><span>${plur1(T('%N mesi fa').replace('%N',span))}</span><span>${T('oggi')}</span></div>`;
   })();
   const sondOra=(typeof periodoSondaggi==='function' && periodoSondaggi()) || (typeof oppTragAttivi==='function' && oppTragAttivi() && S.oppTraguardi.ult && S.oppTraguardi.ult.m===meseAss() && so && so.mese===meseMandato());   // L260-4bis: all'opposizione il grafico si apre anche nel mese della tappa
   const sondBox=(sondOra && so)?`<div class="card" style="margin-bottom:12px;padding:11px 14px">
@@ -5739,7 +5876,7 @@ function renderPartiti(){
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px"><span style="font-size:12.5px;color:var(--mut2)">${T(so.tipo==='parlamentare'?'Il tuo blocco':'Testa a testa')} · ${T('margine')} ±${so.margine}</span><span class="mono" style="font-weight:600;font-size:17px">${so.val}%</span></div>
       ${graficoSond || `<div class="bar" style="position:relative"><i style="width:${clamp(so.val,2,100)}%;background:var(--brand)"></i><span style="position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--neg);opacity:.55"></span></div>`}
       <div style="font-size:11px;color:var(--mut2);margin-top:6px">${T("La tacca segna il 50%. I sondaggi hanno un margine d'errore: indicano la tendenza, non la certezza.")}</div></div>`:'';
-  const campRiga=(typeof inCampagna==='function' && inCampagna() && PAESE.mappa)?`<div class="banner camp-banner" style="margin-bottom:12px">${T('Campagna sul territorio: <b>%N punti</b> da spendere sulla mappa, %M mesi al voto.').replace('%N',campSforzo()).replace('%M',mesiAllaFine())} <a href="#" onclick="apriMappa();return false;" style="font-weight:600">${T('Apri la mappa →')}</a></div>`:'';   // L64-2
+  const campRiga=(typeof inCampagna==='function' && inCampagna() && PAESE.mappa)?`<div class="banner camp-banner" style="margin-bottom:12px">${plur1(T('Campagna sul territorio: <b>%N punti</b> da spendere sulla mappa, %M mesi al voto.').replace('%N',campSforzo()).replace('%M',mesiAllaFine()))} <a href="#" onclick="apriMappa();return false;" style="font-weight:600">${T('Apri la mappa →')}</a></div>`:'';   // L64-2
   const territBox=(campRiga)+((S.territori&&S.territori.length)?(PAESE.mappa
     ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px"><span style="font-size:12.5px;color:var(--mut)">${T('Il territorio · <b>%N</b> aree su %M al tuo blocco').replace('%N',S.territori.filter(function(t,i){return compatibile(t.partito,asseTuo,S.partito,i);}).length).replace('%M',S.territori.length)}</span><button class="mini-btn" style="margin-top:0;flex-shrink:0;background:var(--brand-bg);border-color:var(--brand);color:var(--brand);font-weight:600" onclick="apriMappa()">${T('Apri la mappa →')}</button></div>`
     : `<div class="card"><div class="ct">${T('Il territorio')}</div>`+PAESE.territori.map(function(TE,i){ const t=S.territori[i]||{}; const tuo=compatibile(t.partito,asseTuo,S.partito,i); const pn=T((part(t.partito)||{}).nome||''); return `<div class="grp"><div class="top"><div class="nm">${nomeTerr(TE)}<small>${caricaTerr(TE)}</small></div><span class="chip" style="background:${tuo?'var(--acc-bg)':'var(--line2)'};color:${tuo?'var(--acc-ink)':'var(--mut)'}">${T(tuo?'tuo':'avversario')}</span></div><div style="font-size:12px;color:var(--mut)">${t.titolare||'—'} · ${pn}</div></div>`; }).join('')+`</div>`):'');

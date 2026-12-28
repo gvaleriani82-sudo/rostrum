@@ -28,6 +28,9 @@ const VALUTA_DOLLARO = { sym:'$', mld:'mld dollari', mln:'mln dollari' };   // L
    costanti del gioco e lo STATO globale della partita.
    ============================================================ */
 
+/* PANEL-R4 #13 — the demo slice build. One switch, read with `typeof DEMO_SLICE!=='undefined' && DEMO_SLICE`:
+   true = no clips and no intro film (stills in their place), no Google Lyria music files. false = the game of before. */
+const DEMO_SLICE = true;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=(n,d=1)=>{ const s=Number(n).toFixed(d); return (typeof curLang==='function'&&curLang()==='en')?s:s.replace('.',','); };   // i18n: punto decimale in EN, virgola in IT
 const sign=(n,d=1)=>(n>0?'+':'')+fmt(n,d);

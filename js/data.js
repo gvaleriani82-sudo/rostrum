@@ -8217,13 +8217,13 @@ const ARCHI_DEF=[
      {l:'Resisti a ogni costo', e:'Non molli la presa, qualunque sia il prezzo', gameover:'salute', tono:'fatale', f:()=>{}},
    ]},
   }},
- {id:'figlio',era:'universale', famiglia:'Famiglia', dove:'entrambi', prob:0.09, cooldown:36, titolo:'tuo figlio',
+ {id:'figlio',era:'universale', famiglia:'Famiglia', dove:'entrambi', prob:0.09, cooldown:36, titolo:'%FG{tuo figlio|tua figlia}',   /* PANEL-R4 #11 */
   cond:()=>haFiglioInEta(16,32),
   nodi:{
-   start:{kick:'Famiglia', t:'Tuo figlio nei guai', text:'%FIGLIO finisce in una vicenda seria: la stampa annusa, e il tuo cognome è sulla bocca di tutti. Da padre, prima ancora che da capo del governo, devi decidere.', ch:[
-     {l:'Muovi le tue conoscenze per proteggerlo', e:'Lo aiuti; ma un favore così si vede, e si paga', goto:null, fatto:'Hai protetto tuo figlio nei guai, esponendoti.', epi:'Quando tuo figlio sbagliò, lo proteggesti — e qualcuno se lo ricordò.', f:()=>{espoSale(8); gd('cattolici',-2);}},
-     {l:'Che risponda da sé, davanti alla legge', e:'Scelta dolorosa; la coerenza, però, si nota', goto:null, fatto:'Hai lasciato che tuo figlio rispondesse da sé.', epi:'Nemmeno per un figlio piegasti la legge.', f:()=>{gd('cattolici',3); gd('cetomedio',2); if(S.integrita!=null) S.integrita=clamp(S.integrita+3,0,100);}},
-     {l:'Stagli vicino, tieni tutto in privato', e:'Un mese di pensieri altrove; nessuna scorciatoia', goto:null, fatto:'Accanto a tuo figlio, lontano dai riflettori.', epi:'Restasti accanto a tuo figlio, senza clamore.', f:()=>{if(S.ind.consenso!=null) S.ind.consenso=clamp(S.ind.consenso-1,0,100);}},
+   start:{kick:'Famiglia', t:'%FG{Tuo figlio|Tua figlia} nei guai', text:'%FIGLIO finisce in una vicenda seria: la stampa annusa, e il tuo cognome è sulla bocca di tutti. %PG{Da padre|Da madre}, prima ancora che da capo del governo, devi decidere.', ch:[
+     {l:'Muovi le tue conoscenze per protegger%FG{lo|la}', e:'%FG{Lo|La} aiuti; ma un favore così si vede, e si paga', goto:null, fatto:'Hai protetto %FG{tuo figlio|tua figlia} nei guai, esponendoti.', epi:'Quando %FG{tuo figlio|tua figlia} sbagliò, %FG{lo|la} proteggesti — e qualcuno se lo ricordò.', f:()=>{espoSale(8); gd('cattolici',-2);}},
+     {l:'Che risponda da sé, davanti alla legge', e:'Scelta dolorosa; la coerenza, però, si nota', goto:null, fatto:'Hai lasciato che %FG{tuo figlio|tua figlia} rispondesse da sé.', epi:'Nemmeno per %FG{un figlio|una figlia} piegasti la legge.', f:()=>{gd('cattolici',3); gd('cetomedio',2); if(S.integrita!=null) S.integrita=clamp(S.integrita+3,0,100);}},
+     {l:'Sta%FG{gli|lle} vicino, tieni tutto in privato', e:'Un mese di pensieri altrove; nessuna scorciatoia', goto:null, fatto:'Accanto a %FG{tuo figlio|tua figlia}, lontano dai riflettori.', epi:'Restasti accanto a %FG{tuo figlio|tua figlia}, senza clamore.', f:()=>{if(S.ind.consenso!=null) S.ind.consenso=clamp(S.ind.consenso-1,0,100);}},
    ]},
   }},
  /* il genitore che invecchia (lotto VITA PERSONALE): generazionale, SOBRIO. Macchina fase-A col genitore come

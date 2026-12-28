@@ -1286,3 +1286,112 @@
   /* L273-3 (D380) · la trattativa: le righe «Chiedono», «Hai già concesso», «Al tavolo» fuori dal testo del round */
   .ag .neg-righe{padding:4px 15px 0; font-size:12px; line-height:1.45; color:var(--txt2);}
   .ag .neg-righe div{margin:1px 0;}
+
+/* PANEL-R4 #8 — la riga dell'obiettivo della sfida (#lampo-meta, sotto gli indicatori) e «chi ci guadagna» sui bottoni delle leve.
+   Solo sopra i 1000 px: sul telefono non compaiono (la resa stretta resta quella di prima). */
+#lampo-meta{ display:none; }
+.leva-chi{ display:none; }
+@media (min-width:1000px){
+  #lampo-meta{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 22px; padding:7px 16px 8px; font-size:13px; line-height:1.35; color:var(--txt2);
+    background:var(--acc-bg); border-top:1px solid var(--line, rgba(0,0,0,.12)); border-bottom:1px solid var(--line, rgba(0,0,0,.12)); }
+  #lampo-meta b{ color:var(--txt); font-weight:700; }
+  #lampo-meta .lm-chi{ font-weight:700; color:var(--acc-ink); letter-spacing:.04em; text-transform:uppercase; font-size:11.5px; }
+  #lampo-meta .lm-var{ font-size:12px; font-weight:600; white-space:nowrap; }
+  #lampo-meta .lm-t{ margin-left:auto; font-weight:600; white-space:nowrap; }
+  .seg button .leva-chi{ display:block; margin-top:3px; font-size:10.5px; line-height:1.25; font-weight:500; letter-spacing:0; text-transform:none; white-space:normal; color:var(--mut); }
+  .seg button .leva-chi span{ display:block; }
+  .seg button .leva-chi i{ font-style:normal; white-space:nowrap; display:inline-block; margin:0 3px; }
+  .seg button .leva-chi .leva-su{ color:var(--pos); }
+  .seg button .leva-chi .leva-giu{ color:var(--neg); }
+  .seg button.on .leva-chi{ display:none; }
+}
+/* PANEL-R4 #8 — fine */
+
+/* PANEL-R4 #10 — la fine della sfida col mazzo: paragrafi, seggi e cause */
+.screen.center.lampo-fine-slice, .lampo-fine-slice p, .lampo-fine-slice ol, .lampo-fine-slice li, .lampo-fine-slice .lampo-etich{ text-align:left; }
+.lampo-fine-slice h2, .lampo-fine-slice .em, .lampo-fine-slice .lampo-stelle, .lampo-fine-slice .lampo-stelle-parole{ text-align:center; }
+.lampo-fine-slice .lampo-st-fine.on, .lampo-fine-slice .lampo-st-fine{ transform:scale(1); }
+.lampo-stelle-parole{ font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--acc-ink); margin:0 0 10px; }
+.lampo-seggi{ font-size:15px; padding:10px 12px; border:1px solid var(--line2, rgba(0,0,0,.15)); border-radius:10px; background:var(--card, rgba(255,255,255,.5)); }
+.lampo-testo-fine p{ font-size:15px; line-height:1.55; margin:0 0 10px; }
+.lampo-cause{ margin:4px 0 14px; padding-left:20px; font-size:14px; line-height:1.5; }
+.lampo-cause li{ margin:0 0 6px; }
+/* PANEL-R4 #10 — fine */
+/* PANEL-R4 #10 — sotto i 1000 px la barra dei bottoni è ferma in fondo: l'ultimo paragrafo non le resta sotto */
+@media (max-width:999px){ .lampo-fine-slice{ padding-bottom:130px; } }
+
+  /* ================================================================================================================
+     PANEL-R4 #15 — LAYOUT "VERSION S" (work3/design/LAYOUT-SPEC.md): the widened stage, desktop only.
+     Everything here lives inside (min-width:1000px) and (orientation:landscape): the phone and the upright tablet are untouched.
+     S2 · the four widths: column 960 -> 1280, bottom bar 960 -> 1280, side drawer 460 -> 480, drawer's right edge on the 1280 column.
+     S1 · the stage zoom is set by js/ui.js (stageZoom): html{zoom:z}, z = min(window width / 1280, window height / 720), z >= 1.
+          Under a page zoom the viewport units stay window-sized, so the rules that use 100vh/100dvh/100vw are restated with
+          --stageVh / --stageVw (the window divided by z, written by stageZoom; 1vh / 1vw when there is no zoom).
+     S3.1 · one-row header: brand | the four figures | buttons and date; tabs on the second row.
+     S3.2 · the cartoon figure (js/personaggio.js) is hidden in the demo slice build on desktop (html.demo-slice).
+     ================================================================================================================ */
+  :root{ --stageVh:1vh; --stageVw:1vw; }
+  @media (min-width:1000px) and (orientation:landscape){
+    .wrap{ max-width:1280px; }
+    .endbar .inner{ max-width:1280px; }
+    #game.con-tavolo{ --cassetto-lato:480px; }
+    #game.con-tavolo main{ right:max(0px, calc((100 * var(--stageVw) - 1280px) / 2)); }
+    /* S1 — the desktop rules that use viewport units, restated on the stage (same values when there is no zoom) */
+    .wrap{ min-height:calc(100 * var(--stageVh)); }
+    .modal{ max-height:calc(90 * var(--stageVh)); }
+    .modal:has(> .mscene-box:first-child){ max-width:min(940px, calc(92 * var(--stageVw))); }
+    #start .home-2col{ min-height:calc(100 * var(--stageVh) - 3px); }
+    #start .home-2col:has(#home-hero.on){ --home-w:min(1180px, calc(100 * var(--stageVw) - 64px)); }
+    #game.con-tavolo .tavolo{ height:calc(100 * var(--stageVh) - var(--hdrH,211px) - var(--endH,72px)); }
+    body.notte-sul-tavolo #game.con-tavolo .tavolo{ height:calc(100 * var(--stageVh)); }
+    .ov.notte-tavolo .modal{ height:calc(100 * var(--stageVh)); max-height:calc(100 * var(--stageVh)); }
+    /* S3.1 — the one-row header. Any element another change adds to the header keeps a full row of its own. */
+    #game header{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; }
+    #game header > *, #game header > .hbar > *{ grid-column:1 / -1; }
+    #game header > .hbar{ display:contents; }
+    #game header > .hbar > div:first-child{ grid-column:1; grid-row:1; padding:8px 16px; align-items:center !important; min-width:0; }
+    #game header > .hbar > div:nth-child(2){ grid-column:3; grid-row:1; justify-self:end; padding:8px 16px; }
+    #game header > .keys{ grid-column:2; grid-row:1; grid-template-columns:repeat(4, 124px); align-self:stretch; border-bottom:0; border-left:1px solid var(--line); border-right:1px solid var(--line); }
+    #game header > .keys .key{ padding:5px 6px 4px; display:flex; flex-direction:column; justify-content:center; }
+    #game header > .keys .key .val{ font-size:18px; margin-top:0; line-height:1.15; }
+    #game header > nav.tabs{ border-top:1px solid var(--line); padding:5px 14px 5px; }
+    /* S3.2 — the cartoon figure: off on the main screen (its layer sat in the dead margin) and on the night's declaration */
+    html.demo-slice #pers-strato{ display:none !important; }
+    html.demo-slice .rv-notte .ritratto-vivo:has(.rv-pers-box){ display:none; }
+  }
+
+  /* ================================================================================================================
+     PANEL-R4 #9 — ELECTION NIGHT ON THE TABLE.
+     (a) the sheet's backdrop takes every click: before, .ov.notte-tavolo and the map above it both had pointer-events:none, so a
+         click on the map fell through to the game (Advance, tabs, tokens) with the night open. Every layout, phone included.
+     (d)(e) the caption of the voice lines (#voce-sott) sat at the top centre, over the night's heading: on desktop during the
+         night it goes to the bottom centre of the MAP, 16 px above its edge; on desktop with no modal open, to the bottom
+         centre above the bar (it covered the header and the end screen's heading). The phone keeps it at the top.
+     ================================================================================================================ */
+  .ov.notte-tavolo{ pointer-events:auto; }
+  @media (min-width:1000px) and (orientation:landscape){
+    body.notte-sul-tavolo #voce-sott{ top:auto; bottom:16px; left:16px; right:calc(var(--notte-lato) + 16px); }
+    body:not(.notte-sul-tavolo):not(:has(.ov.on)) #voce-sott{ top:auto; bottom:calc(var(--endH,72px) + 16px); }
+    body:not(.notte-sul-tavolo):has(#over .lampo-fine) #voce-sott, body:not(.notte-sul-tavolo):has(#start:not([style*="none"])) #voce-sott{ bottom:16px; }
+  }
+
+/* PANEL-R4 #5 #8 #10 (integr.) - the displays wired to the challenge rules: the value of a campaign option, the sum of an area's next
+   point, the second row of the goal line. `.lr-corto` is the one-line form inside the existing text (phone); `.lr-ricco` is the block
+   form, desktop only: below 1000 px nothing new takes a row. */
+.lr-ricco{ display:none; }
+@media (min-width:1000px){
+  .lr-corto{ display:none; }
+  .lr-ricco{ display:block; }
+  span.lr-ricco.lr-in{ display:inline; }
+  .lr-carta{ margin-top:6px; padding-top:6px; border-top:1px dashed var(--line2, rgba(0,0,0,.18)); }
+  .lr-carta .lr-val{ display:block; font-size:13px; font-weight:600; color:var(--txt); }
+  .lr-carta .lr-val b{ color:var(--pos); }
+  .lr-carta .lr-perche{ display:block; margin-top:1px; font-size:11.5px; line-height:1.35; color:var(--mut); }
+  .lr-terra{ margin-top:9px; font-size:12px; line-height:1.45; color:var(--txt2); }
+  .lr-terra span{ display:block; margin:3px 0; }
+  .lr-terra b{ color:var(--txt); }
+  .lr-terra .lr-allarme{ color:var(--neg); }
+  #lampo-meta .lm-riga2{ flex-basis:100%; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 22px; font-size:12px; }
+  #lampo-meta .lm-riga2 .lm-c > b:first-child{ font-weight:700; }
+}
+/* PANEL-R4 #5 #8 #10 (integr.) - end */
