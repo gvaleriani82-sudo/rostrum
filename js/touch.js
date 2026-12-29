@@ -42,6 +42,13 @@
 
     e.preventDefault();   // blocca il "click fantasma" che Safari genererebbe dopo: niente doppio invio
     lastTap = Date.now();
+    /* PANEL-RA #base · i bersagli della mappa (cerchi SVG da 44 px) leggono il PUNTO del tocco: toccaBersaglio conta i bersagli sotto il
+       dito e, se sono due o più, apre «Quale?». Il click lanciato da qui non portava coordinate, quindi col tocco «Quale?» non si apriva
+       mai e fra due città vicine si apriva sempre quella disegnata sopra (Stati Uniti a 390 px: quattro aree su diciotto non si aprivano
+       toccandone il centro). Per i soli elementi SVG il click parte col punto del tocco; i bottoni restano com'erano. */
+    var tc = (e.changedTouches && e.changedTouches[0]) || null;
+    if(tc && typeof SVGElement !== 'undefined' && el instanceof SVGElement){
+      el.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, view:window, clientX:tc.clientX, clientY:tc.clientY})); return; }
     if(typeof el.click === 'function') el.click();   // lanciamo noi il click: esegue l'onclick del pulsante
     else el.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true}));   // elementi SVG (la mappa): alcuni Safari non hanno .click() lì
   }, {passive:false});

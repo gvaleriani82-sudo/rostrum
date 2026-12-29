@@ -10825,7 +10825,7 @@ const LOCALE_EV=[
     {l:'Rifiuti e rendi pubblica la cosa',e:'Trasparenza che fa rumore',pleases:'tecnico',trasparenza:5,f:()=>{gd('giovani',2); gd('imprenditori',-2);}},
     {l:'Concedi la variante, con discrezione',e:'Un favore che pesa, e si ricorda',rischio:8,costo:{pct:-1.1},f:()=>{locInd('bilancio',5); gd('imprenditori',3);}},
   ]},
-  {id:'l_quartiere', tipo:'città', kick:'Periferie', t:'Un quartiere alla deriva', text:'In una periferia degradata si sommano palazzi fatiscenti, niente servizi e microcriminalità: gli abitanti chiedono presenza.', ch:[
+  {id:'l_quartiere', dal:1995 /* PANEL-RA #base: la scelta «Più controlli e telecamere» (videosorveglianza) usciva dal 1950 */, tipo:'città', kick:'Periferie', t:'Un quartiere alla deriva', text:'In una periferia degradata si sommano palazzi fatiscenti, niente servizi e microcriminalità: gli abitanti chiedono presenza.', ch:[
     {l:'Piano di riqualificazione',e:'Investi sul quartiere; i conti pesano',pleases:'progressista',costo:{pct:1.5},f:()=>{locInd('servizi',8); locInd('bilancio',-7); gd('lavoratori',2);}},
     {l:'Più controlli e telecamere',e:'Sicurezza visibile; il sociale resta indietro',pleases:'conservatore',costo:{pct:0.8},f:()=>{locInd('sicurezza',7); locInd('bilancio',-4); gd('cetomedio',2); gd('giovani',-1);}},
     {l:'Affidi tutto a un privato in fretta',e:'Risolvi oggi; qualcuno mormora',rischio:6,f:()=>{locInd('servizi',6); gd('imprenditori',2);}},
@@ -17597,12 +17597,12 @@ const CRISI_INT=[
    {l:'Riavvicini i due blocchi', e:'Da statista: riapri un canale dove non ce n\'erano', gateAut:60, pleases:'tecnico', f:()=>{coesioneMuovi(8); autorevMuovi(6); relAvvicina('alleanza','rivale',5);}, mondo:'Riapri un canale tra i blocchi: il mondo respira.'},
  ]},
  /* --- L'EUROPA (solo se il tabellone ha l'Unione): mediare DENTRO il fronte occidentale --- */
- {id:'ci_unione_spaccata', tono:'grave', kick:'L\'Europa divisa', cond:()=>S.relInt&&S.relInt.unione!=null, t:'L\'Europa divisa', text:'L\'Unione Europea è spaccata su come rispondere a una crisi: rigoristi contro solidaristi. Da arbitro delle %ONU, spingi una linea?', ch:[
+ {id:'ci_unione_spaccata', dal:1993 /* PANEL-RA #base: «L'Unione Europea» non esiste prima di Maastricht (usciva nel 1980) */, tono:'grave', kick:'L\'Europa divisa', cond:()=>S.relInt&&S.relInt.unione!=null, t:'L\'Europa divisa', text:'L\'Unione Europea è spaccata su come rispondere a una crisi: rigoristi contro solidaristi. Da arbitro delle %ONU, spingi una linea?', ch:[
    {l:'Sostieni il fronte rigorista', e:'Linea dura; l\'Unione si irrigidisce e mugugna', pleases:'conservatore', f:()=>{coesioneMuovi(-4); autorevMuovi(-1); relIntMuovi('unione',-4);}, mondo:'L\'Unione si irrigidisce; cresce il malcontento interno.'},
    {l:'Spingi una linea solidale', e:'Coesione europea; qualcuno la paga', pleases:'progressista', f:()=>{coesioneMuovi(3); autorevMuovi(1); relIntMuovi('unione',5);}, mondo:'L\'Unione ritrova unità attorno a una linea comune.'},
    {l:'Una mediazione che tiene insieme l\'Europa', e:'Da ponte credibile: l\'Unione resta unita', gateAut:58, pleases:'tecnico', f:()=>{coesioneMuovi(7); autorevMuovi(4); relIntMuovi('unione',6);}, mondo:'Tieni insieme l\'Europa: Bruxelles ti deve la tenuta.'},
  ]},
- {id:'ci_unione_rivale', volto:'rivale', kick:'L\'Europa in bilico', cond:()=>S.relInt&&S.relInt.unione!=null&&S.relInt.unione<42, t:'L\'Europa cerca sponda altrove', text:'Con l\'Unione in rotta con te, alcuni stati membri guardano %POTa per i loro interessi. Il tuo tavolo rischia di svuotarsi.', ch:[
+ {id:'ci_unione_rivale', dal:1993 /* PANEL-RA #base: «l'Unione», gli «stati membri» */, volto:'rivale', kick:'L\'Europa in bilico', cond:()=>S.relInt&&S.relInt.unione!=null&&S.relInt.unione<42, t:'L\'Europa cerca sponda altrove', text:'Con l\'Unione in rotta con te, alcuni stati membri guardano %POTa per i loro interessi. Il tuo tavolo rischia di svuotarsi.', ch:[
    {l:'Imponi la linea all\'Europa', e:'Forzi la mano; l\'Unione si sente commissariata', pleases:'populista', f:()=>{coesioneMuovi(-4); autorevMuovi(-2); relIntMuovi('unione',-5);}, mondo:'Imponi la linea: l\'Europa si sente commissariata.'},
    {l:'Lasci correre', e:'Non intervieni; l\'Europa scivola verso %POTdet', f:()=>{coesioneMuovi(-5); relIntMuovi('unione',-3); relIntMuovi('rivale',3);}, mondo:'L\'Europa scivola verso %POTdet: il tavolo si svuota.'},
    {l:'Riapri il dialogo con Bruxelles', e:'Da mediatore: ricuci e togli la sponda %POTa', gateAut:57, pleases:'tecnico', f:()=>{coesioneMuovi(6); autorevMuovi(4); relIntMuovi('unione',7); relIntMuovi('rivale',-3);}, mondo:'Ricuci con l\'Europa: %POTdet perde la sponda.'},
@@ -23938,10 +23938,10 @@ const BUDGETS=[
  {id:'bud_interno', min:'interno', t:'Più mezzi alle forze dell\'ordine',
    text:'nuovi mezzi e organici per le forze dell\'ordine.',
    e:'Sicurezza su; debito +0,4', costo:{debito:0.4},f:()=>{S.ind.sicurezza+=4; S.ind.debt+=0.4; gd('cetomedio',2);}},
- {id:'bud_sviluppo_amb', min:'sviluppo', t:'Fondi per la transizione ecologica',
+ {id:'bud_sviluppo_amb', dal:2009 /* PANEL-RA #base: «transizione ecologica» usciva negli anni Cinquanta e Sessanta */, min:'sviluppo', t:'Fondi per la transizione ecologica',
    text:'accelerare la transizione e i progetti ambientali.',
    e:'Ambiente su; debito +0,5', costo:{debito:0.5},f:()=>{S.ind.ambiente+=5; S.ind.debt+=0.5; gd('giovani',2);}},
- {id:'bud_sviluppo_cre', min:'sviluppo', t:'Sostegni alla crescita verde',
+ {id:'bud_sviluppo_cre', dal:2009 /* PANEL-RA #base: «crescita verde» */, min:'sviluppo', t:'Sostegni alla crescita verde',
    text:'incentivi a imprese e filiere della green economy.',
    e:'Crescita su; debito +0,4', costo:{debito:0.4},f:()=>{S.gMod+=0.2; S.ind.debt+=0.4; gd('imprenditori',2);}},
  {id:'bud_difesa', min:'difesa', t:'Ammodernamento dei mezzi',
@@ -24132,7 +24132,7 @@ const POL_PRESSIONI=[
     {l:'Alzi la pressione fiscale al livello medio',e:'Più entrate, deficit più sano; malumore diffuso',pleases:'tecnico',f:()=>{spostaPolitica('fisco',1); gd('cetomedio',-3); gd('imprenditori',-2);}},
     {l:'Non tocchi le tasse',e:'Mantieni la parola sul fisco leggero; il buco resta',pleases:'conservatore',f:()=>{gd('cetomedio',2); gd('imprenditori',2); S.ind.debt+=0.5;}},
   ]},
-  {id:'pp_ambiente_industria', verso:1, pol:'ambiente', cond:()=>S.pol.ambiente===2 && groupLow('imprenditori',42), kick:'L\'industria', t:'La transizione ambiziosa e il conto dell\'industria', text:'Le imprese lamentano i costi della transizione ecologica spinta: qualcuna minaccia di spostare la produzione altrove.', ch:[
+  {id:'pp_ambiente_industria', dal:2009 /* PANEL-RA #base: «i costi della transizione ecologica» usciva nel 1957 */, verso:1, pol:'ambiente', cond:()=>S.pol.ambiente===2 && groupLow('imprenditori',42), kick:'L\'industria', t:'La transizione ambiziosa e il conto dell\'industria', text:'Le imprese lamentano i costi della transizione ecologica spinta: qualcuna minaccia di spostare la produzione altrove.', ch:[
     {l:'Rallenti la transizione a un passo graduale',e:'Le imprese respirano; i giovani si sentono traditi',pleases:'conservatore',f:()=>{spostaPolitica('ambiente',1); gd('imprenditori',4); gd('giovani',-3);}},
     {l:'Tieni la rotta verde',e:'Mantieni l\'impegno sul clima; l\'industria protesta',pleases:'progressista',f:()=>{gd('giovani',3); gd('imprenditori',-2);}},
   ]},

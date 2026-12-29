@@ -65,6 +65,12 @@ html.splus #game header > .keys{ grid-column:4; grid-template-columns:repeat(4, 
 html.splus #game header > .keys .key{ background:var(--bg2); }
 html.splus #game header > .hbar > div:nth-child(2){ grid-column:5; padding:6px 16px 6px 12px; }
 html.splus #game header .clock .el{ white-space:nowrap; }
+/* PANEL-RA (integr.): in opposition the date line is long ("December · OPPOSITION · in power: AfD · year 4/4 to the vote") and on one line it
+   squeezed the brand column until the country's name lay over the Government tab. A long line now wraps on two; short ones do not change. */
+html.splus #game header .clock .el{ white-space:normal; max-width:236px; margin-left:auto; text-align:right; line-height:1.25; }
+html.splus #game header > .hbar > div:first-child{ min-width:max-content; }
+@media (max-width:1180px){ html.splus #game header > .keys{ grid-template-columns:repeat(4, 74px); } html.splus #game header > .hbar > div:nth-child(2){ gap:6px; padding-left:8px; } html.splus #game header > nav.tabs{ padding:0; gap:0; }
+  html.splus #game header > .hbar > div:first-child{ min-width:min-content; padding-left:10px; } html.splus #game header .clock .el{ min-width:104px; } }
 html.splus .tab{ flex:0 0 auto; width:68px; min-height:52px; flex-direction:column; gap:3px; padding:5px 2px 4px; border:0; border-radius:0; background:transparent;
   color:var(--mut); font-size:11px; font-weight:600; letter-spacing:.01em; line-height:1.1; border-bottom:2px solid transparent; }
 html.splus .tab::before{ content:''; width:22px; height:22px; flex:none; background:currentColor;
@@ -324,3 +330,48 @@ html.tasti .opt[data-tasto]::after{ content:attr(data-tasto); position:absolute;
   #lampo .lampo-testo{ max-width:68ch; margin-left:0; margin-right:0; }   /* the briefing's paragraphs start under the heading at every tablet width too */
 }
 /* PANEL-R6 tall viewports — end */
+/* PANEL-RA #base — the older end screens in S+ (the 19 older campaign challenges, the crisis challenges, a challenge ended early):
+   the same stage as the end of the two challenges with a deck. The still fills the stage under a veil and the result is one panel on
+   the right; these screens have five lines, so the panel's content sits in the middle of its height instead of at the top of an empty page. */
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) > .mscene-box.fin{ position:fixed; inset:0; float:none; width:auto; max-width:none; margin:0; border-radius:0; z-index:0; }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) > .mscene-box.fin .mscene{ width:100%; height:100%; aspect-ratio:auto; max-height:none; object-fit:cover; object-position:30% 50%; }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) > .mscene-box.fin::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(7,9,13,.10) 0, rgba(7,9,13,.35) 38%, rgba(7,9,13,.88) 62%, rgba(7,9,13,.94) 100%); }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) > .lampo-fine{ position:relative; z-index:1; box-sizing:border-box; width:600px; max-width:calc(100% - 48px); margin:0 max(24px, calc((100 * var(--stageVw) - 1280px) / 2 + 40px)) 0 auto !important;
+  min-height:calc(100 * var(--stageVh) - 3px); padding:26px 30px; background:rgba(13,16,23,.72); border-left:1px solid rgba(207,161,78,.28); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  display:flex; flex-direction:column; justify-content:center; }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) .lampo-fine h2{ font-size:32px; line-height:1.1; margin:8px 0 2px; }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) .lampo-st-fine.on{ color:var(--acc); }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) .lampo-esito{ font-size:16px; margin:4px 0 10px; }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) .barra-avanti{ background:transparent; border-top:1px solid var(--line); margin-top:14px; }
+html.splus #over:has(> .lampo-fine:not(.lampo-fine-slice)) .lampo-fine p{ max-width:none; margin-left:0; margin-right:0; }
+/* PANEL-RA #base — end */
+/* PANEL-RA #base — the queue rows of S+ ("Also this month"): a long title was cut with an ellipsis on one line ("You have three free
+   days this m…"). It now wraps on up to three lines, which holds every title met in the audit's runs; the kicker stays on one line. */
+@media (min-width:1000px) and (orientation:landscape){
+html.splus #sec-gov .agbox > .ag.sp-riga > .ah > h3{ white-space:normal; text-overflow:clip; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden; }
+html.splus #sec-gov .agbox > .ag.sp-riga > .ah{ align-items:flex-start; }
+html.splus #sec-gov .agbox > .ag.sp-riga > .ah > .kick{ padding-top:2px; }
+}
+/* PANEL-RA #base — end */
+/* PANEL-RA #base — phone and upright tablet (below 1000 px, where the caption of the voice lines stays at the top): during play with
+   no modal open it sat on the header and hid the country and the year. It now opens just under the header (over the map or the page),
+   8 px below it; with a modal or the night open, and on the home and end screens, it is where it was. */
+@media (max-width:999.98px), (orientation:portrait){
+  body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game:not([style*="none"])) #voce-sott{ top:calc(var(--hdrH,211px) + 8px); }
+}
+/* PANEL-RA #base — end */
+/* PANEL-RA #base — the career's end screen in S+ (it was the picture in the top-left corner over an empty page, and the voice caption on
+   the text): the same stage as the challenge's end. Nothing it says changes. The flag and the text are one panel on the right, the still
+   fills the stage under the veil, the caption of the closing voice line sits at the bottom of the picture. */
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > .mscene-box.fin{ position:fixed; inset:0; float:none; width:auto; max-width:none; margin:0; border-radius:0; z-index:0; }
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > .mscene-box.fin .mscene{ width:100%; height:100%; aspect-ratio:auto; max-height:none; object-fit:cover; object-position:30% 50%; }
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > .mscene-box.fin::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(7,9,13,.10) 0, rgba(7,9,13,.35) 38%, rgba(7,9,13,.88) 62%, rgba(7,9,13,.94) 100%); }
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > div:not(.mscene-box),
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > .screen.center{ position:relative; z-index:1; box-sizing:border-box; width:600px; max-width:calc(100% - 48px);
+  margin:0 max(24px, calc((100 * var(--stageVw) - 1280px) / 2 + 40px)) 0 auto !important; background:rgba(13,16,23,.72); border-left:1px solid rgba(207,161,78,.28); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > div:not(.mscene-box):not(.screen){ padding-top:22px !important; }
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > .screen.center{ min-height:calc(100 * var(--stageVh) - 75px); padding:6px 30px 0; }
+html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > .screen.center .barra-avanti{ background:rgb(13,16,23); border-top:1px solid var(--line); }
+html.splus body:not(.notte-sul-tavolo):has(#over:not([style*="none"]) > .mscene-box.fin):not(:has(#over > .lampo-fine)) #voce-sott{ top:auto; bottom:16px; left:16px;
+  right:calc(616px + max(24px, calc((100 * var(--stageVw) - 1280px) / 2 + 40px))); text-align:center; }
+/* PANEL-RA #base — end */

@@ -1905,7 +1905,7 @@ function lampoHomeBottone(){
   }
   var n=lampoStelleTotali();
   el.innerHTML='<button class="btn" style="padding:12px 22px;background:transparent;color:var(--brand);border:1px solid var(--brand)" onclick="apriLampo()">'
-    +T('Sfide veloci')+(n>0 ? ' <span class="lampo-tot" aria-label="'+escAttr(T('%N stelle').replace('%N', n))+'">★ '+n+'</span>' : '')+'</button>';
+    +T('Sfide veloci')+(n>0 ? ' <span class="lampo-tot" aria-label="'+escAttr(plur1(T('%N stelle').replace('%N', n)))+'">★ '+n+'</span>' : '')+'</button>';
 }
 function lampoSchermo(){
   var el=document.getElementById('lampo');
@@ -1946,7 +1946,7 @@ function lampoGiornoRiga(){
   return '<div class="contorno lampo-gruppo lampo-oggi-k">'+T('Oggi')+' · '+lampoGiornoTesto(g.data)+'</div><div class="cands">'
     +'<button class="cand lampo-riga lampo-oggi" onclick="lampoSchedaGiorno()"><span class="cleft" style="flex-direction:column;align-items:flex-start;gap:2px">'
     +'<span class="cn">'+T(d.titolo)+'</span><small style="color:var(--mut)">'+T(f)+' · '+T(d.luogo)+' · '+rec+'</small></span>'
-    +'<span class="cmeta lampo-st-riga" aria-label="'+escAttr(T('%N stelle').replace('%N', v ? v.stelle : 0))+'">'
+    +'<span class="cmeta lampo-st-riga" aria-label="'+escAttr(plur1(T('%N stelle').replace('%N', v ? v.stelle : 0)))+'">'
     +(v ? '<span class="contorno lampo-giocata" style="font-size:11px;color:var(--mut);margin-right:6px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">'+T('giocata')+'</span>' : '')   // L251-7 (⚠ 3 di L251-6): dopo la partita valida, anche a zero stelle
     +lampoStelleHtml(v ? v.stelle : 0)+'</span></button></div>';
 }
@@ -1986,7 +1986,7 @@ function renderLampo(){
       +'<div class="contorno lampo-etich">'+T('Obiettivo')+'</div>'
       +'<p class="lampo-testo" style="margin-top:2px">'+T(d.obiettivo)+'</p>'
       +'<ul class="lampo-stelle-lista">'+d.stelle.map(function(s, i){ return '<li><span class="lampo-st on" aria-hidden="true">'+'★★★'.slice(0, i+1)+'</span> '+T(s)+'</li>'; }).join('')+'</ul>'
-      +'<div class="lampo-durata">'+T('%M mesi · circa %N minuti').replace('%M', d.mesi).replace('%N', d.minuti)+'</div>'
+      +'<div class="lampo-durata">'+plur1(T('%M mesi · circa %N minuti').replace('%M', d.mesi).replace('%N', d.minuti))+'</div>'
       +(gG ? '<div class="lampo-rec">'+lampoStelleHtml(vG ? vG.stelle : 0)+' <span>'+lampoGiornoRecTesto(d, vG)+'</span></div>'
           +'<div class="note lampo-nota lampo-giorno-nota">'+T('Sfida del giorno: la prima partita conta, le altre sono allenamento.')
           +(vG ? ' <b>'+T('Già giocata oggi: allenamento.')+'</b>' : '')+'</div>'
@@ -2005,7 +2005,7 @@ function renderLampo(){
       var r=lampoRecord(d.id);
       return '<button class="cand lampo-riga" onclick="lampoScheda(\''+d.id+'\')"><span class="cleft" style="flex-direction:column;align-items:flex-start;gap:2px">'
         +'<span class="cn">'+T(d.titolo)+'</span><small style="color:var(--mut)">'+T(d.luogo)+' · '+lampoRecordTesto(d)+'</small></span>'
-        +'<span class="cmeta lampo-st-riga" aria-label="'+escAttr(T('%N stelle').replace('%N', r ? r.stelle : 0))+'">'+lampoStelleHtml(r ? r.stelle : 0)+'</span></button>';
+        +'<span class="cmeta lampo-st-riga" aria-label="'+escAttr(plur1(T('%N stelle').replace('%N', r ? r.stelle : 0)))+'">'+lampoStelleHtml(r ? r.stelle : 0)+'</span></button>';
     }).join('')+'</div>';
   });
   if(!lista.length) h+='<div class="note">'+T('Le prime sfide arrivano presto.')+'</div>';
@@ -2058,15 +2058,16 @@ function lampoFineGiornoHtml(e, d){
 /* la schermata finale: in #over (lo stesso contenitore del finale di carriera) */
 /* PANEL-R4 #10 · lo schermo di fine della sfida col mazzo: seggi, tre cause, tre paragrafi per esito, immagine ferma. INIZIO */
 function lampoFineCausaDec(x){
-  var eff=(Math.abs(x.dB)>=0.1) ? T('coalizione %N punti nei sondaggi').replace('%N', sign(x.dB,1)) : T('gradimento %N punti').replace('%N', sign(x.dC,1));
+  var eff=(Math.abs(x.dB)>=0.1) ? T((typeof lampoUno==='function') ? lampoUno('coalizione %N punti nei sondaggi') : 'coalizione %N punti nei sondaggi')   /* PANEL-RA (integr.) */ .replace('%N', sign(x.dB,1)) : T('gradimento %N punti').replace('%N', sign(x.dC,1));
   return T('«%T»').replace('%T', x.tit)+(x.scelta ? ', '+T('la tua scelta: %S').replace('%S', x.scelta) : '')+' ('+T(MONTHS[(x.mese-1+12)%12])+'). '+T('Effetto immediato: %E.').replace('%E', eff);
 }
 function lampoFineSchermoSlice(e, F){
   var d=lampoDef(LAMPO.id)||{titolo:''}, k=F.win ? (F.largo ? 'largo' : 'misura') : 'perso';
   var tit=T({ largo:'Hai vinto, e con margine.', misura:'Hai vinto, di misura.', perso:'Hai perso le elezioni.' }[k]);
   var diff=Math.abs(F.seggi-F.soglia);
-  var rigaSeggi=T('La tua coalizione: %S seggi su %T alla Camera dei deputati. La maggioranza è %M.').replace('%S', '<b class="mono">'+F.seggi+'</b>').replace('%T', F.tot).replace('%M', F.soglia)
-    +' '+(F.win ? (diff===0 ? T('Nemmeno uno più del necessario.') /* PANEL-R4 #10 (integr.): non «0 più del necessario» */ : T('%N più del necessario.').replace('%N', F.seggi-F.soglia)) : T('Ne mancano %N.').replace('%N', diff));
+  var rigaSeggi=T(lampoTesto('La tua coalizione: %S seggi su %T alla Camera dei deputati. La maggioranza è %M.')).replace('%S', '<b class="mono">'+F.seggi+'</b>').replace('%T', F.tot).replace('%M', F.soglia)
+    .replace('%CAMERA', (typeof lampoRaCamera==='function') ? lampoRaCamera() : '')   /* PANEL-RA #sfide: fuori dall'Italia la frase generale porta il nome della camera bassa del paese (lampoTestoGenerico, game.js) */
+    +' '+(F.win ? (diff===0 ? T('Nemmeno uno più del necessario.') /* PANEL-R4 #10 (integr.): non «0 più del necessario» */ : T('%N più del necessario.').replace('%N', F.seggi-F.soglia)) : T(diff===1 ? 'Ne manca 1.' /* PANEL-RA (integr.): il singolare */ : 'Ne mancano %N.').replace('%N', diff));
   /* le tre cause */
   var cause=[];
   /* PANEL-R4 #10 (integr.): con le regole della sfida le tre cause sono il conto vero dell'anno (F.R, da lampoRStoria): la tendenza, le carte di
@@ -2099,17 +2100,17 @@ function lampoFineSchermoSlice(e, F){
   /* i tre paragrafi */
   var ric=dec ? T('Di quest\'ultimo anno resterà una scelta: «%T».').replace('%T', dec.scelta || dec.tit) : T('Di quest\'ultimo anno non resterà una scelta sola, ma il conto di tutte.');
   var P={
-    largo:[ T('L\'Italia ti ha dato altri cinque anni. La tua coalizione torna alla Camera con %S seggi, %N più del necessario, e nessuno dei tuoi alleati metterà in dubbio chi guida il governo.'),
+    largo:[ T(lampoTesto('L\'Italia ti ha dato altri cinque anni. La tua coalizione torna alla Camera con %S seggi, %N più del necessario, e nessuno dei tuoi alleati metterà in dubbio chi guida il governo.')),   /* PANEL-RA #sfide: lampoTesto, come le frasi accanto */
             ric,
             T(lampoTesto('L\'opposizione si era unita contro di te, e non è bastato. Domani il Presidente della Repubblica ti chiamerà al Quirinale, il suo palazzo, per affidarti di nuovo l\'incarico.')) ],
-    misura:[ T('Sei ancora Presidente del Consiglio, per %N seggi. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.'),
+    misura:[ T(lampoTesto('Sei ancora Presidente del Consiglio, per %N seggi. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.')),   /* PANEL-RA #sfide */
              ric,
              T('Hai vinto le elezioni. Governare, con questi numeri, sarà un\'altra partita: ogni legge passerà per un voto o due.') ],
     perso:[ T(lampoTesto('Poco dopo mezzanotte riconosci la sconfitta. La tua coalizione si ferma a %S seggi, %N meno di quelli che servivano, e l\'opposizione unita ha i numeri per governare.')),
             ric,
             T(lampoTesto('Lunedì si liberano gli uffici di Palazzo Chigi, la sede del governo. Resti in Parlamento, sui banchi dell\'opposizione, dove un anno fa sedevano loro.')) ]
-  }[k].map(function(s){ return s.replace('%S', F.seggi).replace('%N', diff); });
-  if(k==='misura' && diff===0) P[0]=T('Sei ancora Presidente del Consiglio, senza un seggio di scarto. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.');   // PANEL-R4 #10 (integr.): non «per 0 seggi»
+  }[k].map(function(s){ return plur1(s.replace('%S', F.seggi).replace('%N', diff)); });   /* PANEL-RA #sfide: «1 seggio», non «1 seggi» (anche in Italia: un difetto di testo) · (integr.): con plur1 di #base, che ora conosce seggi e seats: una regola sola */
+  if(k==='misura' && diff===0) P[0]=T(lampoTesto('Sei ancora Presidente del Consiglio, senza un seggio di scarto. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.'));   /* PANEL-RA #sfide */   // PANEL-R4 #10 (integr.): non «per 0 seggi»
   var img=(typeof SCENA_MOMENTO!=='undefined' && SCENA_MOMENTO.notte) ? SCENA_MOMENTO.notte[F.win ? 'vittoria' : 'sconfitta'] : null;
   var o=document.getElementById('ov'); if(o) o.classList.remove('on');
   document.getElementById('over').innerHTML=(img ? '<div class="mscene-box fin"><img class="mscene" src="'+img+'" alt=""></div>' : '')   // immagine ferma: nessuna clip
@@ -2133,12 +2134,14 @@ function lampoFineSchermo(e){
   if(LAMPO && LAMPO.fineDati && !e.motivo && typeof lampoFineSchermoSlice==='function'){ lampoFineSchermoSlice(e, LAMPO.fineDati); return; }   // PANEL-R4 #10: la fine che spiega il risultato (solo la sfida col mazzo)
   var vinta=e.stelle>0, d=lampoDef(LAMPO.id)||{titolo:''};
   var tit=e.motivo ? T('La sfida finisce prima del tempo') : (vinta ? T('Sfida compiuta') : T('Sfida mancata'));
-  var riga=e.motivo ? ((typeof esitoLabel==='function') ? esitoLabel(e.motivo) : e.motivo) : e.riga;
+  var riga=e.motivo ? ((typeof esitoLabel==='function') ? esitoLabel(e.motivo) : e.motivo) : plur1(e.riga||'');   /* PANEL-RA #base: «Margine: +1 punto» */
+  var parole=T(e.stelle===1 ? '1 stella su 3' : '%N stelle su 3').replace('%N', e.stelle);   /* PANEL-RA #base: le stelle anche a parole, come la fine della sfida col mazzo */
   var sc=(typeof SCENA_MOMENTO!=='undefined' && SCENA_MOMENTO.notte) ? SCENA_MOMENTO.notte[vinta ? 'vittoria' : 'sconfitta'] : null;
   var o=document.getElementById('ov'); if(o) o.classList.remove('on');
   document.getElementById('over').innerHTML=scenaMomentoHtml(sc, {fin:true})
     +'<div class="screen center lampo-fine"><div class="em contorno">'+T('Sfide veloci')+' · '+T(d.titolo)+'</div><h2>'+tit+'</h2>'
-    +'<div class="lampo-stelle" role="img" aria-label="'+escAttr(T('%N stelle su 3').replace('%N', e.stelle))+'">'+lampoStelleHtml(0, 'lampo-st lampo-st-fine')+'</div>'
+    +'<div class="lampo-stelle" role="img" aria-label="'+escAttr(parole)+'">'+lampoStelleHtml(0, 'lampo-st lampo-st-fine')+'</div>'
+    +'<div class="lampo-stelle-parole contorno">'+parole+'</div>'
     +(riga ? '<p class="lampo-esito">'+riga+'</p>' : '')
     +(e.record ? '<div class="lampo-record">'+T('Record!')+'</div>' : '')
     +(e.giorno ? lampoFineGiornoHtml(e, d) : '')
@@ -2321,7 +2324,7 @@ function abbandonaPartita(){
   window.scrollTo(0,0);
 }
 function uiSlotSave(i){ const cur=(slotInfo(i)||{}).nome || (S&&S.personaggio&&S.personaggio.nome) || T('Carriera'); const nome=(typeof discoVivo==='function' && discoVivo()) ? cur : prompt(T('Nome dello slot %N:').replace('%N',i+1), cur); if(nome===null) return;   /* PANEL-R6 #19: the desktop wrapper has no prompt(): the slot takes the character's name */ if(!salvaSlot(i,nome)) alert(T('Salvataggio non riuscito (storage non disponibile).')); else if(typeof suona==='function') suona('salva'); showPartita(); }   // L218-13 (F5k): la cartella che si chiude, a salvataggio riuscito
-function uiSlotLoad(i){ if(!confirm(T('Caricare lo slot %N? La partita in corso verrà sostituita.').replace('%N',i+1))) return; const r=caricaSlot(i); if(r.err) alert(r.err); else { hideMenu(); if(r.warn) alert(r.warn); } }
+function uiSlotLoad(i){ if(!confirm(T('Caricare lo slot %N? La partita in corso verrà sostituita.').replace('%N',i+1))) return; const r=caricaSlot(i); if(r.err) alert(T(r.err)); else { hideMenu(); if(r.warn) alert(r.warn); } }
 function uiSlotDel(i){ if(!confirm(T('Eliminare lo slot %N?').replace('%N',i+1))) return; eliminaSlot(i); showPartita(); }
 function uiExport(){ const ta=document.getElementById('io-text'); ta.readOnly=true; ta.value=exportText(); ta.focus(); ta.select(); document.getElementById('io-msg').textContent=T('Pronto: copia il testo o scarica il file.'); }
 function uiCopy(){ const ta=document.getElementById('io-text'); if(!ta.value) ta.value=exportText(); ta.readOnly=false; ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.readOnly=true; document.getElementById('io-msg').textContent= ok?T('Copiato negli appunti.'):T('Seleziona tutto il testo e copia a mano.'); }
@@ -2524,6 +2527,9 @@ function dlt(now,then,d=1,inv=false){
   const diff=now-then; if(Math.abs(diff)<0.05) return `<span style="color:var(--mut2)">–</span>`;
   const good=inv?diff<0:diff>0; return `<span style="color:${good?'var(--pos)':'var(--neg)'}">${sign(diff,d)}</span>`;
 }
+/* PANEL-RA #base · il nome dell'ente europeo nel tabellone delle relazioni: nelle porte storiche con `ue:true` (Francia 1960-80, Regno Unito
+   1980, e gli anni 1990-92 delle porte del 1990) si leggeva «l'Unione Europea», che nasce il 1° novembre 1993. Prima è la Comunità. */
+function enteNomeEra(E){ return (E && E.id==='unione' && S && S.scenario && S.scenario!=='presente' && (S.year*12+S.month)<(1993*12+11)) ? 'la Comunità europea' : E.nome; }
 function setTab(t){ if(S.tab===t && t!=='tavolo' && tavoloAttivo()) t='tavolo';   // L113-2: toccare la scheda aperta richiude il cassetto
   if(S.tab!==t && t!=='tavolo' && typeof suona==='function') suona('pagina');   // L118-1: il cassetto che si apre — `scheda` è uscito (non piaceva), `pagina` suona quando arriva il file
   S.tab=t; S.ministeroAperto=null; S.mappaAperta=null; S.partitoAperto=null; SALA_SUB=null; render();}   // cambiare tab chiude pagina-ministero, mappa, pagina-partito e composizione-dichiarazione (niente pagine fantasma)
@@ -3745,7 +3751,7 @@ function renderPaese(){
     if(typeof ENTI_INT!=='undefined' && Object.keys(ri).length){
       hw+=`<div class="card"><div class="ct">${T('Rapporti tra i blocchi')}</div>`;
       ENTI_INT.forEach(function(E){ if(E.societa || (S.livello===4 && E.id==='consesso') || ri[E.id]==null) return; const v=ri[E.id];   // a liv 4 il Consesso sei TU (nascosto); a liv 5 è il tuo OBIETTIVO (mostrato)
-        const _nm=(E.id==='consesso'&&typeof consessoNome==='function')?consessoNome():(naLabel()&&E.nomeNA?E.nomeNA:E.nome);   // D4: nodo era-aware
+        const _nm=(E.id==='consesso'&&typeof consessoNome==='function')?consessoNome():(naLabel()&&E.nomeNA?E.nomeNA:enteNomeEra(E));   // D4: nodo era-aware · PANEL-RA #base: l'Europa prima di Maastricht
         hw+=indRow(cap(T(_nm)), T(naLabel()&&E.descNA?E.descNA:(E.id==='rivale'&&typeof rivaleDesc==='function'?rivaleDesc():E.desc)), fmt(v,0), v); });   // L256-2: il rivale del decennio e del paese
       const soc=ENTI_INT.filter(function(E){return E.societa && ri[E.id]!=null;});
       if(soc.length){
@@ -3796,7 +3802,7 @@ function renderPaese(){
     h+=crisiRiga();   // L245-2: la scala della crisi, una riga quando c'è
     h+=dopoguerraRiga();   // L245-4: i 24 mesi dopo una guerra
     ENTI_INT.forEach(function(E){ if(E.societa || S.relInt[E.id]==null) return; const v=S.relInt[E.id];   // prima gli enti GEOPOLITICI
-      const _nm=(E.id==='consesso'&&typeof consessoNome==='function')?consessoNome():(naLabel()&&E.nomeNA?E.nomeNA:E.nome);   // D4: nodo era-aware
+      const _nm=(E.id==='consesso'&&typeof consessoNome==='function')?consessoNome():(naLabel()&&E.nomeNA?E.nomeNA:enteNomeEra(E));   // D4: nodo era-aware · PANEL-RA #base: l'Europa prima di Maastricht
       h+=indRow(cap(T(_nm)), naLabel()&&E.descNA?E.descNA:(E.id==='rivale'&&typeof rivaleDesc==='function'?rivaleDesc():E.desc), fmt(v,0), v); });   // L256-2: il rivale del decennio e del paese   // sedia-swing: etichette "i due poli" per i non allineati (liv. nazionale)
     /* la SOCIETÀ CIVILE è un attore di natura diversa (fase B): sotto-titolo + separatore, non «un'altra potenza» */
     const soc=ENTI_INT.filter(function(E){return E.societa && S.relInt[E.id]!=null;});
@@ -4788,8 +4794,11 @@ const SEG_R=13, SEG_TOCCO=22; // il disegno (26 px di diametro) e il bersaglio (
 
 /* il titolo della carta per l'aria-label (già tradotto): il campo `t` della carta, per qualunque specie */
 /* PANEL-R4 #11 · «1 mesi al voto», «1 punti», «1 months»: il singolare dopo la sostituzione, nelle due lingue (anche dentro <b>) */
-function plur1(s){ return String(s).replace(/(^|[^0-9.,])1 (mesi|punti|months|points|effort points|campaign points)(?![a-z])/g, function(m, p, w){
-  return p+'1 '+({ mesi:'mese', punti:'punto', months:'month', points:'point', 'effort points':'effort point', 'campaign points':'campaign point' })[w]; }); }
+/* PANEL-RA #base · anche stelle, seggi, voti, minuti e «punti di sforzo», nelle due lingue, e col numero chiuso in <b> («<b>1</b> seggi»). Un «+1» o un «−1» sono 1. */
+const PLUR1={ mesi:'mese', punti:'punto', 'punti di sforzo':'punto di sforzo', months:'month', points:'point', 'effort points':'effort point', 'campaign points':'campaign point',
+  stelle:'stella', stars:'star', seggi:'seggio', seats:'seat', voti:'voto', votes:'vote', minuti:'minuto', minutes:'minute' };
+function plur1(s){ return String(s).replace(/(^|[^0-9.,])1(<\/b>)? (punti di sforzo|mesi|punti|months|points|effort points|campaign points|stelle|stars|seggi|seats|voti|votes|minuti|minutes)(?![a-zà-ù])/g, function(m, p, b, w){
+  return p+'1'+(b||'')+' '+PLUR1[w]; }); }
 function titoloSegnalino(it){
   if(!it) return T('Una decisione');
   if(it.kind==='rimpasto') return T('Rimpasto di governo');
@@ -5512,12 +5521,21 @@ document.addEventListener('click', function(ev){
    mese. Transitorio, mai in S.
    ================================================================================================================ */
 let QUALE_APERTO=null;        // { aree:[indici], y:clientY del tocco } — transitorio
+/* PANEL-RA (integr.) · vero se nessun punto della forma sta in cima alla pila (griglia 14x14 sul suo riquadro; STAGE_Z = lo zoom del palco) */
+function areaCoperta(el){ const z=(typeof STAGE_Z!=='undefined' && STAGE_Z) ? STAGE_Z : 1, r=el.getBoundingClientRect();
+  for(let a=1;a<15;a++) for(let b=1;b<15;b++) if(document.elementFromPoint((r.left+r.width*a/15)*z, (r.top+r.height*b/15)*z)===el) return false;
+  return true; }
 function toccaBersaglio(ev, i){
   const svg=document.querySelector('#tavolo svg'), M=svg && svg.getScreenCTM && svg.getScreenCTM();
   if(!ev || !M || !(ev.clientX || ev.clientY)){ QUALE_APERTO=null; selArea(i); return; }
   const p=new DOMPoint(ev.clientX, ev.clientY).matrixTransform(M.inverse()), dentro=[];
   svg.querySelectorAll('.tv-tocco').forEach(function(c){ const r=+c.getAttribute('r'); if(!(r>0)) return;
     const d=Math.hypot(+c.getAttribute('cx')-p.x, +c.getAttribute('cy')-p.y); if(d<=r) dentro.push({ i:+c.getAttribute('data-i'), d:d }); });
+  /* PANEL-RA (integr.) · un'area disegnata che i cerchi delle sue città coprono per intero (il Gauteng a 390 px, sotto Johannesburg e
+     Pretoria) non aveva un solo punto toccabile: solo in quel caso entra anche lei in «Quale?». */
+  if(dentro.length && document.elementsFromPoint) document.elementsFromPoint(ev.clientX, ev.clientY).forEach(function(e){
+    const m=/^selArea\((\d+)\)$/.exec((e.getAttribute && e.getAttribute('onclick'))||''); if(!m || !svg.contains(e)) return; const k=+m[1];
+    if(!dentro.some(function(x){ return x.i===k; }) && areaCoperta(e)) dentro.push({ i:k, d:1e6 }); });
   /* L239-2 · con UN bersaglio sotto il dito si sceglie QUELLO, non il cerchio che ha ricevuto il clic: sul bordo di due bersagli il
      browser dà il clic a quello di sopra anche quando il conto qui sopra (sul punto esatto) lo lascia fuori — misurato su iPad, Leeds
      toccata al centro apriva Sheffield (il centro di Leeds a 6,33 dal centro di Sheffield, raggio 6,39). */
@@ -5816,7 +5834,7 @@ function emiciclo(seggi, opts){
     <line x1="${cx}" y1="${cy-61}" x2="${cx}" y2="${cy-23}" stroke="var(--neg)" stroke-width="1" stroke-dasharray="2 2" opacity="0.55"/>
     <text x="${cx}" y="${cy-63}" text-anchor="middle" font-size="5.5" fill="var(--mut)">${opts.maggioranza!=null?opts.maggioranza:50}</text>`}
   </svg>`;
-  const pallino=VV ? `<div class="contorno emi-pallino" style="font-size:11px;color:var(--mut2);text-align:center;margin:0 0 18px">${T('ogni pallino ≈ %N seggi').replace('%N',fmt(opts.veri.tot/100, (opts.veri.tot%100===0)?0:1))}</div>` : '';   // L268-1 (D-S3)
+  const pallino=VV ? `<div class="contorno emi-pallino" style="font-size:11px;color:var(--mut2);text-align:center;margin:0 0 18px">${plur1(T('ogni pallino ≈ %N seggi').replace('%N',fmt(opts.veri.tot/100, (opts.veri.tot%100===0)?0:1)))}</div>` : '';   // L268-1 (D-S3)
   if(!opts.titolo && !opts.percento && !opts.legenda) return pallino+svg;
   const voci=(opts.percento||opts.legenda) ? `<div class="emi-legenda">${ps.map(p=>`<span class="emi-voce" data-id="${p.id}"><i style="background:${p.emiFill};opacity:${p.emiOp}"></i>${p.fuori?p.nome:T(p.nome)} <b class="mono">${VV ? (VV[p.id]||0) : opts.percento ? fmt(seggi[p.id],1)+'%' : seggi[p.id]}</b></span>`).join('')}</div>` : '';
   return (opts.titolo ? `<div class="ct emi-titolo">${opts.titolo}</div>` : '')+pallino+svg+voci;

@@ -12879,7 +12879,7 @@ function genAgenda(first){
   if(LAMPO && typeof lampoStoriaAgenda==='function') lampoStoriaAgenda(first);   // PANEL-R6 #20: la sfida storica (niente senza `avvio.data`)
   if(LAMPO && lampoMazzoVivo()) lampoMazzoAgenda(first);   // PANEL-R4 #6: il mazzo fisso della sfida (fuori dalla sfida LAMPO è null: niente)
   meseSobrioSegna();                         // L262-24: prima del titolo del mese, che gira dopo genAgenda
-  if(!MESE_IN_CORSO) luogoTerrNasci();       // L239-5: le carte con `luogo:'terr'` ricevono il loro territorio (niente Math.random); dentro il mese alla fine (advanceMonth)
+  if(!MESE_IN_CORSO && !SEME_RICARICA) luogoTerrNasci();   /* PANEL-RA #base: al caricamento la sceglie applySnap, dopo aver rimesso i valori di fine mese */       // L239-5: le carte con `luogo:'terr'` ricevono il loro territorio (niente Math.random); dentro il mese alla fine (advanceMonth)
   if(_pre) segnaPrimaAgenda(_pre);
   ricSchedeAgenda();                         // L271-3 (D357): la riga delle persone nasce con la carta (no-op spenta)
   if(MESE_IN_CORSO) voceAgendaMese();        // L218-12: solo nel mese nuovo (genAgenda gira anche in applySnap e dopo una carta)
@@ -13086,7 +13086,7 @@ function resolveItem(idx,ci){
    resolveItemCore; L261-3: anche la chiusura della notte dell'intermedia, intermediaEsito) */
 function stampaFxEsito(it){
   if(STAMPA_FX!==0 && it.outcome){
-    it.outcome+=' <span style="color:'+(STAMPA_FX>0?'var(--neg)':'var(--pos)')+'">'+(STAMPA_FX>0?'La stampa ostile gonfia il caso.':'La stampa amica attutisce il colpo.')+'</span>';
+    it.outcome+=' <span style="color:'+(STAMPA_FX>0?'var(--neg)':'var(--pos)')+'">'+T(STAMPA_FX>0?'La stampa ostile gonfia il caso.':'La stampa amica attutisce il colpo.') /* PANEL-RA #base */+'</span>';
     STAMPA_FX=0;
   }
 }
@@ -13260,18 +13260,19 @@ function resolveItemCore(idx,ci){
     const FD=INCHIESTA_FASI[it.fase-1]; const I=S.inchiesta;
     if(!I){ it.resolved=true; render(); return; }   // guardia: arco già chiuso (non dovrebbe accadere)
     const dId=FD.difese[ci]; if(!dId) return;
+    /* PANEL-RA #base: gli esiti della difesa passano da T() (in inglese uscivano in italiano) */
     if(dId==='avvocato'){ I.difesa+=3; gd('cetomedio',-2); espoSale(2);
-      it.outcome='Il collegio di grido prende il fascicolo: la difesa si irrobustisce, le parcelle d\'oro fanno discutere.'; }
+      it.outcome=T('Il collegio di grido prende il fascicolo: la difesa si irrobustisce, le parcelle d\'oro fanno discutere.'); }
     else if(dId==='collabora'){ I.difesa+=2; S.esposizione=clamp(S.esposizione-6,0,100); stampad(3); allG(-2);
-      it.outcome='Consegni le carte e rispondi a ogni domanda: l\'ombra si accorcia, la base mugugna.'; }
+      it.outcome=T('Consegni le carte e rispondi a ogni domanda: l\'ombra si accorcia, la base mugugna.'); }
     else if(dId==='attacca'){ stampad(-6); espoSale(3);
       if(S.ind.consenso>=55){ I.difesa+=2; gd('lavoratori',2); gd('pensionati',2);
-        it.outcome='«Toghe politicizzate»: la piazza è con te e il fascicolo perde slancio. La stampa prende nota.'; }
-      else { I.difesa-=2; it.outcome='Attacchi i giudici, ma il paese non ti segue: la mossa si ritorce. La stampa prende nota.'; } }
+        it.outcome=T('«Toghe politicizzate»: la piazza è con te e il fascicolo perde slancio. La stampa prende nota.'); }
+      else { I.difesa-=2; it.outcome=T('Attacchi i giudici, ma il paese non ti segue: la mossa si ritorce. La stampa prende nota.'); } }
     else if(dId==='vittima'){
-      if(S.ind.stampa>=55){ allG(4); I.difesa+=1; it.outcome='Il racconto del complotto regge: i media ti danno spazio, il paese si stringe.'; }
-      else { allG(-3); stampad(-3); it.outcome='La versione del complotto non regge: i media la smontano riga per riga.'; } }
-    else if(dId==='tempo'){ it.outcome='Nessuna mossa: lasci lavorare gli avvocati. Il calendario non aspetta.'; }
+      if(S.ind.stampa>=55){ allG(4); I.difesa+=1; it.outcome=T('Il racconto del complotto regge: i media ti danno spazio, il paese si stringe.'); }
+      else { allG(-3); stampad(-3); it.outcome=T('La versione del complotto non regge: i media la smontano riga per riga.'); } }
+    else if(dId==='tempo'){ it.outcome=T('Nessuna mossa: lasci lavorare gli avvocati. Il calendario non aspetta.'); }
     else if(dId==='patteggia'){
       /* la via di mezzo: chiude subito, macchia certa, prezzo CRESCENTE a ogni ricorso (niente scappatoia) */
       const n=(S.biografia&&S.biografia.c.patteggiamenti||0)+1;
@@ -13281,7 +13282,7 @@ function resolveItemCore(idx,ci){
       bioFatto(T(n>1 ? 'Patteggia di nuovo: la carriera continua, segnata.' : 'Patteggia: la carriera continua, segnata.'));   /* L275-38 (F5): due modelli interi */
       S.log.unshift({t:T('Patteggiamento'),x:T('Il processo si chiude prima della sentenza: una macchia certa, la carriera continua.')});   // L244-4
       chiudiInchiesta();
-      it.outcome='Patteggi: niente sentenza, una macchia negli archivi. Il paese prende nota del prezzo.';
+      it.outcome=T('Patteggi: niente sentenza, una macchia negli archivi. Il paese prende nota del prezzo.');
     }
     else if(dId==='sentenza'){
       const esito=esitoSentenza();
@@ -13556,7 +13557,7 @@ function forseSondaggio(){
   const v=sondaggioVero();
   const valR=Math.round(clamp(v.val + (Math.random()*2-1)*m + ((typeof biasSondaggio==='function')?biasSondaggio():0), 0, 100));   // rumore uniforme ±m, clampato · L75-1: + il bias d'epoca
   const testo = v.tipo==='parlamentare'
-    ? T('%V il tuo blocco al %N% dei seggi (±%M).').replace('%V',T(E.voce)).replace('%N',valR).replace('%M',m)
+    ? T(lampoUno('%V il tuo blocco al %N% dei seggi (±%M).')).replace('%V',T(E.voce)).replace('%N',valR).replace('%M',m)
     : T('%V il tuo %N% nel testa a testa con %O (±%M).').replace('%V',T(E.voce)).replace('%N',valR).replace('%O',T(v.opp.nome)).replace('%M',m);
   S.ultimoSondaggio={ tipo:v.tipo, val:valR, margine:m, testo:testo, mese:mm };
   const prec=(S.sondStorico||[]).slice(-1)[0];   // L218-11: il sondaggio di prima, per la voce (letto prima di aggiungere quello di oggi)
@@ -13612,13 +13613,27 @@ let MESE_IN_CORSO=false, MESE_RENDER=false, MESE_SNAP=false, MESE_FINITO=false;
    `let` e non `const`: la misura lo spegne (null = niente tetto, come prima). */
 let LOG_TETTO=60;
 function tagliaLog(){ if(LOG_TETTO && typeof S!=='undefined' && S && Array.isArray(S.log) && S.log.length>LOG_TETTO) S.log.length=LOG_TETTO; }
+/* PANEL-RA #base · IL MESE CHE SI CHIUDE SU UN'URNA NON SI SALVA A METÀ. Quando il passo del mese apre la vigilia, una notte o la primaria
+   (ATTESA, NOTTE, PRIM: i transitori di quei modali) avanzaMese esce PRIMA di generare l'agenda, con l'anno e il mese già avanzati e
+   il voto non ancora tenuto. Se nel resto di corpoMese qualcuno chiedeva il salvataggio (il territorio che chiama o scade), la fine del
+   mese scriveva quello stato: chi chiudeva la pagina durante la notte riapriva la partita nel mese del voto con un'agenda nuova e
+   SENZA urna, che tornava solo dodici mesi dopo (visto nel browser: Italia, voto di gennaio 2031 tenuto a gennaio 2032). Ora in quel caso
+   la fine del mese non salva: su disco resta la foto dell'inizio del mese di prima, come dice la regola del dado delle notti (L275-36), e
+   chi ricarica rigioca quel mese e ritrova lo stesso voto. La chiusura della notte salva da sé. Il banco non ha modali: per lui è falso. */
+function votoAperto(){
+  if(!(ATTESA || NOTTE || PRIM)) return false;
+  /* e il modale è davvero aperto: un transitorio rimasto da una partita lasciata a metà di una notte non deve mai fermare i salvataggi */
+  try{ var o=document.getElementById('ov'); return !!(o && o.classList && o.classList.contains('on')); }catch(e){ return false; }
+}
+/* PANEL-RA #base · il singolare dove un numero incontra un nome (ui.js plur1; nel banco senza ui.js il testo resta com'è) */
+function plurUno(s){ return (typeof plur1==='function') ? plur1(s) : s; }
 function advanceMonth(){
   if(MESE_IN_CORSO) return corpoMese();
   MESE_IN_CORSO=true; MESE_RENDER=false; MESE_SNAP=false; MESE_FINITO=false;
   try{ corpoMese(); }
   finally{
     MESE_IN_CORSO=false;
-    if(!MESE_FINITO){ luogoTerrNasci(); tagliaLog(); if(MESE_RENDER) render(); if(MESE_SNAP) commitSnap();   // L239-5: il territorio delle carte localizzate si sceglie sullo stato di FINE mese, lo stesso che si salva (forseTerritorio e decadiUmore vengono dopo genAgenda)
+    if(!MESE_FINITO){ luogoTerrNasci(); tagliaLog(); if(MESE_RENDER) render(); if(MESE_SNAP && !votoAperto()) commitSnap();   /* PANEL-RA #base: vedi votoAperto() */   // L239-5: il territorio delle carte localizzate si sceglie sullo stato di FINE mese, lo stesso che si salva (forseTerritorio e decadiUmore vengono dopo genAgenda)
         // L184-2: il tetto del registro, una volta per mese, prima del salvataggio
       voceInaugurazione();   // L218-33: il cantiere che diventa opera questo mese, dopo il render (lo strato vive fuori da render)
       vocePrimaScheda(); vocePrimiSeggi();   // L275-3: la vigilia della prima urna del partito proprio; i primi seggi, se all'esito parlava un'altra voce
@@ -14048,7 +14063,7 @@ function vigiliaForbice(vero){
   var vB=incertaBlocco(vero), rnd=incertaRng(vero, 'vigilia'), c=clamp(vB+(rnd()*2-1)*5, 4, 96), NT=totaleAula(S.year);
   var lo=forbiceSeggi(c-4, NT), hi=forbiceSeggi(c+4, NT), maj=maggioranzaVera(NT);
   var coda = (c-4>=50) ? T('Sei davanti, ma i sondaggi hanno già sbagliato.') : ((c+4<50) ? T('Sei indietro, ma i sondaggi hanno già sbagliato.') : T('La maggioranza è dentro la forbice: tutto aperto.'));
-  return T('Gli ultimi sondaggi danno il tuo blocco tra %A e %B seggi: ne servono %M.').replace('%A', lo).replace('%B', hi).replace('%M', maj)+' '+coda;
+  return T(lampoUno('Gli ultimi sondaggi danno il tuo blocco tra %A e %B seggi: ne servono %M.')).replace('%A', lo).replace('%B', hi).replace('%M', maj)+' '+coda;
 }
 /* the narration of waves 0-3, from what the screen shows (never from the frozen result); the declaration keeps the line of before */
 function notteNarrIncerta(stadio){
@@ -14057,8 +14072,8 @@ function notteNarrIncerta(stadio){
   if(w>0){
     var su=(c-w>=50), giu=(c+w<50);
     if(stadio===0){ var ex=notteExitPollVero();
-      return su ? T(ex?'Le urne si chiudono. L\'exit poll mette il tuo blocco sopra la maggioranza: è solo un exit poll.':'Le urne si chiudono. Le prime stime mettono il tuo blocco sopra la maggioranza: sono solo stime.')
-        : (giu ? T(ex?'Le urne si chiudono. L\'exit poll mette il tuo blocco sotto la maggioranza: è solo un exit poll.':'Le urne si chiudono. Le prime stime mettono il tuo blocco sotto la maggioranza: sono solo stime.')
+      return su ? T(lampoUno(ex?'Le urne si chiudono. L\'exit poll mette il tuo blocco sopra la maggioranza: è solo un exit poll.':'Le urne si chiudono. Le prime stime mettono il tuo blocco sopra la maggioranza: sono solo stime.'))
+        : (giu ? T(lampoUno(ex?'Le urne si chiudono. L\'exit poll mette il tuo blocco sotto la maggioranza: è solo un exit poll.':'Le urne si chiudono. Le prime stime mettono il tuo blocco sotto la maggioranza: sono solo stime.'))
                : T(ex?'Le urne si chiudono. La forbice dell\'exit poll sta a cavallo della maggioranza: nulla è deciso.':'Le urne si chiudono. La forbice delle prime stime sta a cavallo della maggioranza: nulla è deciso.')); }
     return su ? T('Le prime proiezioni stringono la forbice: per ora sei sopra la maggioranza.')
       : (giu ? T('Le prime proiezioni stringono la forbice: per ora sei sotto la maggioranza.') : T('Le prime proiezioni stringono la forbice, ma la maggioranza è ancora dentro.'));
@@ -14085,7 +14100,7 @@ function notteSeggiForbice(shown, compatto){
   const rows=primi.map(riga).join('')+(altri.length ? `<details class="notte-tutti"${NOTTE.tutti?' open':''} ontoggle="if(NOTTE) NOTTE.tutti=this.open"><summary>${T('Tutti i partiti')} (${altri.length})</summary>${altri.map(riga).join('')}</details>` : '');
   const stato=su ? T('sopra la maggioranza') : (giu ? T('sotto la maggioranza') : T('a cavallo della maggioranza'));
   const a=clamp(F.lo,0,100), b=clamp(F.hi,0,100);
-  return `<div class="mtext">${T('Il tuo blocco:')} <b class="mono val" style="color:${su?'var(--pos)':'var(--acc)'};font-size:17px">${lo}–${hi}</b> ${T('seggi su %T').replace('%T',NT)} <small style="color:var(--mut2)">${T('(servono %M)').replace('%M',maj)}</small> · <span style="color:var(--txt2)">${stato}</span>
+  return `<div class="mtext">${T(bloc.length>1 ? 'Il tuo blocco:' : 'Il tuo partito:') /* PANEL-RA (integr.): un partito solo non è una coalizione */} <b class="mono val" style="color:${su?'var(--pos)':'var(--acc)'};font-size:17px">${lo}–${hi}</b> ${T('seggi su %T').replace('%T',NT)} <small style="color:var(--mut2)">${T('(servono %M)').replace('%M',maj)}</small> · <span style="color:var(--txt2)">${stato}</span>
       <div class="bar notte-forbice" style="position:relative;margin-top:8px"><i style="position:absolute;left:${a}%;width:${Math.max(1,b-a)}%;top:0;bottom:0;background:${su?'var(--pos)':'var(--acc)'};opacity:.9"></i>${tacca50()}</div></div>
     <div style="padding:0 18px 6px">${rows}</div>`;
 }
@@ -14125,7 +14140,7 @@ const CAMP_SFORZO_BASE=6;
 function inCampagna(){ if(typeof S==='undefined'||!S||S.livello!==3||!PAESE.territori||!S.territori) return false; const fine=(PAESE.mandatoMesi||60), mm=meseMandato(); return mm>=fine-6 && mm<fine; }
 function mesiAllaFine(){ const fine=(PAESE.mandatoMesi||60); return Math.max(0, fine-meseMandato()); }
 function sforzoIniziale(){ const pl=(S.potereLocale!=null)?S.potereLocale:50; return CAMP_SFORZO_BASE + (pl>=60?1:0); }
-function campSforzo(){ if(!inCampagna()) return 0; if(!S.campNaz) S.campNaz={piazza:0,promMantenuta:false,n:0}; if(S.campNaz.sforzo==null){ S.campNaz.sforzo=sforzoIniziale(); S.campNaz.sforzo0=S.campNaz.sforzo; S.campNaz.speso={}; if(typeof parla==='function') parla(voceGesto('comizio', 'voce-campagna'));   /* L248-5bis: il comizio d'apertura nello strato · L218-6: si apre la campagna (C18), una volta per campagna */ S.log.unshift({t:T('Campagna sul territorio'), x:T('La campagna è aperta: hai %N punti di sforzo da spendere sulla mappa entro %M mesi. Quelli non spesi si perdono.').replace('%N',S.campNaz.sforzo).replace('%M',mesiAllaFine())}); } return S.campNaz.sforzo; }
+function campSforzo(){ if(!inCampagna()) return 0; if(!S.campNaz) S.campNaz={piazza:0,promMantenuta:false,n:0}; if(S.campNaz.sforzo==null){ S.campNaz.sforzo=sforzoIniziale(); S.campNaz.sforzo0=S.campNaz.sforzo; S.campNaz.speso={}; if(typeof parla==='function') parla(voceGesto('comizio', 'voce-campagna'));   /* L248-5bis: il comizio d'apertura nello strato · L218-6: si apre la campagna (C18), una volta per campagna */ S.log.unshift({t:T('Campagna sul territorio'), x:plurUno(T('La campagna è aperta: hai %N punti di sforzo da spendere sulla mappa entro %M mesi. Quelli non spesi si perdono.').replace('%N',S.campNaz.sforzo).replace('%M',mesiAllaFine()))}); } return S.campNaz.sforzo; }
 function tipoTerritorio(i){ const TE=PAESE.territori[i], t=S.territori[i]||{}; const tuo=compatibile(t.partito, mioPartito().asse, S.partito, i); const L=Math.abs(TE.lean); if(L>=2) return tuo?'roccaforte':'avversario'; return tuo?'bilico':'bilico'; }
 function costoInvestimento(i){ const tipo=tipoTerritorio(i); let c=(tipo==='avversario')?2:1; if(tipo==='avversario' && (S.potereLocale||0)>=60) c=1; return c; }
 function ritornoInvestimento(i){ const tipo=tipoTerritorio(i); const base=(tipo==='roccaforte')?4:(tipo==='bilico'?10:6); const r0=base + ((S.potereLocale||0)>=60?2:0);
@@ -14206,7 +14221,7 @@ function applicaTerritoriNazionale(cambi, quote){
     (quote||[]).forEach(function(x){ const t=S.territori[x.i]; if(t) t.q=x.q; });   // L239-4: dopo i cambi (portaUmore ha fatto l'oggetto nuovo)
   } finally { S.territori.forEach(function(t){ if(t) t.spinta=0; }); }
   if(vinte.length && typeof initPotereLocale==='function') initPotereLocale();   // solo se qualcosa è cambiato: il gioco senza campagna resta identico
-  if(vinte.length) S.log.unshift({t:T('Campagna sul territorio'), x:T('La campagna sul territorio ha pagato: %N aree sono passate al tuo blocco.').replace('%N',vinte.length)});
+  if(vinte.length) S.log.unshift({t:T('Campagna sul territorio'), x:(vinte.length===1 ? T(lampoUno('La campagna sul territorio ha pagato: un\'area è passata al tuo blocco.')) : T(lampoUno('La campagna sul territorio ha pagato: %N aree sono passate al tuo blocco.')).replace('%N',vinte.length))});   /* PANEL-RA #base: «1 aree» */
   if(vinte.length) voceMappa(vinte.map(function(){ return {tuo:true}; }));   // L218-33: le aree conquistate al voto nazionale (con un modale aperto lo strato non c'è: niente)
   return vinte;
 }
@@ -14238,7 +14253,7 @@ function territoriDopoUrna(){
   if(nt && nt.mese===S.year*12+S.month) return applicaTerritoriNazionale(nt.cambi, nt.quote);
   return decidiTerritoriNazionale();
 }
-function chiudiSforzo(){ if(S.campNaz && S.campNaz.sforzo>0) S.log.unshift({t:T('Campagna sul territorio'), x:T('Fine della campagna: %N punti di sforzo non spesi, persi.').replace('%N',S.campNaz.sforzo)}); }
+function chiudiSforzo(){ if(S.campNaz && S.campNaz.sforzo>0) S.log.unshift({t:T('Campagna sul territorio'), x:(S.campNaz.sforzo===1 ? T('Fine della campagna: 1 punto di sforzo non speso, perso.') : T('Fine della campagna: %N punti di sforzo non spesi, persi.').replace('%N',S.campNaz.sforzo))}); }   /* PANEL-RA #base: «1 punti» */
 function avviaAttesa(){
   applicaSpintaForze();   // L64-2: la campagna sul territorio confluisce nelle forze PRIMA che i seggi si calcolino
   ATTESA=urnaVero();
@@ -14780,6 +14795,7 @@ function concludiNotte(){
     if(typeof tutteCorrenti==='function' && D.correnti) tutteCorrenti(D.correnti);
     S.log.unshift({ t:T('La dichiarazione della notte'), x:T(D.beat) });
   }
+  if(LAMPO) LAMPO.notteVero=(vero && vero.seggi) ? vero.seggi : null;   /* PANEL-RA (integr.): i seggi veri della notte per lo schermo di fine (NOTTE è già vuoto: lampoFineDati non li vedeva mai) */
   if(LAMPO && lampoFineCampagna(mg)) return;   // L251-3: la campagna lampo finisce sulla notte, col margine — mai trattativa, opposizione o rimpasto (spento LAMPO è null)
   if(sistema==='parlamentare'){
     if(snodoTruffaAttivo()){                                    // Build B (b): lo snodo «legge truffa» come scelta — 3 esiti, beat NEUTRALE (conseguenza sì, giudizio no)
@@ -15015,7 +15031,7 @@ function notteSeggi(shown, ultima, compatto){
      Il VERO non cambia: la soglia resta valutata a valle in applicaSnodoTruffa. Qui si VIVE, non si decide. */
   const soglia=(typeof snodoTruffaAttivo==='function' && snodoTruffaAttivo() && S.leggeTruffa==='approvata')
     ? `<div class="mtext" style="color:var(--acc-ink);border-left:2px solid var(--acc);padding-left:10px">${T('Il premio di maggioranza: al blocco apparentato serve il 50%.')} <b class="mono val" data-anim="num:notte:soglia" data-to="${bloc.reduce((s,id)=>s+(shown[id]||0),0)}" data-dec="0" data-unit="">${bloc.reduce((s,id)=>s+(shown[id]||0),0)}</b> ${T('in questo momento')}.</div>` : '';
-  return `<div class="mtext">${T('Il tuo blocco:')} <b class="mono val" data-anim="num:notte:bloc" data-to="${blocTot}" data-dec="0" data-unit="" style="color:${reached?'var(--pos)':'var(--acc)'};font-size:17px">${blocTot}</b> ${T('seggi su %T').replace('%T',NT)} <small style="color:var(--mut2)">${T('(servono %M)').replace('%M',maggioranzaVera(NT))}</small>.
+  return `<div class="mtext">${T(bloc.length>1 ? 'Il tuo blocco:' : 'Il tuo partito:') /* PANEL-RA (integr.) */} <b class="mono val" data-anim="num:notte:bloc" data-to="${blocTot}" data-dec="0" data-unit="" style="color:${reached?'var(--pos)':'var(--acc)'};font-size:17px">${blocTot}</b> ${T('seggi su %T').replace('%T',NT)} <small style="color:var(--mut2)">${T('(servono %M)').replace('%M',maggioranzaVera(NT))}</small>.
       <div class="bar" style="position:relative;margin-top:8px">${fillI('notte:bloc', clamp(blocTot*100/NT,2,100), reached?'var(--pos)':'var(--acc)')}${tacca50()}</div></div>
     ${soglia}
     ${emi}
@@ -15730,9 +15746,9 @@ function esitoSeggi(win, total){
   const salv=!win && salvezzaOpp();   // L153-1: lo stesso calcolo che perdiElezione leggerà al tocco
   const effV=(ET===100) ? total+cb : quotaVera(total+cb, ET), cbV=(ET===100) ? cb : effV-totV;
   const cbTxt=(S.opposizione&&cb)?` (${cbV>=0?'+':''}${cbV} ${T('dalla credibilità')} → <b>${Math.round(effV)}</b>)`:'';
-  const sub= win?T('La tua coalizione ottiene <b>%N seggi</b>%X su %T e forma il governo.').replace('%N',totV).replace('%X',cbTxt).replace('%T',ET)
+  const sub= plurUno(win?T('La tua coalizione ottiene <b>%N seggi</b>%X su %T e forma il governo.').replace('%N',totV).replace('%X',cbTxt).replace('%T',ET)
                :(S.opposizione?T('La tua coalizione si ferma a <b>%N seggi</b>%X: non basta a tornare al governo.').replace('%N',totV).replace('%X',cbTxt)
-                             :T("La tua coalizione si ferma a <b>%N seggi</b>: senza maggioranza, passi all'opposizione.").replace('%N',totV));
+                             :T("La tua coalizione si ferma a <b>%N seggi</b>: senza maggioranza, passi all'opposizione.").replace('%N',totV)));   /* PANEL-RA #base: «1 seggio» */
   document.getElementById('modal').innerHTML=`<div class="mt"><div class="kicker">${T(urnaLegislativa()?'Legislative anticipate':(S.elezioniAnticipate?'Elezioni anticipate':'Elezioni'))} · ${S.year}</div><h2>${titoloEsito(win)}</h2></div>
     <div class="mtext">${sub}</div>
     <div style="padding:0 18px 6px">${rows}</div>${salv?salvezzaRiga():''}
@@ -15748,8 +15764,8 @@ function esitoLegislativa(win, total){
     return `<div style="padding:6px 0">
       <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:${gov?700:500}">${T(p.nome)} ${gov?'<span class="chip" style="background:var(--acc-bg);color:var(--acc-ink)">'+T('Governo')+'</span>':''}</span><span class="mono">${EV[p.id]||0}</span></div>
       <div class="bar"><i style="width:${clamp(seggi[p.id]||0,2,100)}%;background:${gov?'var(--acc)':'var(--mut2)'}"></i></div></div>`; }).join('');
-  const sub= win ? T('La tua coalizione ottiene <b>%N seggi</b> su %T: l\'Assemblea nuova è tua, e il mandato all\'Eliseo continua.').replace('%N',totV).replace('%T',ET)
-                : T('La tua coalizione si ferma a <b>%N seggi</b>: l\'Assemblea nuova non è tua. Il mandato all\'Eliseo continua, con una maggioranza da cercare o in coabitazione.').replace('%N',totV);
+  const sub= plurUno(win ? T('La tua coalizione ottiene <b>%N seggi</b> su %T: l\'Assemblea nuova è tua, e il mandato all\'Eliseo continua.').replace('%N',totV).replace('%T',ET)
+                : T('La tua coalizione si ferma a <b>%N seggi</b>: l\'Assemblea nuova non è tua. Il mandato all\'Eliseo continua, con una maggioranza da cercare o in coabitazione.').replace('%N',totV));   /* PANEL-RA #base */
   document.getElementById('modal').innerHTML=`<div class="mt"><div class="kicker">${T('Legislative anticipate')} · ${S.year}</div><h2>${titoloEsito(win)}</h2></div>
     <div class="mtext">${sub}</div>
     <div style="padding:0 18px 6px">${rows}</div>
@@ -15880,7 +15896,7 @@ function oppTragLettura(mese, rumore){
 function oppTragScriviSondaggio(L){
   var E=sondaggioEra(), mm=meseMandato();
   var testo = L.tipo==='parlamentare'
-    ? T('%V il tuo blocco al %N% dei seggi (±%M).').replace('%V',T(E.voce)).replace('%N',L.val).replace('%M',L.margine)
+    ? T(lampoUno('%V il tuo blocco al %N% dei seggi (±%M).')).replace('%V',T(E.voce)).replace('%N',L.val).replace('%M',L.margine)
     : T('%V il tuo %N% nel testa a testa con %O (±%M).').replace('%V',T(E.voce)).replace('%N',L.val).replace('%O',T((L.opp||{}).nome||'')).replace('%M',L.margine);
   S.ultimoSondaggio={ tipo:L.tipo, val:L.val, margine:L.margine, testo:testo, mese:mm };
   S.sondStorico=(S.sondStorico||[]).concat([{ mm:mm, val:L.val, margine:L.margine }]).slice(-8);
@@ -16816,6 +16832,10 @@ const LAMPO_VALUTE={
     var perso=(mg.tag==='sconfittaMisura' || mg.tag==='sconfittaNetta' || mg.tag==='valanga');
     var sg=(typeof lampoRRegole==='function' && lampoRRegole() && lampoRRegole().stelle) || [2,5];   // PANEL-R4 #5: le soglie della sfida (avvio.regole.stelle), 2/5 senza
     var st=perso ? 0 : (mg.m>=sg[1] ? 3 : (mg.m>=sg[0] ? 2 : 1));
+    /* PANEL-RA (integr.): nella sfida con le regole le stelle sono i seggi della scheda («Vinci con almeno 212 seggi su 400») contro i seggi
+       dello schermo di fine (LAMPO.fineDati, calcolato un attimo prima in lampoFineCampagna). */
+    var F=(typeof LAMPO!=='undefined' && LAMPO && LAMPO.fineDati) || null;
+    if(!perso && F && F.stelleSeggi && F.win) st=(F.seggi>=F.stelleSeggi[1]) ? 3 : (F.seggi>=F.stelleSeggi[0] ? 2 : 1);
     return { stelle:st, punti:mg.m, riga:T('Margine: %M punti').replace('%M', (mg.m>0 ? '+' : '')+mg.m) }; },
   /* L251-5 · la crisi da risolvere: ★★★ chiusa senza aver toccato l'ultimatum · ★★ chiusa · ★ aperta al 12° mese senza ultimatum
      respinto · 0 con l'ultimatum respinto (e con ogni gameOver, in gameOver). punti = i mesi rimasti alla chiusura (0 se aperta):
@@ -17069,7 +17089,7 @@ function lampoRMeseForze(){
   S.forzePrev=prev;   // le frecce del mese confrontano col mese prima, come sempre
   var q=lampoRQuota(), q0=(S.lampoR.quota!=null) ? S.lampoR.quota : q, carte=S.lampoR.carte||0, r1=function(x){ return Math.round(x*10)/10; }, sg=function(x){ var y=r1(x); return (y>0 ? '+' : '')+fmt(y,1); };
   S.lampoR.storia.push({ m:lampoTrascorsi(), q:r1(q), d:r1(q-q0), carte:r1(carte), terra:r1(terra), caso:r1(caso), resto:r1(q-q0-carte-terra-caso) });
-  S.log.unshift({ t:T('Sondaggi del mese'), x:T('Il tuo blocco è al %Q% dei voti (%D nel mese): campagna %A, territorio %B, oscillazione dei sondaggi %C, tendenza %E.').replace('%Q', fmt(q,1)).replace('%D', sg(q-q0)).replace('%A', sg(carte)).replace('%B', sg(terra)).replace('%C', sg(caso)).replace('%E', sg(q-q0-carte-terra-caso)) });
+  S.log.unshift({ t:T('Sondaggi del mese'), x:T(lampoUno('Il tuo blocco è al %Q% dei voti (%D nel mese): campagna %A, territorio %B, oscillazione dei sondaggi %C, tendenza %E.')).replace('%Q', fmt(q,1)).replace('%D', sg(q-q0)).replace('%A', sg(carte)).replace('%B', sg(terra)).replace('%C', sg(caso)).replace('%E', sg(q-q0-carte-terra-caso)) });
   S.lampoR.quota=q; S.lampoR.carte=0;
   try{ var _dm=lampoRDeficitMalus(); if(_dm>0){ S.lampoR.defMesi=(S.lampoR.defMesi||0)+1; S.lampoR.defMax=Math.max(S.lampoR.defMax||0, _dm); } }catch(e){}   // PANEL-R4 #10 (integr.): i mesi col deficit oltre la soglia, per la fine della sfida
 }
@@ -17086,7 +17106,7 @@ function lampoRDeficitMalus(){
    dentro il testo che c'era: il telefono) e `.lr-ricco` (un blocco suo: sopra i 1000 px). Il CSS sceglie; il telefono non cambia forma. */
 function lampoRNomiGruppi(l){ return l.map(function(g){ return nomeGruppo(g); }).join(' + '); }
 function lampoRMediaGruppi(l){ var t=0; l.forEach(function(g){ t+=S.groups[g]; }); return t/l.length; }
-function lampoRSeggiOggi(){ var tot=seggiTotali(), q=seggiCoalizione(bloccoNotte(), calcSeggi()); return { q:q, seggi:Math.round(q*tot/100), tot:tot, meta:Math.round(tot/2) }; }
+function lampoRSeggiOggi(){ var tot=(typeof lampoRaTot==='function') ? lampoRaTot() : seggiTotali(), q=seggiCoalizione(bloccoNotte(), calcSeggi()); return { q:q, seggi:Math.round(q*tot/100), tot:tot, meta:Math.round(tot/2) }; }
 /* la ragione di una condizione, coi numeri: `se` come in LAMPOR_CARTE */
 function lampoRCartaPerche(se){
   if(!se) return ''; var k=se[0], f0=function(x){ return fmt(x,0); };
@@ -17103,7 +17123,7 @@ function lampoRCartaPerche(se){
 }
 function lampoRCartaRiga(id, ci){
   var x=lampoRCartaValore(id, ci); if(!x) return '';
-  var val=T('Coalizione <b>+%V</b> nei sondaggi, oggi').replace('%V', fmt(x.v,1)), campo=T('Può valere da %A a %B').replace('%A', fmt(x.base,0)).replace('%B', fmt(x.base+x.piu,0)), perche=lampoRCartaPerche(x.se);
+  var val=T(lampoUno('Coalizione <b>+%V</b> nei sondaggi, oggi')).replace('%V', fmt(x.v,1)), campo=T('Può valere da %A a %B').replace('%A', fmt(x.base,0)).replace('%B', fmt(x.base+x.piu,0)), perche=lampoRCartaPerche(x.se);
   return '<span class="lr-corto"> · '+val+' <small>('+campo+': '+perche+')</small></span>'
     +'<span class="lr-ricco lr-carta"><span class="lr-val">'+val+'</span><span class="lr-perche">'+campo+': '+perche+'.</span></span>';
 }
@@ -17112,8 +17132,8 @@ function lampoRInvestiRiga(i){
   var x=lampoRTerraValore(i); if(!x) return null;
   var n=[]; if(x.simbolo>1) n.push(T('area simbolo ×2')); if(x.regione>1) n.push(T('regione ×1,5'));
   if(x.fattore<1) n.push(T('già lavorata: rende ×%F').replace('%F', fmt(x.fattore,2)));
-  if(x.rate<x.mesi) n.push(T('al voto maturano solo %R rate su %M').replace('%R', x.rate).replace('%M', x.mesi));
-  return T('costo %C · coalizione +%V nei sondaggi').replace('%C', costoInvestimento(i)).replace('%V', fmt(x.v,2))+(n.length ? '<span class="lr-corto"> ('+n.join(', ')+')</span>' : '');
+  if(x.rate<x.mesi) n.push(T(x.rate===1 ? 'al voto matura solo 1 rata su %M' /* PANEL-RA (integr.): il singolare */ : 'al voto maturano solo %R rate su %M').replace('%R', x.rate).replace('%M', x.mesi));
+  return T(lampoUno('costo %C · coalizione +%V nei sondaggi')).replace('%C', costoInvestimento(i)).replace('%V', fmt(x.v,2))+(n.length ? '<span class="lr-corto"> ('+n.join(', ')+')</span>' : '');
 }
 /* il conto del prossimo punto sull'area i, riga per riga (il pannello dell'area): ritorno dell'area × moltiplicatori ÷ 20, il dimezzamento
    al ritorno, le rate. '' fuori dalla sfida. */
@@ -17125,9 +17145,9 @@ function lampoRTerraScheda(i){
   if(x.regione>1) conto+=' × '+fmt(1.5,1)+' ('+T('regione')+')';
   if(x.fattore<1) conto+=' × '+f(x.fattore)+' ('+T('già lavorata')+')';
   conto+=' ÷ 20 = <b>+'+f(x.pieno)+'</b>';
-  var righe=['<span>'+T('Il prossimo punto qui vale')+' '+conto+' '+T('punti nei sondaggi per la coalizione.')+'</span>'];
+  var righe=['<span>'+T('Il prossimo punto qui vale')+' '+conto+' '+T(lampoUno('punti nei sondaggi per la coalizione.'))+'</span>'];
   righe.push('<span>'+(x.rate<x.mesi
-    ? '<b class="lr-allarme">'+T('Arriva in %M rate mensili, ma al voto ne maturano solo %R: oggi vale +%V.').replace('%M', x.mesi).replace('%R', x.rate).replace('%V', f(x.v))+'</b>'
+    ? '<b class="lr-allarme">'+T(x.rate===1 ? 'Arriva in %M rate mensili, ma al voto ne matura solo una: oggi vale +%V.' /* PANEL-RA (integr.): il singolare */ : 'Arriva in %M rate mensili, ma al voto ne maturano solo %R: oggi vale +%V.').replace('%M', x.mesi).replace('%R', x.rate).replace('%V', f(x.v))+'</b>'
     : T('Arriva in %M rate mensili: per averlo tutto va speso quando mancano almeno %M mesi al voto.').replace(/%M/g, x.mesi))+'</span>');
   righe.push('<span>'+T('Ogni ritorno sulla stessa area rende la metà: il punto dopo questo varrebbe +%V.').replace('%V', f(x.pieno*(lampoRRegole().terra.ripeti)))+'</span>');
   return '<div class="lr-ricco lr-terra">'+righe.join('')+'</div>';
@@ -17288,6 +17308,7 @@ function lampoMazzoOrdina(){
 /* chiamata da genAgenda dopo il ramo e la coda: filtra e riempie. first = il mese d'avvio (solo il filtro). */
 function lampoMazzoAgenda(first){
   var tav=lampoMazzoTavola(); if(!tav || !S || !Array.isArray(S.agenda)) return;
+  if(typeof lampoRaAgenda==='function') lampoRaAgenda(first);   // PANEL-RA #sfide: i fatti che la sfida mette a una data sua (`avvio.aData`); niente senza il campo
   var M=LAMPO.mazzo, mese=S.year*12+S.month, t=Math.max(0, lampoTrascorsi());
   if(M.mese!==mese && !SEME_RICARICA) LAMPO.mazzoPrima=lampoMazzoFoto();   // PANEL-R6 #22c: il mazzo com'era prima del riempimento di questo mese (per il salvataggio della sfida)
   /* PANEL-R4 #5 (integr.) · `avvio.ordine` = { idCarta:[posizioni] }: nella sfida le scelte di quella carta si mostrano in quest'ordine
@@ -17318,7 +17339,7 @@ function lampoMazzoAgenda(first){
     var aperte=function(){ return S.agenda.filter(function(it){ return !it.resolved; }).length; };
     while(aperte()<vuole && guardia++<40){
       var cand=M.ord.filter(function(k){ var v=tav[k]; return !M.usate[k] && t>=v.a && t<=v.b && !/:\*$/.test(k) && !/^(tel|scandalo|negoziato):/.test(k)
-        && !/^event:(cn_|liste$|ev_rimpasto$|richiamo_correnti$|p\d\d_|snodo_)/.test(k)   /* PANEL-R6 #20: nemmeno i fatti datati (cronaca p90_*, snodi) e i round della trattativa, che il gioco piazza da sé */
+        && !/^event:(cn_|liste$|ev_rimpasto$|richiamo_correnti$|p\d\d_|snodo_|p[a-z]{2}\d\d_|pm_)/.test(k)   /* PANEL-RA #sfide: anche la cronaca datata delle altre linee (pde50_*, pm_*), come p90_* · PANEL-R6 #20: nemmeno i fatti datati (cronaca p90_*, snodi) e i round della trattativa, che il gioco piazza da sé */
         && !/^dossier:(pp_|spazio$)/.test(k)   // PANEL-R4 #6 (integr.): le carte che il gioco piazza da sé non si pescano — prima il riempimento le «provava», le segnava uscite e il filtro del mese dopo le toglieva: le carte di campagna sparivano a caso (2-3 su 5 per partita)
         && !S.agenda.some(function(it){ return lampoMazzoChiave(it)===k; }); });
       if(!cand.length) break;
@@ -17393,7 +17414,9 @@ function lampoDataAvvio(){
 function cameraBassaBreve(){ return (typeof S!=='undefined' && S && S.paese==='italia' && typeof curLang==='function' && curLang()==='en') ? 'Chamber' : T('Camera'); }
 /* i testi della cornice che nella sfida storica dicono un'altra cosa (`avvio.testi`: { 'frase italiana di sempre':'frase della sfida' }).
    Si usa così: T(lampoTesto('frase di sempre')). Fuori dalla sfida, o senza la voce, rende la frase di sempre. */
-function lampoTesto(s){ var d=(typeof LAMPO!=='undefined' && LAMPO) ? lampoDef(LAMPO.id) : null, t=d && d.avvio && d.avvio.testi; return (t && t[s]!=null) ? t[s] : s; }
+function lampoTesto(s){ var d=(typeof LAMPO!=='undefined' && LAMPO) ? lampoDef(LAMPO.id) : null, t=d && d.avvio && d.avvio.testi; if(t && t[s]!=null) return t[s];
+  if(d && typeof lampoTestoGenerico==='function'){ var g=lampoTestoGenerico(s); if(g!=null) return g; }   // PANEL-RA #sfide: fuori dall'Italia le frasi della cornice che nominano Quirinale, Palazzo Chigi e Presidente del Consiglio hanno una forma generale
+  return s; }
 /* i titoli di giornale della sfida (`avvio.titoli`: { ere:[tag ammessi fra i titoli d'epoca], no:[id esclusi], dal:{id:primo mese assoluto} }): i titoli senza era restano tutti */
 function lampoTitoliFiltra(pool){
   var d=(typeof LAMPO!=='undefined' && LAMPO) ? lampoDef(LAMPO.id) : null, t=d && d.avvio && d.avvio.titoli; if(!t) return pool;
@@ -17434,7 +17457,7 @@ function lampoStoriaDopoAvvio(def){
 const LAMPO_STORIA_IT90={ id:'it90_gov', formato:'campagna', paese:'italia', scenario:'italia1990', lato:'governo', partito:'i50_dc', mesi:12, minuti:12, valuta:'campagna',
   titolo:'Italia 1991: verso il voto del 1992', luogo:'Italia, aprile 1991 · al governo',
   situazione:'Aprile 1991. Sei il Presidente del Consiglio e guidi la Democrazia Cristiana (DC), il grande partito cattolico di centro, in ogni governo dal dopoguerra. Il tuo governo a quattro ha appena giurato: con te ci sono i socialisti (PSI), i socialdemocratici (PSDI) e i liberali (PLI). I repubblicani (PRI) sono appena usciti dalla maggioranza.<br><br>Alla Camera i numeri li hai, ma il vecchio ordine si consuma. I comunisti sono appena diventati il Partito Democratico della Sinistra (PDS), e al Nord la Lega ti porta via voti che erano tuoi. Mese dopo mese i sondaggi scivolano: se non fai niente, fra un anno la maggioranza non c\'è più.<br><br>I partiti, le date e i fatti di cronaca sono veri. Tu, i tuoi ministri e le tue scelte siete inventati.',
-  obiettivo:'Vinci le elezioni dell\'aprile 1992: alla tua coalizione servono 316 seggi su 630 alla Camera.', stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 334 seggi su 630', 'Vinci con almeno 353 seggi su 630'],
+  obiettivo:'Vinci le elezioni dell\'aprile 1992: alla tua coalizione servono 316 seggi su 630 alla Camera.', stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 333 seggi su 630', 'Vinci con almeno 352 seggi su 630'],
   avvio:{ data:{ anno:1991, mese:4, meseUrna:4 }, tappeFatte:['1991','1992'], leggi:{ leva:true }, leggiNo:['pena_morte'],
     insediamento:'Il nuovo governo ha giurato. È l\'aprile 1991: fra dodici mesi si vota.',
     titoli:{ ere:['italia1990'], no:['ti90_golfo', 'ti90_st_voto', 'ti90_st_intermedia'], dal:{ ti90_urss:1991*12+12 } },   // fuori i titoli degli anni '80 (il pentapartito, il walkman) e tre del '90 che nel 1991-92 sono sbagliati (il Golfo a guerra finita, «due poli», i sindaci eletti); l'URSS ammaina la bandiera a dicembre, non a novembre
@@ -17508,6 +17531,238 @@ LAMPO_MAZZO_RITMO.it90_gov=[2, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 2];
 LAMPO_STORIA_IT90.avvio.mazzo=LAMPO_MAZZI.it90_gov;
 /* PANEL-R6 #20 · FINE DEL BLOCCO */
 /* ================================================================================================================
+   PANEL-RA #sfide · LE SFIDE DI GOVERNO NEI SISTEMI PARLAMENTARI, PORTATE ALLA FORMA DI `it_gov`. INIZIO DEL BLOCCO.
+   Sei sfide: `es_gov`, `au_gov`, `za_gov`, `jp_gov`, `de1960_gov`, `de1990_gov`. Niente meccaniche nuove: sono i campi di `avvio` che
+   `it_gov` e `it90_gov` già dichiarano (forze, ancore, coalizione, ordine, regole, mazzo, data, tappeFatte, testi), attaccati QUI alle
+   definizioni di LAMPO_SCENARI (le righe della tabella non si toccano: LAMPO_RA sostituisce `avvio` e le frasi della scheda).
+   In più, tre cose generali che valgono per ogni sfida col mazzo fuori dall'Italia:
+     · lampoTestoGenerico(s): le frasi della cornice che nominavano il Quirinale, Palazzo Chigi, la Camera dei deputati e il
+       Presidente del Consiglio hanno una forma generale (coalizione / partito solo), scelta da lampoTesto quando la sfida non ha
+       una voce sua in `avvio.testi`. In Italia (S.paese==='italia') non si attiva: `it_gov` e `it90_gov` restano come sono.
+     · lampoRaChiSei(): la riga dell'obiettivo dice la carica del paese (PAESE.titoloRuolo).
+     · avvio.aData:[{anno, mese, ev}] (lampoRaAgenda, chiamata in testa a lampoMazzoAgenda): un fatto che la sfida mette in agenda a
+       una data sua (il Muro nell'agosto 1961: nella carriera la scelta arriva a settembre, quando la sfida ha già votato).
+   Le regole sono quelle di `it_gov` (nessuna sfiducia a caso, nessun rimpasto gratis, sondaggi mensili, carte di campagna a punti,
+   territorio a rate, costo del deficit oltre la soglia, stelle a +3 e +6). Ogni numero di `forze`, `ancore` e `deficit.soglia` è
+   misurato: /home/claude/panel/ra/ra-sfide.md.
+   ================================================================================================================ */
+const LAMPO_RA_TESTI={
+  'La tua coalizione: %S seggi su %T alla Camera dei deputati. La maggioranza è %M.':
+    ['La tua coalizione: %S seggi su %T (%CAMERA). La maggioranza è %M.', 'Il tuo partito: %S seggi su %T (%CAMERA). La maggioranza è %M.'],
+  'Nei sondaggi la tua coalizione era al %A% a gennaio ed è arrivata al voto al %B% (%D punti).':
+    ['Nei sondaggi la tua coalizione era al %A% un anno fa ed è arrivata al voto al %B% (%D punti).', 'Nei sondaggi il tuo partito era al %A% un anno fa ed è arrivato al voto al %B% (%D punti).'],
+  'L\'Italia ti ha dato altri cinque anni. La tua coalizione torna alla Camera con %S seggi, %N più del necessario, e nessuno dei tuoi alleati metterà in dubbio chi guida il governo.':
+    ['Il paese ti ha dato un altro mandato. La tua coalizione torna in aula con %S seggi, %N più del necessario, e nessuno dei tuoi alleati metterà in dubbio chi guida il governo.',
+     'Il paese ti ha dato un altro mandato. Il tuo partito torna in aula con %S seggi, %N più del necessario: la maggioranza è tua, e non devi chiederla a nessuno.'],
+  'L\'opposizione si era unita contro di te, e non è bastato. Domani il Presidente della Repubblica ti chiamerà al Quirinale, il suo palazzo, per affidarti di nuovo l\'incarico.':
+    'Il vento dell\'anno soffiava contro di te, e non è bastato. Il prossimo governo sarà ancora il tuo.',
+  'Sei ancora Presidente del Consiglio, per %N seggi. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.':
+    ['Guidi ancora il governo, con %N seggi di scarto. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.',
+     'Guidi ancora il governo, con %N seggi di scarto. Con una maggioranza così stretta, da stanotte ogni deputato del tuo partito sa quanto vale il suo voto.'],
+  'Sei ancora Presidente del Consiglio, senza un seggio di scarto. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.':
+    ['Guidi ancora il governo, senza un seggio di scarto. Una maggioranza così stretta appartiene ai tuoi alleati quanto a te: da stanotte ognuno di loro sa quanto vale il suo voto.',
+     'Guidi ancora il governo, senza un seggio di scarto. Con una maggioranza così stretta, da stanotte ogni deputato del tuo partito sa quanto vale il suo voto.'],
+  'Poco dopo mezzanotte riconosci la sconfitta. La tua coalizione si ferma a %S seggi, %N meno di quelli che servivano, e l\'opposizione unita ha i numeri per governare.':
+    ['Poco dopo mezzanotte riconosci la sconfitta. La tua coalizione si ferma a %S seggi, %N meno di quelli che servivano: il prossimo governo si farà senza di te alla guida.',
+     'Poco dopo mezzanotte riconosci la sconfitta. Il tuo partito si ferma a %S seggi, %N meno di quelli che servivano: la maggioranza che avevi non c\'è più.'],
+  'Lunedì si liberano gli uffici di Palazzo Chigi, la sede del governo. Resti in Parlamento, sui banchi dell\'opposizione, dove un anno fa sedevano loro.':
+    'Nei prossimi giorni si liberano gli uffici del governo. Tu resti in Parlamento, ma a decidere chi governa, adesso, sono gli altri.'
+};
+function lampoTestoGenerico(s){
+  if(typeof S==='undefined' || !S || S.paese==='italia') return null;
+  var g=LAMPO_RA_TESTI[s]; if(g==null) return null;
+  if(!Array.isArray(g)) return g;
+  var n=1; try{ n=bloccoNotte().length; }catch(e){}
+  return g[n>1 ? 0 : 1];
+}
+function lampoRaChiSei(){
+  if(typeof S==='undefined' || !S || S.paese==='italia' || typeof PAESE==='undefined' || !PAESE || !PAESE.titoloRuolo) return '';
+  return T('Sei il %R').replace('%R', T(PAESE.titoloRuolo));
+}
+/* i seggi della camera che il voto della sfida eleggerà: quella dell'anno dell'urna (il Bundestag del 1961 ha 499 seggi, quello in carica
+   nel 1960 ne ha 497). Dove la camera non cambia nell'anno della sfida è seggiTotali() di sempre. */
+function lampoRaTot(){
+  if(typeof S==='undefined' || !S || typeof LAMPO==='undefined' || !LAMPO) return seggiTotali();
+  var r=(typeof lampoRestano==='function') ? lampoRestano() : 0;
+  return seggiTotali(S.paese, S.year+Math.floor((S.month-1+r)/12));
+}
+/* la camera bassa per la riga dei seggi della fine (ui.js: %CAMERA): il nome proprio, in italiano o in inglese */
+function lampoRaCamera(){
+  var c=(typeof cameraBassa==='function') ? cameraBassa() : null; if(!c) return T('Parlamento');
+  return (typeof curLang==='function' && curLang()==='en' && c.nomeEn) ? c.nomeEn : c.nome;
+}
+/* i fatti che la sfida mette in agenda a una data sua. Stato: S.lampoR.ra = {ev:1} (dato puro, si salva con la sfida). */
+const LAMPO_RA_EVENTI={ snodo_muro61:function(){ return (typeof MURO61_EV!=='undefined') ? MURO61_EV : null; } };
+function lampoRaAgenda(first){
+  var d=(typeof LAMPO!=='undefined' && LAMPO) ? lampoDef(LAMPO.id) : null, L=d && d.avvio && d.avvio.aData;
+  if(!L || first || !S || !S.lampoR || !Array.isArray(S.agenda)) return;
+  var fatti=S.lampoR.ra||(S.lampoR.ra={});
+  L.forEach(function(x){ if(S.year!==x.anno || S.month!==x.mese || fatti[x.ev]) return;
+    var f=LAMPO_RA_EVENTI[x.ev], e=f ? f() : null; if(!e) return;
+    if(!S.agenda.some(function(it){ return it && it.data && it.data.id===e.id; })) S.agenda.push({ kind:'event', data:e, resolved:false });
+    fatti[x.ev]=1; });
+}
+/* le carte comuni alle quattro sfide del presente: lette una per una, non nominano un paese né un'istituzione che un paese non ha.
+   Fuori quelle di `it_gov` che valgono solo in alcuni paesi (il G7, il vertice dell'Alleanza, Bruxelles, i trattori, il pronto soccorso
+   d'inverno, la prescrizione, le intercettazioni): ogni sfida le riprende nella sua lista se le spettano. */
+const LAMPO_RA_COMUNI=[
+  /* l'avvio e la stagione elettorale (le piazza il gioco) */
+  'dossier:spazio', 'event:ev_rimpasto', 'event:liste', 'event:richiamo_correnti',
+  'event:cn_apertura', 'event:cn_economia', 'event:cn_promessa', 'event:cn_attacco', 'event:cn_piazza', 'event:cn_visione', 'event:cn_tv',
+  /* governo: i conti e il lavoro */
+  'dossier:evasione', 'dossier:privat', 'dossier:ms_ec_aliquota', 'dossier:ms_ec_extraprofitti', 'dossier:ms_ec_giudizio', 'dossier:ms_ec_adeguamento',
+  'dossier:salariomin', 'dossier:reddito', 'dossier:ms_lv_uscita', 'dossier:ms_lv_fabbrica', 'dossier:ms_lv_statali', 'dossier:ms_lv_servizi',
+  /* governo: l'ordine, la maggioranza, la sanità, la scuola */
+  'dossier:ordine', 'dossier:sgombero', 'dossier:maggioranza', 'dossier:stampa', 'dossier:farmaci', 'dossier:scuola',
+  /* governo: le opere, l'industria, la giustizia, fuori dai confini */
+  'dossier:grandeopera', 'dossier:ponti', 'dossier:ms_sv_acciaio', 'dossier:ms_sv_bollette', 'dossier:ms_sv_acquisizione',
+  'dossier:giustizia_riforma', 'dossier:carceri', 'dossier:ms_es_armi', 'dossier:connazionale',
+  /* gli eventi del paese */
+  'event:sciopero', 'event:industria',
+  /* la stampa e il partito (prima della campagna) */
+  'stampa:cf_bilancio', 'stampa:cf_priorita', 'stampa:cf_carovita', 'stampa:cf_opposizione',
+  'puntopartito:pp_linea@1-6', 'puntopartito:pp_malumori@1-6', 'puntopartito:pp_nomine@1-6',
+  /* due storie in più tempi */
+  'arco:vertenza!@1-4', 'arco:istituzionale@1-4',
+  /* gli scandali dei ministri che il gioco può generare (persone inventate; non si pescano dal mazzo) */
+  'scandalo:scn_dichiarazioni', 'scandalo:scn_rimborsi', 'scandalo:scn_nepotismo', 'scandalo:scn_lusso',
+  /* le telefonate */
+  'tel:tel_alleato', 'tel:tel_sindacato', 'tel:tel_banca', 'tel:tel_industriale', 'tel:tel_ministro', 'tel:tel_opposizione',
+  /* le carte di sistema: conseguenze dello stato, non pescate */
+  'alleato:*', 'rimpasto:*', 'mercati:*', 'inchiesta:*', 'intermedia:*',
+  'dossier:pp_pensioni_conti', 'dossier:pp_welfare_mercati', 'dossier:pp_fisco_gettito', 'dossier:pp_ambiente_industria',
+  'dossier:pp_fisco_cetomedio', 'dossier:pp_sanita_liste', 'dossier:pp_welfare_piazza', 'dossier:pp_scuola_sciopero'
+];
+/* le carte comuni alle due sfide storiche tedesche: quelle senza era che reggono sia nel 1960 sia nel 1990 (niente carte del presente,
+   niente quiz, niente vita privata, niente carte leggere) */
+const LAMPO_RA_COMUNI_STORIA=[
+  'dossier:spazio', 'event:liste', 'event:richiamo_correnti',
+  'event:cn_apertura', 'event:cn_economia', 'event:cn_promessa', 'event:cn_attacco', 'event:cn_piazza', 'event:cn_visione',
+  'dossier:evasione', 'dossier:concordato', 'dossier:ordine', 'dossier:stampa', 'dossier:du_manifestazioni', 'dossier:du_polizia', 'dossier:du_piccola_crim',
+  'dossier:prevenzione', 'dossier:du_ospedali', 'dossier:du_medicine', 'dossier:du_medici_dove', 'dossier:ricerca', 'dossier:edilizia_scolastica', 'dossier:scuola',
+  'dossier:strade', 'dossier:ponti', 'dossier:cantiere_fermo',
+  'dossier:giustizia_riforma', 'dossier:carceri', 'dossier:ingiusta_detenzione', 'dossier:connazionale',
+  'event:sciopero', 'event:industria', 'event:nato_vertice', 'event:crisi_dipl', 'event:accordo_comm',
+  'stampa:cf_bilancio', 'stampa:cf_priorita', 'stampa:cf_carovita', 'stampa:cf_opposizione', 'stampa:cf_conti',
+  'puntopartito:pp_linea@1-5', 'puntopartito:pp_malumori@1-5', 'puntopartito:pp_nomine@1-5', 'puntopartito:pp_leve@1-5',
+  'arco:vertenza!@1-4',
+  'scandalo:scn_dichiarazioni', 'scandalo:scn_rimborsi', 'scandalo:scn_nepotismo', 'scandalo:scn_lusso',
+  'tel:tel_alleato', 'tel:tel_sindacato', 'tel:tel_banca', 'tel:tel_industriale', 'tel:tel_ministro', 'tel:tel_opposizione',
+  'alleato:*', 'rimpasto:*', 'mercati:*', 'inchiesta:*', 'intermedia:*',
+  'dossier:pp_pensioni_conti', 'dossier:pp_welfare_mercati', 'dossier:pp_fisco_gettito',
+  'dossier:pp_fisco_cetomedio', 'dossier:pp_sanita_liste', 'dossier:pp_welfare_piazza', 'dossier:pp_scuola_sciopero'
+];
+const LAMPO_RA_REGOLE={ rimpasto:false, sfiducia:false, sondaggi:{ amp:1.8 }, carte:true, terra:{ mesi:3, ripeti:0.5 }, deficit:{ soglia:5, k:3 }, stelle:[3,6] };
+const LAMPO_RA_RITMO=[1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
+const LAMPO_RA_VERO='<br><br>I partiti, le date e i fatti di cronaca sono veri. Tu, i tuoi ministri e le tue scelte siete inventati.';
+const LAMPO_RA={
+  es_gov:{
+    situazione:'Sei il Presidente del Governo e guidi il PSOE, il Partito Socialista. Governi con Sumar, alla tua sinistra, e in Parlamento i numeri li hai solo con i voti di ERC e PNV, i partiti catalano e basco: un governo di minoranza che vive di accordi, uno alla volta.<br><br>Fra dodici mesi si vota. Il PP, il Partito Popolare, è primo nei sondaggi, alla sua destra cresce Vox, e mese dopo mese il vento gira dalla loro parte. Se non fai niente, fra un anno la tua maggioranza non c\'è più.',
+    stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 185 seggi su 350', 'Vinci con almeno 196 seggi su 350'],
+    avvio:{ forze:{ es_psoe:1, es_pp:-1 }, ancore:{ es_psoe:-16, es_sum:-6, es_pp:13, es_vox:9 }, coalizione:['es_sum','es_erc','es_pnv'],
+      /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
+      ordine:{ cn_piazza:[1,0], cn_economia:[1,0],
+        sciopero:[1,0], industria:[1,0], precari_scuola:[1,0], ms_lv_uscita:[1,0], es_p_lavoro:[1,0,2], ms_ec_aliquota:[1,0], ms_lv_fabbrica:[1,0], es_p_d_disoccupazione:[1,0,2] },
+      regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:5, k:3 } }) },
+    mazzo:LAMPO_RA_COMUNI.concat([
+      /* le carte comuni che in Spagna valgono: l'Europa e l'Alleanza, gli arrivi, i trattori, il contante, la giustizia */
+      'dossier:contanti', 'dossier:cittadinanza', 'dossier:ms_in_accoglienza', 'dossier:agricoltori', 'dossier:precari_scuola', 'dossier:pronto_soccorso',
+      'dossier:prescrizione', 'dossier:intercettazioni', 'dossier:ms_df_spesa', 'event:nato_vertice', 'event:ue', 'event:accordo_comm', 'event:migranti', 'event:energia',
+      /* le carte della Spagna */
+      'dossier:es_p_d_disoccupazione', 'dossier:es_p_d_avestrain', 'dossier:es_p_d_sanita', 'dossier:es_p_d_giustizia', 'dossier:es_p_d_spopolamento',
+      'dossier:es_p_d_rinnovabili', 'dossier:es_p_d_gibilterra', 'dossier:es_p_d_polizia',
+      'event:es_p_investidura', 'event:es_p_catalogna', 'event:es_p_casa', 'event:es_p_turismo', 'event:es_p_siccita', 'event:es_p_pensioni',
+      'event:es_p_lavoro', 'event:es_p_memoria', 'event:es_p_ceuta', 'event:es_p_finanziamento', 'event:es_p_corrida', 'event:es_p_lingue' ]) },
+  au_gov:{
+    situazione:'Sei il Primo Ministro e guidi il Labor, il partito laburista. Alla Camera dei Rappresentanti la tua maggioranza passa per i seggi dei Verdi e degli indipendenti, e finora ha retto.<br><br>Fra dodici mesi la Camera si rinnova. La coalizione di Liberali e Nazionali è risalita, il costo della vita pesa su ogni famiglia, e mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno il governo è loro.',
+    stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 79 seggi su 150', 'Vinci con almeno 84 seggi su 150'],
+    avvio:{ forze:{ au_alp:-3, au_ind:-3, au_lib:4, au_nat:2 }, ancore:{ au_alp:-17, au_grn:-5, au_lib:13, au_nat:5, au_on:4 }, coalizione:['au_grn','au_ind'],
+      /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
+      ordine:{ cn_piazza:[1,0], cn_economia:[1,0], cn_visione:[1,0],
+        sciopero:[1,0], industria:[1,0], reddito:[1,0], ms_ec_extraprofitti:[1,0], ms_lv_fabbrica:[1,0], ms_lv_uscita:[1,0], ms_sv_acquisizione:[1,0] },
+      regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:3.5, k:3 } }) },
+    mazzo:LAMPO_RA_COMUNI.concat([
+      'dossier:contanti', 'dossier:cittadinanza', 'dossier:anziani', 'event:accordo_comm', 'event:energia',
+      /* le carte dell'Australia */
+      'dossier:au_p_d_ndis', 'dossier:au_p_d_universita', 'dossier:au_p_d_nucleare', 'dossier:au_p_d_pacifico', 'dossier:au_p_d_stati', 'dossier:au_p_d_media',
+      'dossier:au_p_d_eta', 'dossier:au_p_d_remoto',
+      'event:au_p_casa', 'event:au_p_carbone', 'event:au_p_cina', 'event:au_p_sottomarini', 'event:au_p_incendi', 'event:au_p_barriera', 'event:au_p_voce',
+      'event:au_p_barche', 'event:au_p_supermercati', 'event:au_p_gioco', 'event:au_p_repubblica', 'event:au_p_acqua' ]) },
+  za_gov:{
+    situazione:'Sei il Presidente e guidi l\'ANC, il partito della liberazione. Per la prima volta non governi da solo: all\'Assemblea nazionale la maggioranza c\'è con l\'IFP e con i partiti minori.<br><br>Fra dodici mesi si vota. La tua quota scende da un\'elezione all\'altra, i servizi che non funzionano e il lavoro che manca consumano la fiducia, e mese dopo mese i sondaggi premiano Alleanza Democratica da una parte e MK dall\'altra. Se non fai niente, fra un anno la maggioranza non c\'è più.',
+    stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 212 seggi su 400', 'Vinci con almeno 224 seggi su 400'],
+    avvio:{ forze:{ za_anc:-1.5, za_da:1.5 }, ancore:{ za_anc:-22, za_da:11, za_mk:11 }, coalizione:['za_ifp','za_oth'],
+      /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
+      ordine:{ cn_piazza:[1,0], cn_economia:[1,0], cn_visione:[1,0],
+        za_p_d_polizia:[2,1,0], reddito:[1,0], anziani:[1,0], za_p_d_universita:[2,1,0], sciopero:[1,0], ms_es_armi:[1,0], ms_ec_adeguamento:[1,0] },
+      regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:8, k:3 } }) },
+    mazzo:LAMPO_RA_COMUNI.concat([
+      'dossier:cittadinanza', 'dossier:anziani',
+      /* le carte del Sudafrica */
+      'dossier:za_p_d_cattura', 'dossier:za_p_d_comuni', 'dossier:za_p_d_porti', 'dossier:za_p_d_assegni', 'dossier:za_p_d_universita', 'dossier:za_p_d_brics',
+      'dossier:za_p_d_case', 'dossier:za_p_d_polizia',
+      'event:za_p_luce', 'event:za_p_lavoro', 'event:za_p_terra', 'event:za_p_crimine', 'event:za_p_coalizione', 'event:za_p_sanita', 'event:za_p_acqua',
+      'event:za_p_quote', 'event:za_p_miniere', 'event:za_p_scuola', 'event:za_p_vicini', 'event:za_p_capitali' ]) },
+  jp_gov:{
+    situazione:'Sei il Primo Ministro e guidi il Partito Liberal Democratico, al governo quasi senza interruzioni da settant\'anni, con l\'alleato di sempre, il Komeito. Alla Camera dei Rappresentanti la maggioranza c\'è.<br><br>Ma dopo tanti anni al potere la fiducia è logora, il riso e la spesa costano sempre di più, e mese dopo mese i sondaggi scivolano verso le opposizioni. Fra dodici mesi la Camera si rinnova. Se non fai niente, fra un anno la maggioranza non c\'è più.',
+    stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 246 seggi su 465', 'Vinci con almeno 260 seggi su 465'],
+    avvio:{ forze:{ jp_ldp:5, jp_cdp:-2, jp_ish:-2, jp_jcp:-1 }, ancore:{ jp_ldp:-21, jp_cdp:9, jp_ish:6, jp_dpp:6 }, coalizione:['jp_kom'],
+      /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
+      ordine:{ cn_piazza:[1,0], cn_visione:[1,0],
+        sciopero:[1,0], industria:[1,0], jp_p_d_lavoro:[2,1,0], reddito:[1,0], jp_p_culle:[2,1,0], ms_lv_fabbrica:[1,0], ms_lv_uscita:[1,0] },
+      regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:4.5, k:3 } }) },
+    mazzo:LAMPO_RA_COMUNI.concat([
+      'dossier:cittadinanza', 'event:g7', 'event:accordo_comm', 'event:energia',
+      /* le carte del Giappone */
+      'dossier:jp_p_d_lavoro', 'dossier:jp_p_d_anziani', 'dossier:jp_p_d_tokyo', 'dossier:jp_p_d_yen', 'dossier:jp_p_d_scuola', 'dossier:jp_p_d_vicini',
+      'dossier:jp_p_d_terremoto', 'dossier:jp_p_d_balene',
+      'event:jp_p_culle', 'event:jp_p_debito', 'event:jp_p_reattori', 'event:jp_p_difesa', 'event:jp_p_stranieri', 'event:jp_p_cognome', 'event:jp_p_okinawa',
+      'event:jp_p_riso', 'event:jp_p_treno', 'event:jp_p_fondi', 'event:jp_p_paese', 'event:jp_p_successione' ]) },
+  de1960_gov:{
+    luogo:'Germania Ovest, settembre 1960 · al governo',
+    situazione:'Settembre 1960. Sei il Cancelliere e guidi la CDU/CSU, l\'Unione cristiano-democratica, al governo a Bonn da undici anni. Nel 1957 il tuo partito ha preso da solo la maggioranza assoluta del Bundestag, e il miracolo economico porta la sua firma.<br><br>Ma undici anni pesano. I socialdemocratici (SPD) hanno cambiato programma e volto, i liberali (FDP) chiedono un ricambio, e mese dopo mese i sondaggi scivolano. A Berlino il confine fra Est e Ovest è ancora aperto, e ogni giorno centinaia di persone lo passano per restare. Fra dodici mesi si vota: se non fai niente, la maggioranza assoluta è persa.'+LAMPO_RA_VERO,
+    obiettivo:'Vinci le elezioni del settembre 1961: al tuo partito servono 250 seggi su 499 al Bundestag.',   // il Bundestag eletto nel 1961 ha 499 seggi (quello del 1957, in carica all'avvio, 497)
+    stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 264 seggi su 499', 'Vinci con almeno 279 seggi su 499'],
+    avvio:{ data:{ anno:1960, mese:9, meseUrna:9 }, tappeFatte:['1961/9'], leggi:{ leva:true }, leggiNo:['pena_morte'],   // la leva c'è dal 1956; la pena di morte è abolita dalla Legge fondamentale (come in it90_gov, non si propone)
+      insediamento:'È il settembre 1960: fra dodici mesi si vota per il Bundestag.',
+      aData:[ { anno:1961, mese:8, ev:'snodo_muro61' } ],
+      testi:{
+        'Nei sondaggi la tua coalizione era al %A% a gennaio ed è arrivata al voto al %B% (%D punti).':'Nei sondaggi il tuo partito era al %A% nel settembre 1960 ed è arrivato al voto al %B% (%D punti).' },
+      forze:{ de_cdu:-2, de_spd:2 }, ancore:{ de_cdu:-11, de_spd:9, de_fdp:6 }, coalizione:[],
+      /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
+      ordine:{ cn_piazza:[1,0],
+        cantiere_fermo:[1,0], du_polizia:[1,0], strade:[1,0], ponti:[1,0], ingiusta_detenzione:[1,0], crisi_dipl:[1,0,2], du_ospedali:[1,0] },
+      regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:2, k:3 } }) },
+    ritmo:[1, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3],
+    mazzo:LAMPO_RA_COMUNI_STORIA.concat([
+      /* la Germania Ovest del 1960-61: le due sciagure aeree (cronaca), il Muro (cronaca e scelta, agosto 1961). Fuori `dde50_dottrina`
+         (la Jugoslavia che riconosce l'Est è del 1957: nel 1960 è già storia) */
+      'event:pde50_monaco', 'event:pde50_igensdorf', 'event:pm_muro', 'event:snodo_muro61',
+      /* le carte senza era che nel 1960 reggono: le alluvioni, l'epidemia, le mense, l'annata eccezionale, le basi alleate */
+      'dossier:pioggia', 'dossier:du_epidemia', 'dossier:mense', 'event:boom', 'event:basi_coop' ]) },
+  de1990_gov:{
+    luogo:'Repubblica Federale, gennaio 1990 · al governo',
+    situazione:'Gennaio 1990. Sei il Cancelliere e guidi la CDU/CSU, l\'Unione cristiano-democratica, al governo a Bonn dal 1982 con i liberali (FDP). Il Muro è caduto da due mesi, e l\'unità tedesca, che nessuno credeva di vedere, è di colpo possibile: quanto in fretta farla, e a quale prezzo, tocca a te.<br><br>I socialdemocratici (SPD) avvertono che costerà cara, e i sondaggi per ora danno loro ragione: mese dopo mese la tua coalizione scivola. Fra dodici mesi si vota, e il Bundestag sarà quello della Germania unita. Se non fai niente, la maggioranza non c\'è più.'+LAMPO_RA_VERO,
+    stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 350 seggi su 662', 'Vinci con almeno 370 seggi su 662'],
+    avvio:{ data:{ anno:1990, mese:1, meseUrna:1 }, leggi:{ leva:true }, leggiNo:['pena_morte'],   // la data è quella della porta (gennaio 1990, urna del gioco a gennaio 1991): serve a `leggi` (lampoDataAvvio)
+      forze:{ de_cdu:-2, de_spd:2 }, ancore:{ de_cdu:-22, de_fdp:-4, de_spd:18, de_grn:8 }, coalizione:['de_fdp'],
+      /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
+      ordine:{ cn_piazza:[1,0],
+        cantiere_fermo:[1,0], grandeopera:[1,0], porti:[1,0], du_polizia:[1,0], sciopero:[1,0], strade:[1,0], industria:[1,0], ponti:[1,0], edilizia_scolastica:[1,0], du_manifestazioni:[1,0] },
+      regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:4, k:3 } }) },
+    mazzo:LAMPO_RA_COMUNI_STORIA.concat([
+      /* la Germania del 1990: la strada dell'unità (febbraio-marzo) e il marco all'Est (maggio-giugno), le due scelte dello scenario */
+      'event:snodo_unita90', 'event:snodo_marco90',
+      'dossier:maggioranza', 'dossier:grandeopera', 'dossier:porti', 'dossier:genio_emergenze', 'dossier:pioggia', 'event:umanitaria', 'event:onu_ris' ]) }
+};
+Object.keys(LAMPO_RA).forEach(function(id){
+  var d=LAMPO_SCENARI.filter(function(x){ return x.id===id; })[0], x=LAMPO_RA[id]; if(!d) return;
+  ['luogo', 'situazione', 'obiettivo', 'stelle'].forEach(function(k){ if(x[k]!=null) d[k]=x[k]; });
+  LAMPO_MAZZI[id]=x.mazzo; LAMPO_MAZZO_RITMO[id]=x.ritmo||LAMPO_RA_RITMO;
+  d.avvio=Object.assign({}, x.avvio, { mazzo:x.mazzo });
+});
+/* PANEL-RA #sfide · FINE DEL BLOCCO */
+/* ================================================================================================================
    PANEL-R4 #8 · LA RIGA DELL'OBIETTIVO E «CHI CI GUADAGNA» SULLE LEVE. INIZIO DEL BLOCCO. Solo nella sfida col mazzo (la fetta della
    demo): fuori, sliceViva() è falsa e nessuna resa cambia.
    · lampoMetaHtml(): chi sei, l'obiettivo, la quota del tuo blocco (le forze di oggi: il sondaggio, dal primo mese), i seggi che
@@ -17523,7 +17778,7 @@ function lampoMetaDati(){
   var ids=bloccoNotte(), quota=ids.reduce(function(s,id){ return s+(S.forze[id]||0); }, 0);
   /* PANEL-R4 #8 (integr.): i seggi «se si votasse oggi» sono calcSeggi() sulle forze di OGGI (la stessa chiamata che fa l'urna); S.seggi
      è l'aula in carica e non si muove per tutto l'anno. Con metà esatta dei seggi il gioco dà la vittoria: lo schermo mostra la soglia. */
-  var tot=seggiTotali(), qs=seggiCoalizione(ids, calcSeggi()), seggi=Math.round(qs*tot/100), soglia=Math.floor(tot/2)+1, mese=lampoMeseAss();
+  var tot=(typeof lampoRaTot==='function') ? lampoRaTot() : seggiTotali(), qs=seggiCoalizione(ids, calcSeggi()), seggi=Math.round(qs*tot/100), soglia=Math.floor(tot/2)+1, mese=lampoMeseAss();   /* PANEL-RA #sfide: i seggi della camera che il voto della sfida eleggerà (lampoRaTot) */
   if(qs>=50 && seggi<soglia) seggi=soglia;
   var M=LAMPO.meta||(LAMPO.meta={ inizio:{} });
   if(M.inizio[mese]==null) M.inizio[mese]=quota;
@@ -17544,16 +17799,16 @@ function lampoMetaHtml(){
     var testo=T('%G sotto la soglia da %M mesi: fra %N mesi il governo cade').replace('%G', '<b>'+nomeGruppo(gr.id)+'</b>').replace('%M', mr).replace('%N', Math.max(0, NR-mr));
     r2+='<span class="lm-c lm-allarme" style="color:var(--neg)">⚠ '+((typeof plur1==='function') ? plur1(testo) : testo)+'</span>'; }); }
   if(d.ult) r2+='<span class="lm-c"><b>'+T('Il mese scorso')+'</b> '+cs(d.ult.d)+': '+T('carte di campagna')+' '+cs(d.ult.carte)+' · '+T('lavoro sul territorio')+' '+cs(d.ult.terra)+' · '+T('oscillazione dei sondaggi')+' '+cs(d.ult.caso)+' · '+T('tendenza')+' '+cs(d.ult.resto)+'</span>';
-  if(d.tend) r2+='<span class="lm-c" title="'+escAttr(T('La tendenza è dove i sondaggi vanno da soli: dipende da quanto ti approvano i gruppi che votano i partiti della tua coalizione e dal vento contrario dell\'anno.'))+'"><b>'+T('Tendenza')+'</b> '
+  if(d.tend) r2+='<span class="lm-c" title="'+escAttr(T(lampoUno('La tendenza è dove i sondaggi vanno da soli: dipende da quanto ti approvano i gruppi che votano i partiti della tua coalizione e dal vento contrario dell\'anno.')))+'"><b>'+T('Tendenza')+'</b> '
     +T('%N il mese prossimo, se non cambia niente').replace('%N', cs(Math.round(d.tend.passo*10)/10))+'</span>';
   if(d.def) r2+='<span class="lm-c" title="'+escAttr(T('Sopra il %S% ogni punto di deficit in più costa %K punti di consenso in ogni gruppo.').replace('%S', d.def.soglia).replace('%K', d.def.k))+'"><b>'+T('Deficit')+'</b> <b class="mono"'+(d.def.malus>0 ? ' style="color:var(--neg)"' : '')+'>'+fmt(d.def.d,1)+'%</b> '
     +(d.def.malus>0 ? '<span style="color:var(--neg)">'+T('oltre il %S%: ti costa %N punti di consenso in ogni gruppo').replace('%S', d.def.soglia).replace('%N', fmt(d.def.malus,1))+'</span>'
       : T('(costa consenso oltre il %S%)').replace('%S', d.def.soglia))+'</span>';
-  return '<span class="lm-chi">'+T('Sei il Presidente del Consiglio')+'</span>'
+  return '<span class="lm-chi">'+((typeof lampoRaChiSei==='function' && lampoRaChiSei()) || T('Sei il Presidente del Consiglio'))+'</span>'   /* PANEL-RA #sfide: la carica del paese (PAESE.titoloRuolo); in Italia la riga di sempre */
     +'<span class="lm-ob"><b>'+T('Obiettivo')+'</b> '+T('vincere le elezioni: %S seggi su %T').replace('%S', d.soglia).replace('%T', d.tot)+'</span>'
     +'<span class="lm-q">'+T(d.n>1 ? 'La tua coalizione nei sondaggi' : 'Il tuo partito nei sondaggi')+' <b class="mono">'+fmt(d.quota,1)+'%</b></span>'
     +'<span class="lm-s">'+T('Seggi oggi')+' <b class="mono" style="color:'+col+'">'+d.seggi+'</b> / '+d.soglia+' <span class="lm-var" style="color:'+col+'">'
-      +(su ? (d.seggi===d.soglia ? T('la maggioranza esatta') /* PANEL-R4 #8 (integr.): non «0 sopra» */ : T('%N sopra la maggioranza').replace('%N', d.seggi-d.soglia)) : T('ne mancano %N').replace('%N', d.soglia-d.seggi))+'</span></span>'
+      +(su ? (d.seggi===d.soglia ? T('la maggioranza esatta') /* PANEL-R4 #8 (integr.): non «0 sopra» */ : T('%N sopra la maggioranza').replace('%N', d.seggi-d.soglia)) : T((d.soglia-d.seggi)===1 ? 'ne manca 1' /* PANEL-RA (integr.): il singolare */ : 'ne mancano %N').replace('%N', d.soglia-d.seggi))+'</span></span>'
     +'<span class="lm-t">'+tempo+'</span>'
     +(r2 ? '<span class="lm-riga2">'+r2+'</span>' : '');
 }
@@ -17581,7 +17836,7 @@ function levaChiHtml(p, i){
     GROUPS.forEach(function(gr){ var dd=dopo[gr.id]-prima[gr.id]; if(Math.abs(dd)<1) return;
       var n=T(LEVA_CHI_NOMI[gr.id]||gr.id); (dd>0?su:giu).push({ n:n, d:Math.abs(dd) }); });
     var t1=t0 ? lampoRTendenza(dopo, cons(dopo)) : null, d1=d0 ? lampoRDeficitDati() : null, extra='';
-    if(t0 && t1){ var dq=Math.round((t1.verso-t0.verso)*10)/10; if(dq) extra+='<span class="'+(dq>0 ? 'leva-su' : 'leva-giu')+'">'+T('coalizione, col tempo: %N').replace('%N', sign(dq,1))+'</span>'; }
+    if(t0 && t1){ var dq=Math.round((t1.verso-t0.verso)*10)/10; if(dq) extra+='<span class="'+(dq>0 ? 'leva-su' : 'leva-giu')+'">'+T(lampoUno('coalizione, col tempo: %N')).replace('%N', sign(dq,1))+'</span>'; }
     if(d0 && d1 && Math.abs(d1.d-d0.d)>=0.05 && (d1.malus>0 || d0.malus>0)) extra+='<span class="'+(d1.d>d0.d ? 'leva-giu' : 'leva-su')+'">'+T('deficit %A% → %B% (soglia %S%)').replace('%A', fmt(d0.d,1)).replace('%B', fmt(d1.d,1)).replace('%S', d0.soglia)+'</span>';
   } finally { S.pol[p.id]=old; }
   if(!su.length && !giu.length && !extra) return '<small class="leva-chi leva-chi-0">'+T('nessun gruppo si muove')+'</small>';
@@ -17618,11 +17873,36 @@ function lampoDiarioDopo(z){
   var b=bloccoNotte().reduce(function(s,id){ return s+(S.forze[id]||0); }, 0), c=computeConsenso();
   (LAMPO.diario||(LAMPO.diario=[])).push({ tit:z.tit, scelta:z.scelta, mese:z.mese, dB:Math.round((b-z.b)*10)/10, dC:Math.round((c-z.c)*10)/10 });
 }
+/* PANEL-RA (integr.) · dove il blocco della sfida è UN partito solo (Germania Ovest 1961) lo schermo non dice «coalizione»: le righe delle carte di
+   campagna, delle leve, del pannello dell'area, dei sondaggi del mese e della tendenza hanno una forma loro. Solo testo: nessun numero cambia. */
+const LAMPO_UNO={
+  'Le urne si chiudono. L\'exit poll mette il tuo blocco sopra la maggioranza: è solo un exit poll.':'Le urne si chiudono. L\'exit poll mette il tuo partito sopra la maggioranza: è solo un exit poll.',
+  'Le urne si chiudono. Le prime stime mettono il tuo blocco sopra la maggioranza: sono solo stime.':'Le urne si chiudono. Le prime stime mettono il tuo partito sopra la maggioranza: sono solo stime.',
+  'Le urne si chiudono. L\'exit poll mette il tuo blocco sotto la maggioranza: è solo un exit poll.':'Le urne si chiudono. L\'exit poll mette il tuo partito sotto la maggioranza: è solo un exit poll.',
+  'Le urne si chiudono. Le prime stime mettono il tuo blocco sotto la maggioranza: sono solo stime.':'Le urne si chiudono. Le prime stime mettono il tuo partito sotto la maggioranza: sono solo stime.',
+  '%V il tuo blocco al %N% dei seggi (±%M).':'%V il tuo partito al %N% dei seggi (±%M).',
+  'La campagna sul territorio ha pagato: un\'area è passata al tuo blocco.':'La campagna sul territorio ha pagato: un\'area è passata al tuo partito.',
+  'La campagna sul territorio ha pagato: %N aree sono passate al tuo blocco.':'La campagna sul territorio ha pagato: %N aree sono passate al tuo partito.',
+  'Gli ultimi sondaggi danno il tuo blocco tra %A e %B seggi: ne servono %M.':'Gli ultimi sondaggi danno il tuo partito tra %A e %B seggi: ne servono %M.',
+  'Coalizione <b>+%V</b> nei sondaggi, oggi':'Il tuo partito <b>+%V</b> nei sondaggi, oggi',
+  'costo %C · coalizione +%V nei sondaggi':'costo %C · il tuo partito +%V nei sondaggi',
+  'punti nei sondaggi per la coalizione.':'punti nei sondaggi per il tuo partito.',
+  'coalizione, col tempo: %N':'il tuo partito, col tempo: %N',
+  'coalizione %N punti nei sondaggi':'il tuo partito %N punti nei sondaggi',
+  'Il tuo blocco è al %Q% dei voti (%D nel mese): campagna %A, territorio %B, oscillazione dei sondaggi %C, tendenza %E.':'Il tuo partito è al %Q% dei voti (%D nel mese): campagna %A, territorio %B, oscillazione dei sondaggi %C, tendenza %E.',
+  'La tendenza è dove i sondaggi vanno da soli: dipende da quanto ti approvano i gruppi che votano i partiti della tua coalizione e dal vento contrario dell\'anno.':'La tendenza è dove i sondaggi vanno da soli: dipende da quanto ti approvano i gruppi che votano il tuo partito e dal vento contrario dell\'anno.'
+};
+function lampoUno(s){ try{ if(LAMPO_UNO[s] && typeof LAMPO!=='undefined' && LAMPO && S && bloccoNotte().length===1) return LAMPO_UNO[s]; }catch(e){} return s; }
+function lampoStelleSeggi(tot, sg){ return [Math.floor(tot*(50+sg[0])/100+1e-9), Math.floor(tot*(50+sg[1])/100+1e-9)]; }   /* PANEL-RA (integr.): per difetto. In Australia il 53% di 150 è 79,5: con 80 la seconda stella spariva a chi ha proprio il 53% */
 function lampoFineDati(mg){
   if(!sliceViva() || !mg) return null;
   var tot=seggiTotali(), soglia=Math.floor(tot/2)+1;
   var vero=(typeof NOTTE!=='undefined' && NOTTE && NOTTE.vero && NOTTE.vero.seggi) ? NOTTE.vero.seggi : null;
+  if(!vero && LAMPO.notteVero) vero=LAMPO.notteVero;   /* PANEL-RA (integr.): concludiNotte svuota NOTTE prima di arrivare qui; i seggi veri li lascia in LAMPO.notteVero. Prima lo schermo di fine ricavava i seggi dal margine arrotondato (50+m), e poteva dire un seggio in più o in meno del pannello della notte. */
   var q=vero ? quotaNotte(vero) : (50+mg.m), seggi=Math.round(q*tot/100);
+  /* PANEL-RA (integr.): con la notte giocata i seggi della fine sono QUELLI del pannello della notte (seggiVeri: la somma dei partiti del blocco,
+     coi resti), non il margine arrotondato rimesso in seggi: Giappone, 190 sul pannello e 191 qui. Senza i seggi della notte resta il conto di prima. */
+  if(vero && tot!==100){ try{ var _bn=bloccoNotte(), _nv=seggiVeri(vero, totaleAula(S.year), _bn), _sn=_bn.reduce(function(a,id){ return a+(_nv[id]||0); }, 0); if(totaleAula(S.year)===tot && isFinite(_sn)) seggi=_sn; }catch(e){} }
   if(mg.win && seggi<soglia) seggi=soglia; if(!mg.win && seggi>=soglia) seggi=soglia-1;   // l'arrotondamento non contraddice l'esito
   var M=LAMPO.meta||{ inizio:{} }, ks=Object.keys(M.inizio).map(Number).sort(function(a,b){ return a-b; });
   var q0=ks.length ? M.inizio[ks[0]] : null, qF=bloccoNotte().reduce(function(s,id){ return s+(S.forze[id]||0); }, 0);
@@ -17640,7 +17920,10 @@ function lampoFineDati(mg){
       R={ q0:qa, qF:qF, carte:r1(a.carte), terra:r1(a.terra), caso:r1(a.caso), tendenza:r1(qF-qa-a.carte-a.terra-a.caso), prese:r1(LR.cartePrese||0), meglio:r1(LR.carteMeglio||0), nCarte:(LR.carteN||0),
         terraPersa:r1(persa), defMesi:(LR.defMesi||0), defMax:r1(LR.defMax||0) }; } }catch(e){ R=null; }
   var sg=(typeof lampoRRegole==='function' && lampoRRegole() && lampoRRegole().stelle) || null;
-  return { win:!!mg.win, m:mg.m, largo:!!mg.win && mg.m>=(sg ? sg[0] : 5), seggi:seggi, tot:tot, soglia:soglia, q0:q0, qF:qF, su:su, giu:giu,
+  /* PANEL-RA (integr.): le stelle si contano sui SEGGI scritti nella scheda (53% e 56% dell'aula, per difetto: lampoStelleSeggi), non sul margine
+     arrotondato (che dava la seconda stella dal 52,5%). Chi vince non cambia. */
+  var ss=sg ? lampoStelleSeggi(tot, sg) : null;
+  return { win:!!mg.win, m:mg.m, largo:!!mg.win && (ss ? seggi>=ss[0] : mg.m>=5), stelleSeggi:ss, seggi:seggi, tot:tot, soglia:soglia, q0:q0, qF:qF, su:su, giu:giu,
     speso:speso, lasciati:(cn.sforzo!=null ? cn.sforzo : null), coal0:coal0, coalF:coalF, decisioni:D.length, R:R };
 }
 /* PANEL-R4 #10 · FINE DEL BLOCCO */
@@ -18205,16 +18488,17 @@ function applySnap(snap){
   const _fine=ingressoScambia(_pa);   // L275-70: i campi scritti dopo genAgenda tornano al valore d'ingresso per la sola rigenerazione…
   SEME_RICARICA=true; try{ genAgenda(!!(RICARICA_FISSA && S.semeC && S.semeC.primo && S.semeC.m===S.year*12+S.month && semeVivo())); } finally{ SEME_RICARICA=false; }   // agenda fresca: il mese riparte pulito · PANEL-R6 #22c: con lo stesso seme dell'agenda salvata (le stesse carte)
   if(_fine) rimettiPrimaAgenda(S, _fine);   // …e subito dopo tornano quelli del salvataggio
+  luogoTerrNasci();   /* PANEL-RA #base: l'area di una carta localizzata si sceglie sullo stato di FINE mese, come nella partita (L239-5). Prima si sceglieva dentro la rigenerazione, coi valori d'INGRESSO rimessi per l'agenda: se nel mese il territorio aveva chiamato (territorioRecente), la carta ricaricata cambiava area (it90_gov, seme 23, mese 4: Lombardia invece di un'altra) */
   if(_pa) togliRisolteAgenda(_pa.risolte);   // L180-1: una carta risolta nel mese non torna (D150)
   agendaRipristina(_pa);   // L270-2: le carte aggiunte e rinviate dall'agenda del mese, per chiave (un valore illeggibile o di un altro mese si toglie)
-  if(!S.titoloMese){ try{ generaTitolo(); }catch(e){} }   // vecchi salvataggi senza titolo: la striscia c'è sempre
+  if(!S.titoloMese && !(RICARICA_FISSA && S.seme!=null)){ try{ generaTitolo(); }catch(e){} }   // vecchi salvataggi senza titolo: la striscia c'è sempre · PANEL-RA #base: un salvataggio col seme (round 2 in poi) ha il titolo ogni volta che il gioco l'aveva estratto; senza titolo (attivista, primo mese del sindaco, opposizione) al caricamento non se ne estrae uno che la partita non aveva
   if(!S.tab) S.tab='gov';
   render();
   commitSnap();   // ri-baseline: lo stato caricato è il nuovo confine
   try{ resumeTelefonata(); }catch(e){}   // F1 — se al reload c'era una chiamata senza risposta, il telefono squilla di nuovo (timer fresco)
 }
-function caricaSalvataggio(text){ const p=parseSave(text); if(p.err) return p; try{ applySnap(p.save); }catch(e){ return {err:'Caricamento fallito: '+(e&&e.message||e)}; } return {ok:true, warn:p.warn}; }
-function continuaCarriera(){ const t=lsGet('hos_autosave'); if(t){ const r=caricaSalvataggio(t); if(r.err) alert(r.err); } }
+function caricaSalvataggio(text){ const p=parseSave(text); if(p.err) return p; try{ applySnap(p.save); }catch(e){ return {err:T('Caricamento fallito')+': '+(e&&e.message||e)}; /* PANEL-RA #base */ } return {ok:true, warn:p.warn}; }
+function continuaCarriera(){ const t=lsGet('hos_autosave'); if(t){ const r=caricaSalvataggio(t); if(r.err) alert(T(r.err)); } }
 function chiudiAutosave(){ lsDel('hos_autosave'); lastSnap=null; }   // fine carriera: via l'autosave
 /* Slot manuali (3): scrivono SEMPRE lastSnap (la fotografia del confine), mai lo stato a metà mese. */
 function slotKey(i){ return 'hos_slot_'+i; }
@@ -18232,7 +18516,7 @@ function nomePartitoSalvato(s){
 }
 function slotInfo(i){ const t=lsGet(slotKey(i)); if(!t) return null; const p=parseSave(t); if(!p.save) return {corrotto:true}; const s=p.save.s; return {nome:p.save.nome||('Slot '+(i+1)), paese:T((PAESI[s.paese]||{}).nome||'?'), partito:T(nomePartitoSalvato(s)), anno:s.year, mandato:s.mandate, opp:!!s.opposizione}; }
 function salvaSlot(i, nome){ if(!lastSnap) commitSnap(); if(!lastSnap) return false; return lsSet(slotKey(i), JSON.stringify(Object.assign({}, lastSnap, {nome:(nome||'').slice(0,24)||('Slot '+(i+1))}))); }
-function caricaSlot(i){ const t=lsGet(slotKey(i)); if(!t) return {err:'Slot vuoto.'}; return caricaSalvataggio(t); }
+function caricaSlot(i){ const t=lsGet(slotKey(i)); if(!t) return {err:T('Slot vuoto.')}; return caricaSalvataggio(t); }
 function eliminaSlot(i){ lsDel(slotKey(i)); }
 function exportText(){ if(!lastSnap && S) commitSnap(); return lastSnap ? JSON.stringify(lastSnap) : ''; }
 /* Profilo (separato dai salvataggi): nome + storico carriere concluse. */
