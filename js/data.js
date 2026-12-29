@@ -14815,7 +14815,7 @@ const EVENTS=[
  {id:'i80_missili', era:'italia1980', tono:'grave', cond:()=>S.year>=1981&&S.year<=1987, kick:'Alleanza atlantica', t:'I missili e le marce', text:'Nella base siciliana arrivano gli euromissili, e con loro le marce per la pace: centomila in piazza, il dibattito spacca famiglie e partiti. Fermezza atlantica o dissenso?',ch:[
    {l:'Fermezza: gli impegni con gli alleati si onorano',e:'L\'alleanza tiene · le piazze non si svuotano',f:()=>{repd(4); gd('cetomedio',2); gd('giovani',-4); gd('lavoratori',-2);}},
    {l:'Ascolti la piazza e chiedi tempo',e:'Il paese si sente rappresentato · gli alleati prendono nota',f:()=>{gd('giovani',4); gd('lavoratori',3); repd(-4); gd('imprenditori',-2);}}]},
- {id:'i80_attounico', era:'italia1980', cond:()=>S.year>=1986, kick:'Unione Europea', t:'L\'Europa accelera', text:'L\'Atto Unico mette una data al mercato comune: il 1992. Le imprese si preparano, i protetti tremano, e ogni legge nuova deve guardare a Bruxelles.',ch:[
+ {id:'i80_attounico', era:'italia1980', cond:()=>S.year>=1986, kick:'Europa' /* PANEL-R6 #20: nel 1986-91 l'Unione Europea non c'è ancora (era 'Unione Europea') */, t:'L\'Europa accelera', text:'L\'Atto Unico mette una data al mercato comune: il 1992. Le imprese si preparano, i protetti tremano, e ogni legge nuova deve guardare a Bruxelles.',ch:[
    {l:'Prepari il paese alla concorrenza',e:'Chi è pronto correrà · chi era protetto lo scoprirà presto',f:()=>{gd('imprenditori',4); gd('cetomedio',2); gd('lavoratori',-3); repd(2); if(S.gMod!=null)S.gMod+=0.1;}},
    {l:'Chiedi tempo e deroghe',e:'Nessuno resta indietro di colpo · l\'appuntamento però è fissato',f:()=>{gd('lavoratori',3); gd('imprenditori',-2); repd(-2);}}]},
  {id:'i80_sorpasso_uk', era:'italia1980', tono:'florido', cond:()=>S.year>=1987, kick:'Sviluppo', t:'Il sorpasso sul Regno Unito', text:'I conti ISTAT rivisti dicono che l\'economia italiana ha superato quella britannica: il «sorpasso» riempie le prime pagine. Dura poco, ma il paese ci si specchia.',ch:[
@@ -15420,7 +15420,7 @@ const EVENTS=[
    {l:'Scavalca la prefettura con una legge nazionale', e:'Il tunnel riparte, il federalismo no', costo:{debito:0.7}, f:()=>{S.ind.debt+=0.7; gd('imprenditori',3); gd('cetomedio',-2);}},
    {l:'Tratta con la prefettura, anno dopo anno', e:'Il modo giapponese', f:()=>{gd('cetomedio',1);}},
    {l:'Ridimensiona: il paese si svuota, un treno in più non serve', e:'Realistico, e sembra una resa', f:()=>{S.ind.fiducia-=1; gd('imprenditori',-3); gd('giovani',-1); gd('pensionati',1);}}]},
- {id:'jp_p_fondi', era:'contemporanea', paesi:['giappone'], kick:'Partito', t:'I fondi non dichiarati', text:'Un\'inchiesta scopre che le correnti del partito di governo raccoglievano fondi alle cene di autofinanziamento e non li dichiaravano. Il sistema delle correnti è il partito stesso; smontarlo è come smontare la casa in cui si vive.', ch:[
+ {id:'jp_p_fondi', era:'contemporanea', paesi:['giappone'], kick:'Partito', t:'I fondi non dichiarati', text:'Un\'inchiesta scopre che il tesoriere di una corrente del tuo partito raccoglieva fondi alle cene di autofinanziamento e non li dichiarava. I capi della corrente dicono di non averne saputo niente. Le correnti reggono il partito da sempre: scioglierle è come smontare la casa in cui si vive.' /* PANEL-R6 (classe D incerta): la condotta è di una persona inventata, non «delle correnti del partito di governo» (nel gioco quel partito è chiunque governi) */, ch:[
    {l:'Sciogli le correnti e cambia la legge sui fondi', e:'Un terremoto interno, e un titolo che dura', f:()=>{S.ind.stampa+=3; gd('cetomedio',2); gd('giovani',2); tutteCorrenti(-6);}},
    {l:'Sanzioni ai responsabili, il sistema resta', e:'Il minimo, e il paese lo vede', f:()=>{S.ind.stampa-=2; gd('cetomedio',-2); gd('giovani',-2);}},
    {l:'Una commissione di terzi', e:'Il tempo passa, il partito spera', f:()=>{S.ind.stampa-=1; gd('cetomedio',-1);}}]},
@@ -20357,7 +20357,7 @@ const SFIDE=[
   op:['I Giochi olimpici','La Coppa del mondo di calcio','I Giochi panamericani'], giusta:1,
   perche:'I Mondiali del 2014; due anni dopo Rio ospitò le Olimpiadi.'},
  {id:'br_p_lavajato', era:'contemporanea', paese:'brasile', ruolo:'ministro', diff:'difficile', q:'Che cosa fu l\'inchiesta «Lava Jato»?',
-  op:['Un\'inchiesta sulle miniere','Un\'operazione contro il narcotraffico','Una vasta inchiesta anticorruzione, dal 2014, che coinvolse la compagnia petrolifera di Stato, imprese e politici di tutti i partiti'], giusta:2,
+  op:['Un\'inchiesta sulle miniere','Un\'operazione contro il narcotraffico','Una vasta inchiesta anticorruzione, dal 2014, che coinvolse la compagnia petrolifera di Stato, imprese e politici di diversi partiti' /* PANEL-R6 (classe D incerta): era «di tutti i partiti» */], giusta:2,
   perche:'Lava Jato scoprì un sistema di tangenti attorno agli appalti della compagnia petrolifera pubblica.'},
  {id:'br_p_2023', era:'contemporanea', paese:'brasile', ruolo:'attivista', diff:'media', q:'Che cosa accadde a Brasilia l\'8 gennaio 2023?',
   op:['Sostenitori del Presidente uscente invasero e devastarono le sedi dei tre poteri','Un terremoto','L\'inaugurazione di un nuovo Congresso'], giusta:0,
@@ -22079,7 +22079,7 @@ const TITOLI=[
  {id:'jp_p_ti_nascite', era:'contemporanea', paesi:['giappone'], amico:'Le nascite si fermano: primo anno senza calo', ostile:'Nuovo minimo storico delle nascite'},
  {id:'jp_p_ti_yen', era:'contemporanea', paesi:['giappone'], amico:'Lo yen si riprende, le famiglie respirano', ostile:'Lo yen ai minimi: il cibo costa il doppio'},
  {id:'jp_p_ti_reattori', era:'contemporanea', paesi:['giappone'], amico:'Un altro reattore riparte senza incidenti', ostile:'Riavvio contestato: la prefettura dice no'},
- {id:'jp_p_ti_partito', era:'contemporanea', paesi:['giappone'], amico:'Il partito si riforma: le correnti sciolte', ostile:'I fondi neri delle correnti: il partito sotto inchiesta'},
+ {id:'jp_p_ti_partito', era:'contemporanea', paesi:['giappone'], amico:'Il partito si riforma: le correnti sciolte', ostile:'Fondi non dichiarati: sotto inchiesta il tesoriere di una corrente' /* PANEL-R6 (classe D incerta) */},
  // L136-3 (28/9) · due titoli-paese in più (testi di Cowork)
  {id:'jp_p_ti_turisti', era:'contemporanea', paesi:['giappone'], amico:'Turisti record: le città d\'arte si riempiono', ostile:'Troppi turisti: i templi chiudono le porte'},
  {id:'jp_p_ti_villaggi', era:'contemporanea', paesi:['giappone'], amico:'I giovani tornano nei villaggi', ostile:'Villaggi vuoti: chiudono le scuole di campagna'},
@@ -23698,7 +23698,7 @@ const GOVERNO_EV = [
     { l:'Presenta un piano di rientro', e:'Da statista: credibilità su', cred:8, gov:-2 },
     { l:'Lascia che i numeri parlino', e:'Niente clamore; appari serio', cred:3, gov:-1 },
   ]},
-  { kick:'Promessa tradita', t:'Il capo del governo rimangia una promessa', text:'Il capo del governo abbandona un impegno preso in campagna elettorale.', reactions:[
+  { kick:'Promessa tradita', t:'%C rimangia una promessa', text:'%C, %K, abbandona un impegno preso in campagna elettorale.', reactions:[
     { l:'Sbattilo in prima pagina', e:'Visibilità su, toni duri', vis:9, gov:-3, cred:-3 },
     { l:'Ricorda i fatti con precisione', e:'Credibilità su', cred:6, gov:-2 },
     { l:'Prendi nota, senza strepiti', e:'Sobrietà', cred:2, gov:-1 },
@@ -23708,7 +23708,7 @@ const GOVERNO_EV = [
     { l:'Dai voce alle ragioni serie', e:'Credibilità e merito', cred:6, gov:-2 },
     { l:'Resta defilato', e:'Non cavalchi la piazza', cred:2, gov:-1 },
   ]},
-  { kick:'Gaffe internazionale', t:'Gaffe internazionale del capo del governo', text:'Il capo del governo inciampa in un imbarazzo sulla scena internazionale.', reactions:[
+  { kick:'Gaffe internazionale', t:'Gaffe internazionale di %C', text:'%C, %K, inciampa in un imbarazzo sulla scena internazionale.', reactions:[
     { l:'Ironizza senza pietà', e:'Visibilità su, ma rischi la statura', vis:9, gov:-3, cred:-3 },
     { l:'Critica con misura', e:'Credibilità da statista', cred:6, gov:-1 },
     { l:'Glissa', e:'Non infierisci su una gaffe', cred:2 },
@@ -23724,12 +23724,12 @@ const GOVERNO_EV = [
     { l:'Proponi come sbloccare il cantiere', e:'Critica che costruisce', cred:6, gov:-2 },
     { l:'Lasci parlare i ritardi', e:'I fatti lavorano per te', cred:2, gov:-1 },
   ]},
-  { kick:'Conti del governo', t:'Il capo del governo rinvia i numeri', text:'Il governo rinvia la pubblicazione di dati attesi: l\'opposizione fiuta l\'imbarazzo.', reactions:[
+  { kick:'Conti del governo', t:'%C rinvia i numeri', text:'%C, %K, rinvia la pubblicazione di dati attesi: l\'opposizione fiuta l\'imbarazzo.', reactions:[
     { l:'Denunci l\'insabbiamento', e:'Accusa pesante, eco garantita', vis:9, gov:-3, cred:-3 },
     { l:'Chiedi i dati con un\'interrogazione', e:'Pressione nelle sedi giuste', cred:6, gov:-2 },
     { l:'Aspetti i numeri veri', e:'Pazienza che paga al momento giusto', cred:3 },
   ]},
-  { kick:'Palazzo', t:'Una nomina del capo del governo fa discutere', text:'Il governo piazza un fedelissimo in una poltrona che conta: gridare o incalzare?', reactions:[
+  { kick:'Palazzo', t:'Una nomina di %C fa discutere', text:'%C, %K, piazza un fedelissimo in una poltrona che conta: gridare o incalzare?', reactions:[
     { l:'Gridi alla lottizzazione', e:'Indignazione rumorosa', vis:8, gov:-3, cred:-2 },
     { l:'Proponi criteri chiari per le nomine', e:'Alternativa di metodo: credibilità su', cred:6 },
     { l:'Non è la battaglia giusta', e:'Scegli le tue battaglie', cred:2, gov:-1 },
@@ -23824,7 +23824,7 @@ const LEGGI = [
     iniziale:{}, unaTantum:{grp:{giovani:6, cattolici:-5, cetomedio:-2}}, permanenti:{grp:{giovani:3, cattolici:-3}} },
   { id:'pena_morte', nome:'Pena di morte', desc:'Prevede la pena capitale per i reati più gravi.', asse:2, costo:2,
     iniziale:{usa:1, giappone:1, india:1, nigeria:1}, unaTantum:{grp:{cattolici:4, pensionati:3, cetomedio:2, giovani:-6}}, permanenti:{grp:{giovani:-2}, sicurezza:1} },
-  { id:'leva', nome:'Leva militare obbligatoria', desc:'Reintroduce il servizio militare obbligatorio.', asse:1, costo:1,
+  { id:'leva', nome:'Leva militare obbligatoria', desc:'Reintroduce il servizio militare obbligatorio.', descVigore:'Tutti i giovani maschi fanno il servizio militare.' /* PANEL-R6 #20 */, asse:1, costo:1,
     iniziale:{danimarca:1, svezia:1, norvegia:1, brasile:1, messico:1, coreasud:1}, unaTantum:{grp:{cattolici:3, pensionati:3, giovani:-7}}, permanenti:{grp:{giovani:-3}, sicurezza:1} },
   { id:'nucleare', era:'contemporanea', nome:'Nucleare civile', desc:'Autorizza la costruzione di nuove centrali nucleari.', asse:1, costo:2,
     iniziale:{francia:1, usa:1, regnounito:1, paesibassi:1, svezia:1, belgio:1, india:1, sudafrica:1, giappone:1, canada:1, brasile:1, messico:1, argentina:1, coreasud:1}, unaTantum:{grp:{imprenditori:5, giovani:-5}}, permanenti:{grp:{giovani:-2}, growth:0.3, ambiente:-4} },
@@ -27046,7 +27046,7 @@ const MURO61_OPP_EV = {
 const SPIEGEL62_EV = {
   id:'snodo_spiegel62', snodo:true, era:'de1960', kick:'La stampa', tono:'grave',
   t:'Lo Spiegel',
-  text:'Di notte la polizia occupa la redazione del più importante settimanale del paese e arresta i direttori per tradimento: hanno scritto che l\'esercito non reggerebbe un attacco. Il ministro della difesa ha fatto arrestare un giornalista in vacanza in Spagna, e in aula ha mentito. I ministri liberali minacciano di andarsene.',
+  text:'Di notte la polizia occupa la redazione del più importante settimanale del paese e arresta i direttori per tradimento: hanno scritto che l\'esercito non reggerebbe un attacco. Un giornalista è stato arrestato mentre era in vacanza in Spagna, e il ministro della difesa è accusato di non aver detto la verità in aula sul suo ruolo. I ministri liberali minacciano di andarsene.' /* PANEL-R6 (classe D incerta): «è accusato di», non l'affermazione secca su una persona reale */,
   ch:[
     { l:'Sacrifichi il ministro della difesa', e:'La storia · il ministro esce dal governo, i liberali restano · la stampa ha vinto, e lo sa',
       f:function(){ S.spiegel62='ministro'; stampad(6); gdDe60('giovani',3); gdDe60('cetomedio',1); baseDe60(-2);

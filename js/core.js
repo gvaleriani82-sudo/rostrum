@@ -31,6 +31,14 @@ const VALUTA_DOLLARO = { sym:'$', mld:'mld dollari', mln:'mln dollari' };   // L
 /* PANEL-R4 #13 — the demo slice build. One switch, read with `typeof DEMO_SLICE!=='undefined' && DEMO_SLICE`:
    true = no clips and no intro film (stills in their place), no Google Lyria music files. false = the game of before. */
 const DEMO_SLICE = true;
+/* PANEL-R6 #22b — the local level (mayor, regional president) with accounts that bite and a re-election line at 50.
+   true = the rules of LOCALE_CONTI (js/game.js) for every career that STARTS from now on; false = the local game of before
+   (line at 40, free spending). A career already saved keeps the rules it started with either way. */
+const LOCALE_CONTI_VERI = true;
+/* PANEL-R6 #21 — the desktop layout. 'S+' = the dark desktop skin with header icons, the fixed decision column and large stills
+   (js/desk.js, css/r6-shell.css); 'S' = the light Stage 1 layout. Desktop only (1000 px wide or more, landscape): the phone never changes.
+   To compare without editing: open the page with ?layout=S or ?layout=Splus. */
+const DESK_LAYOUT = 'S+';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=(n,d=1)=>{ const s=Number(n).toFixed(d); return (typeof curLang==='function'&&curLang()==='en')?s:s.replace('.',','); };   // i18n: punto decimale in EN, virgola in IT
 const sign=(n,d=1)=>(n>0?'+':'')+fmt(n,d);

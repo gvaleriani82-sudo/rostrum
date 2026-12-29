@@ -1,0 +1,326 @@
+/* ================================================================================================================
+   PANEL-R6 — the shell engineer's sheet for round 2. Loaded after css/style.css and brand/wordmark.css.
+   Blocks, in order:  #21 layout "S+" (dark desktop skin, header icons, fixed decision column, large stills)
+                      #17 focus ring, hover styles, key hints
+                      phone goal line and lever labels (below 1000 px)
+                      Stage 1 leftovers (caption, briefing, tall viewports)
+   ================================================================================================================ */
+
+/* ================================================================================================================
+   PANEL-R6 #21 — LAYOUT "S+" (work3/design/LAYOUT-SPEC.md, items 5-9). Desktop only.
+   Every rule is under `html.splus`. js/desk.js puts that class on <html> only when DESK_LAYOUT (js/core.js) is 'S+' AND the
+   window is (min-width:1000px) and (orientation:landscape). So: the phone, the upright tablet and layout "S" never match.
+   ================================================================================================================ */
+/* 5 · the dark skin: the archived variables of css/style.css (lines 18-27), plus the four that archive did not list */
+html.splus{
+  --bg:#0d1017; --bg2:#10141d; --panel:#161b26; --panel2:#1b2230;
+  --line:#2c3547; --line2:#3b475e;
+  --txt:#e8ebf2; --txt2:#cdd3e0; --mut:#98a1b5; --mut2:#8a93a8;
+  --pos:#4fbf85; --neg:#ec6a60; --warn:#e3b04b; --info:#7fa1e0;
+  --brand:#7fa1e0; --acc:#cfa14e !important;   /* !important: applyPaese (ui.js) writes the country's light-skin accent inline on <html> */
+  --acc-ink:#e2bd74; --warn-ink:#e3b04b;
+  --acc-bg:#2c2413; --pos-bg:#12301f; --neg-bg:#351a17; --warn-bg:#2e2510; --brand-bg:#1a2740;
+  --tecnico:#7fa1e0; --progressista:#4fbf85; --conservatore:#a39bea; --populista:#e3b04b;
+  --card:rgba(255,255,255,.04);
+  --sp-ivory:#f3ecd8; --sp-ink:#15120a; --sp-col:480px;
+  color-scheme:dark;
+}
+html.splus, html.splus body{ background:var(--bg); color:var(--txt); }
+html.splus .tri{ height:2px; }
+/* primary button: gold on dark, not the corporate blue */
+html.splus .btn{ background:var(--acc); color:var(--sp-ink); }
+html.splus .btn[style*="transparent"]{ color:var(--acc-ink) !important; border-color:var(--acc) !important; }   /* the two outline buttons written inline (home, challenge end) */
+html.splus .tab.on{ color:var(--sp-ivory); }
+html.splus .tab .badge{ color:var(--sp-ink); }
+html.splus .seg button.on{ color:var(--sp-ivory); }
+html.splus .ov{ background:rgba(4,6,10,.66); }
+html.splus .modal{ box-shadow:0 24px 70px rgba(0,0,0,.6); }
+html.splus .card, html.splus .ag, html.splus .modal{ border-color:var(--line); }
+html.splus .opt{ background:var(--panel2); border-color:var(--line2); }
+html.splus .opt .ocost{ background:var(--bg); }
+html.splus .ag.major .kick{ color:var(--acc-ink); }
+html.splus .ag .kick, html.splus .kicker{ color:var(--acc-ink); }
+html.splus .ag h3, html.splus .mt h2, html.splus .screen h2, html.splus .brand h1{ color:var(--sp-ivory); }
+html.splus .banner{ border-color:rgba(207,161,78,.45); }
+html.splus .fiscbar{ background:var(--panel); }
+html.splus img.gergo-ico, html.splus .ico{ color:inherit; }
+html.splus ::selection{ background:rgba(207,161,78,.35); }
+html.splus *{ scrollbar-color:var(--line2) transparent; scrollbar-width:thin; }
+/* the paper texture of the light skin is cream: off */
+html.splus body, html.splus .wrap, html.splus #start, html.splus .screen{ background-image:none; }
+/* inline light tints written by ui.js / game.js (`#fff`, light rgba) that the variables cannot reach */
+html.splus .chip[style*="var(--acc)"]{ color:var(--sp-ink) !important; }
+html.splus #lampo-meta{ background:#141a25; border-color:var(--line); }
+html.splus #lampo-meta .lm-chi{ color:var(--acc-ink); }
+html.splus .lampo-seggi{ background:var(--panel); border-color:var(--line2); }
+html.splus .tv-info{ box-shadow:0 10px 34px rgba(0,0,0,.55); }
+html.splus .pers-fumetto{ background:#f8f1e0; color:#2a201c; }
+
+/* S3.1 + "tab pills moved to header icons": one header row: brand | five tab icons | the four figures | buttons and date.
+   The pills' row is gone (44 px back to the stage); the goal line keeps its own row under it. */
+html.splus #game header{ grid-template-columns:auto auto minmax(0,1fr) auto auto; background:var(--panel); border-bottom-color:var(--line); }
+html.splus #game header > .hbar > div:first-child{ grid-column:1; padding:6px 10px 6px 16px; }
+html.splus #game header > nav.tabs{ grid-column:2; grid-row:1; border-top:0; padding:0 6px; gap:2px; align-self:stretch; align-items:stretch; }
+html.splus #game header > .keys{ grid-column:4; grid-template-columns:repeat(4, 104px); background:var(--line); }
+html.splus #game header > .keys .key{ background:var(--bg2); }
+html.splus #game header > .hbar > div:nth-child(2){ grid-column:5; padding:6px 16px 6px 12px; }
+html.splus #game header .clock .el{ white-space:nowrap; }
+html.splus .tab{ flex:0 0 auto; width:68px; min-height:52px; flex-direction:column; gap:3px; padding:5px 2px 4px; border:0; border-radius:0; background:transparent;
+  color:var(--mut); font-size:11px; font-weight:600; letter-spacing:.01em; line-height:1.1; border-bottom:2px solid transparent; }
+html.splus .tab::before{ content:''; width:22px; height:22px; flex:none; background:currentColor;
+  -webkit-mask:var(--ico) center/contain no-repeat; mask:var(--ico) center/contain no-repeat; }
+html.splus .tab.on, html.splus #game.sp-casa .tab[data-t="gov"]{ background:linear-gradient(rgba(207,161,78,0), rgba(207,161,78,.13)); color:var(--sp-ivory); border-bottom-color:var(--acc); }
+html.splus .tab.on::before, html.splus #game.sp-casa .tab[data-t="gov"]::before{ background:var(--acc); }
+html.splus .tab .badge{ top:3px; right:8px; min-width:17px; height:17px; line-height:17px; font-size:11px; }
+html.splus .tab .badge.dot{ top:6px; right:14px; box-shadow:0 0 0 2px var(--panel); }
+/* the five pictograms: same construction as js/icons.js (24 grid, 2 px stroke, round caps) */
+html.splus .tab[data-t="gov"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9.5 12 4l8.5 5.5z'/%3E%3Cpath d='M6 12.5v5M10 12.5v5M14 12.5v5M18 12.5v5'/%3E%3Cpath d='M3.5 20.5h17'/%3E%3C/svg%3E"); }
+html.splus .tab[data-t="attorno"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14V9.5l11-4v13l-11-4z'/%3E%3Cpath d='M18.5 9.5a3.5 3.5 0 0 1 0 5'/%3E%3Cpath d='M7 15v4h3v-3'/%3E%3C/svg%3E"); }
+html.splus .tab[data-t="paese"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8.5' cy='8' r='3'/%3E%3Cpath d='M2.8 19.5a5.7 5.7 0 0 1 11.4 0'/%3E%3Ccircle cx='17' cy='9.2' r='2.3'/%3E%3Cpath d='M16.5 14.4a4.6 4.6 0 0 1 4.9 5.1'/%3E%3C/svg%3E"); }
+html.splus .tab[data-t="pol"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='6.5' rx='7.5' ry='3'/%3E%3Cpath d='M4.5 6.5v4.6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6.5'/%3E%3Cpath d='M4.5 11.1v4.6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-4.6'/%3E%3C/svg%3E"); }
+html.splus .tab[data-t="par"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18.5a9 9 0 0 1 18 0'/%3E%3Cpath d='M7.2 18.5a4.8 4.8 0 0 1 9.6 0'/%3E%3Cpath d='M12 18.4v.2'/%3E%3C/svg%3E"); }
+html.splus .tab[data-t="stampa"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4.5h14v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9h2'/%3E%3Cpath d='M6 4.5v13'/%3E%3Cpath d='M10 9h6M10 12.5h6M10 16h4'/%3E%3C/svg%3E"); }
+html.splus .tab[data-t="guerra"]{ --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.8 6-3.6 6 3.6'/%3E%3Cpath d='m6 14 6-3.6 6 3.6'/%3E%3Cpath d='m6 18.2 6-3.6 6 3.6'/%3E%3C/svg%3E"); }
+
+/* 7 · THE FIXED DECISION COLUMN. With the map on screen the right column (480) is always there: at "home" (S.tab 'tavolo') it
+   shows the Government section, which js/desk.js renders into it; a tab icon swaps the column's content, never the stage. */
+html.splus #game.con-tavolo{ --cassetto-lato:var(--sp-col); }
+html.splus #game.con-tavolo:not(.cassetto-aperto) main{ display:block; }
+html.splus body:not(.notte-sul-tavolo) #game.con-tavolo .tavolo{ margin-right:var(--cassetto-lato); }
+html.splus #game.con-tavolo main{ border-radius:0; box-shadow:none; border-left:1px solid var(--line); background:var(--bg2); padding:0 14px 16px; animation:none !important; }
+html.splus #game.con-tavolo .cassetto-testa{ display:none; }
+html.splus #game.con-tavolo:not(.sp-casa):not(.sp-gov) .cassetto-testa{ display:flex; justify-content:flex-end; height:36px; margin:0 -14px; background:var(--bg2); }
+html.splus #game.con-tavolo .cassetto-testa .maniglia{ display:none; }
+html.splus #game.con-tavolo .cassetto-testa .cassetto-chiudi{ height:36px; }
+html.splus #game.con-tavolo .sticky-top{ top:0; }
+html.splus #game.con-tavolo:not(.sp-casa):not(.sp-gov) .sticky-top{ top:36px; }   /* under the 36 px row of the close button */
+html.splus #game.con-tavolo.sp-casa #sec-gov, html.splus #game.con-tavolo.sp-gov #sec-gov{ padding-top:12px; }
+html.splus .endbar{ background:var(--panel); border-top-color:var(--line); }
+/* the decision first: the month's agenda leads the column; the month's banner and the budget line follow it */
+html.splus #game.con-tavolo #sec-gov.on{ display:flex; flex-direction:column; }
+html.splus #game.con-tavolo #sec-gov.on > *{ order:2; flex:none; }
+html.splus #game.con-tavolo #sec-gov.on > .contorno:has(+ .agbox){ order:0; margin:0 2px 6px !important; }
+html.splus #game.con-tavolo #sec-gov.on > .agbox{ order:1; }
+html.splus #game.con-tavolo #sec-gov.on > .rivolta-banner{ order:0; }
+/* one decision at a time: the open card, then the month's other items as one-line rows (js/desk.js sets the classes) */
+html.splus #sec-gov .agbox{ display:flex; flex-direction:column; }
+html.splus #sec-gov .agbox > .ag.sp-aperta{ order:0; margin-bottom:10px; border-color:var(--line2); background:var(--panel); box-shadow:0 0 0 1px rgba(207,161,78,.18), 0 10px 30px rgba(0,0,0,.35); }
+html.splus #sec-gov .agbox > .ag.sp-aperta h3{ font-size:21px; line-height:1.18; }
+html.splus #sec-gov .agbox > .ag.sp-aperta .atext{ font-size:14px; line-height:1.5; max-width:none; }
+html.splus #sec-gov .agbox > .ag.sp-aperta .opts{ flex-direction:column; flex-wrap:nowrap; }
+html.splus #sec-gov .agbox > .ag.sp-aperta .opts > .opt{ flex:0 0 auto; }
+html.splus #sec-gov .agbox > .sp-coda-tit{ order:1; margin:4px 2px 6px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); }
+html.splus #sec-gov .agbox > .ag.sp-riga{ order:2; margin-bottom:6px; border-radius:10px; background:transparent; border-color:var(--line); opacity:1; cursor:pointer; position:relative; }
+html.splus #sec-gov .agbox > .ag.sp-riga.done{ order:3; }
+html.splus #sec-gov .agbox > .ag.sp-riga > *{ display:none; }
+html.splus #sec-gov .agbox > .ag.sp-riga > .ah{ display:flex; align-items:baseline; gap:8px; min-height:38px; padding:9px 34px 9px 12px; }
+html.splus #sec-gov .agbox > .ag.sp-riga > .ah > *{ display:none; }
+html.splus #sec-gov .agbox > .ag.sp-riga > .ah > .kick{ display:block; flex:none; max-width:44%; font-size:11px; letter-spacing:.08em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--mut); }
+html.splus #sec-gov .agbox > .ag.sp-riga > .ah > h3{ display:block; flex:1; min-width:0; margin:0; font-size:14px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--txt); }
+html.splus #sec-gov .agbox > .ag.sp-riga::after{ content:'›'; position:absolute; right:12px; top:50%; transform:translateY(-52%); font-size:18px; color:var(--acc-ink); }
+html.splus #sec-gov .agbox > .ag.sp-riga.done::after{ content:'✓'; font-size:13px; color:var(--pos); }
+html.splus #sec-gov .agbox > .ag.sp-riga.done > .ah > h3{ color:var(--mut); font-weight:500; }
+html.splus #sec-gov .agbox > .ag.sp-letta{ order:3; }   /* a decided card the player reopened to read its outcome */
+html.splus #sec-gov .agbox > .ag .ag-scene{ display:none; }   /* 6: the still is on the stage, not a strip in the card */
+
+/* 6 · LARGE STILLS. The open decision's scene fills the stage (the map's box) under a veil; one button brings the map back. */
+#sp-scena{ display:none; }
+html.splus #sp-scena.on{ display:block; position:fixed; z-index:24; left:max(0px, calc((100 * var(--stageVw) - 1280px) / 2)); width:calc(min(1280px, 100 * var(--stageVw)) - var(--sp-col));
+  top:var(--hdrH,96px); bottom:var(--endH,72px); overflow:hidden; background:#07090d; }
+html.splus #sp-scena img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; animation:spScena .5s ease both; }
+@keyframes spScena{ from{ opacity:0; transform:scale(1.025); } to{ opacity:1; transform:none; } }
+html.mov-spento #sp-scena img, html.mov-ridotto #sp-scena img{ animation:none; }
+html.splus #sp-scena::after{ content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(7,9,13,.30) 0, rgba(7,9,13,0) 22%, rgba(7,9,13,0) 46%, rgba(7,9,13,.86) 100%), linear-gradient(90deg, rgba(7,9,13,0) 82%, rgba(16,20,29,.75) 100%); }
+html.splus #sp-scena .sp-did{ position:absolute; left:28px; right:120px; bottom:24px; z-index:1; transition:bottom .25s ease; }
+html.splus body:has(#voce-sott.on) #sp-scena .sp-did{ bottom:92px; }   /* the voice caption takes the bottom edge while a line is spoken */
+html.splus #sp-scena .sp-did .k{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#e2bd74; }
+html.splus #sp-scena .sp-did .t{ margin-top:6px; font-family:'Fraunces',serif; font-weight:600; font-size:34px; line-height:1.08; color:#f3ecd8; text-shadow:0 2px 18px rgba(0,0,0,.7); max-width:18em; }
+html.splus .sp-mappa-btn{ position:fixed; z-index:26; min-height:36px; padding:0 14px; border-radius:18px; border:1px solid rgba(243,236,216,.4); background:rgba(13,16,23,.72); color:#f3ecd8;
+  font:inherit; font-size:12px; font-weight:600; cursor:pointer; top:calc(var(--hdrH,96px) + 12px); left:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + min(1280px, 100 * var(--stageVw)) - var(--sp-col) - 12px); transform:translateX(-100%); white-space:nowrap; }
+html:not(.splus) .sp-mappa-btn{ display:none; }
+/* phone call, interview, campaign close: the still left, text right, in a wider two-column sheet; no 172 px cap */
+html.splus .modal:has(> .mscene-box:first-child){ max-width:min(1040px, calc(92 * var(--stageVw))); }
+html.splus .modal .mscene{ max-height:none; }
+
+/* 8 · the voice caption: bottom centre of the stage, never over the column, the bar or the area panel (which is bottom-left, 380 wide) */
+html.splus body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game.con-tavolo:not([style*="none"])) #voce-sott{ top:auto; bottom:calc(var(--endH,72px) + 16px);
+  left:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + 16px); right:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + var(--sp-col) + 16px); }
+html.splus body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game.con-tavolo:not([style*="none"]) #tavolo .tv-info > *) #voce-sott{ left:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + 404px); }
+
+/* the map's own chrome on the dark stage */
+html.splus #game.con-tavolo .tavolo{ background:#0a0d13; }
+html.splus .tv-info{ left:12px; right:auto; bottom:12px; width:min(380px, calc(100% - 24px)); margin:0; max-height:70%; }   /* the area panel: anchored bottom-left of the stage */
+html.splus .tv-vista{ left:auto; right:10px; }
+
+/* election night, end screen, briefing, home: details of the dark skin */
+html.splus .notte-wrap .notte-panel{ background:var(--panel); }
+html.splus .lampo-fine .btn[style*="transparent"], html.splus #start .btn[style*="transparent"]{ background:transparent !important; }
+html.splus #home-wordmark .wm, html.splus header .wm{ color:var(--sp-ivory); }
+html.splus #start .note{ border-color:var(--line2); color:var(--mut); }
+html.splus .suono-btn{ background:var(--panel); border-color:var(--line2); color:var(--txt2); }
+html.splus #lang-seg button{ background:var(--panel); }
+html.splus .tondo-btn{ background:var(--panel2); border-color:var(--line2); color:var(--txt2); }
+html.splus .seg button .leva-chi{ font-size:11px; }   /* spec acceptance 2: nothing under 16 physical px at 1080p (zoom 1.5) */
+/* the cabinet in the 480 column: one column, and a minister's name never cut (spec acceptance 3) */
+html.splus #game.con-tavolo main .card.g2, html.splus #game.con-tavolo main .card.duecol{ column-count:1; }
+html.splus #game.con-tavolo main .min .who{ white-space:normal; overflow:visible; }
+/* 7 · the month's planner (three free days): a card of the column's queue, no longer a sheet over the map (js/desk.js, deskAgendaMese) */
+html.splus #tavolo .tv-foglio.tv-foglio-agenda{ display:none !important; }
+html.splus .ag.sp-agenda .sp-agenda-c{ padding:2px 14px 13px; }
+html.splus .ag.sp-agenda .ag-mese-testa{ display:none; }   /* the card's own heading says it */
+html.splus .ag.sp-agenda .ag-mese-i{ font-size:0; margin:0; }
+html.splus .ag.sp-agenda .ag-mese-i .ag-mese-c{ font-size:12px; font-weight:500; color:var(--mut); }
+/* S3.4 · the challenge's end: the still fills the stage under a veil, the result is one panel on the right */
+html.splus #over:has(> .lampo-fine-slice) > .mscene-box.fin{ position:fixed; inset:0; float:none; width:auto; max-width:none; margin:0; border-radius:0; z-index:0; }
+html.splus #over:has(> .lampo-fine-slice) > .mscene-box.fin .mscene{ width:100%; height:100%; aspect-ratio:auto; max-height:none; object-fit:cover; object-position:30% 50%; }
+html.splus #over:has(> .lampo-fine-slice) > .mscene-box.fin::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(7,9,13,.10) 0, rgba(7,9,13,.35) 38%, rgba(7,9,13,.88) 62%, rgba(7,9,13,.94) 100%); }
+html.splus #over:has(> .lampo-fine-slice) > .lampo-fine-slice{ position:relative; z-index:1; box-sizing:border-box; width:600px; max-width:calc(100% - 48px); margin:0 max(24px, calc((100 * var(--stageVw) - 1280px) / 2 + 40px)) 0 auto !important;
+  min-height:calc(100 * var(--stageVh) - 3px); padding:26px 30px 0; background:rgba(13,16,23,.72); border-left:1px solid rgba(207,161,78,.28); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+html.splus #over:has(> .lampo-fine-slice) .lampo-fine-slice h2{ font-size:32px; line-height:1.1; margin:8px 0 2px; }
+html.splus #over:has(> .lampo-fine-slice) .lampo-st-fine.on{ color:var(--acc); }
+html.splus #over:has(> .lampo-fine-slice) .barra-avanti{ background:transparent; border-top:1px solid var(--line); margin-top:8px; }
+html.splus #over:has(> .lampo-fine-slice) .lampo-fine-slice p, html.splus #over:has(> .lampo-fine-slice) .lampo-fine-slice ol{ max-width:none; margin-left:0; margin-right:0; }
+html.splus #over:has(> .lampo-fine-slice) .lampo-seggi{ margin:0 0 12px; }
+html.splus .lampo-menu-btn{ background:transparent; color:var(--acc-ink); border:1px solid rgba(207,161,78,.6); }
+/* PANEL-R6 #21 — end */
+
+/* ================================================================================================================
+   PANEL-R6 #17 — FOCUS RING, HOVER, KEY HINTS. Every layout and both skins (the hover rules only where a pointer can hover).
+   ================================================================================================================ */
+/* the focus ring: one visible ring for every control reached with the keyboard */
+:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; }
+html.splus :focus-visible{ outline-color:#f3ecd8; }
+button:focus-visible, .opt:focus-visible, .tab:focus-visible, .btn:focus-visible, [role="button"]:focus-visible, summary:focus-visible, a:focus-visible{ outline:2px solid var(--acc); outline-offset:2px; border-radius:inherit; }
+.btn:focus-visible{ outline-color:var(--txt); }
+html.splus button:focus-visible, html.splus .opt:focus-visible, html.splus .tab:focus-visible, html.splus [role="button"]:focus-visible, html.splus summary:focus-visible, html.splus a:focus-visible{ outline-color:#f3ecd8; }
+.opt:focus-visible, .ag.sp-riga:focus-visible{ outline-offset:1px; box-shadow:0 0 0 4px color-mix(in srgb, var(--acc) 28%, transparent); }
+html.splus .tab:focus-visible{ outline-offset:-3px; }
+[tabindex="-1"]:focus{ outline:none; }                      /* frames that only receive the focus after a re-render */
+.ag[tabindex="-1"]:focus-visible, .modal[tabindex="-1"]:focus-visible{ outline:none; }
+/* the map: a focused area or token shows a white edge (an outline does not follow an SVG shape) */
+#tavolo svg [onclick]:focus{ outline:none; }
+#tavolo svg .tv-area:focus-visible{ stroke:#fff; stroke-width:1.4; stroke-opacity:1; paint-order:stroke; }
+#tavolo svg [onclick]:not(.tv-area):focus-visible{ filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff); }
+/* the digit of an option the number keys choose: only while the keyboard is in use (class `tasti` on <html>, js/tasti.js) */
+html.tasti .opt[data-tasto]{ position:relative; padding-right:38px; }
+html.tasti .opt[data-tasto]::after{ content:attr(data-tasto); position:absolute; top:8px; right:9px; min-width:19px; height:19px; box-sizing:border-box; padding:0 4px; border-radius:5px;
+  border:1px solid var(--line2); background:var(--bg); color:var(--txt2); font:600 11px/17px 'IBM Plex Mono',monospace; text-align:center; }
+/* HOVER. First a floor for every clickable thing, then the look of each family. */
+@media (hover:hover) and (pointer:fine){
+  :where(button, [onclick], [role="button"], summary, a[href], select, .ag.sp-riga):where(:not(:disabled):not([disabled]):not(.ov):not(svg)):hover{ filter:brightness(.955); }
+  :where(html.splus) :where(button, [onclick], [role="button"], summary, a[href], select, .ag.sp-riga):where(:not(:disabled):not([disabled]):not(.ov):not(svg)):hover{ filter:brightness(1.16); }   /* :where keeps the floor below every family rule */
+  button, .tab, .opt, .cand, .mini-btn, .link-btn, .suono-btn, .tondo-btn, .pressa, .ag.sp-riga, [role="button"]{ transition:background-color .12s ease, border-color .12s ease, color .12s ease, box-shadow .12s ease, filter .12s ease, transform .12s ease; }
+  .btn:not(:disabled):hover{ filter:brightness(1.08); box-shadow:0 4px 14px rgba(0,0,0,.18); transform:translateY(-1px); }
+  .btn:not(:disabled):active{ transform:translateY(1px); box-shadow:none; }
+  .opt:not(:disabled):hover{ filter:none; border-color:var(--acc); background:color-mix(in srgb, var(--acc) 9%, var(--panel2)); box-shadow:0 2px 10px rgba(0,0,0,.10); }
+  .tab:not(.on):hover{ filter:none; color:var(--txt); border-color:var(--line2); background:var(--panel2); }
+  html.splus .tab:not(.on):hover{ background:rgba(255,255,255,.05); color:var(--sp-ivory); border-bottom-color:rgba(207,161,78,.5); }
+  .seg button:not(.on):not(:disabled):hover{ filter:none; border-color:var(--brand); background:color-mix(in srgb, var(--brand) 8%, var(--panel)); color:var(--txt); }
+  .cand:hover, .mini-btn:hover, .suono-btn:hover, .tondo-btn:hover, .ag-voce:hover, .ag-staff:hover, .gu-fronte:hover, .gu-ordine:not(:disabled):hover, .tv-vista-b:hover{ border-color:var(--acc); color:var(--txt); }
+  .link-btn:hover, .lampo-indietro:hover, #storici-back:hover, .notte-dich-link:hover, .gergo:hover{ filter:none; color:var(--txt); text-decoration-color:var(--acc); }
+  .pressa:hover{ filter:none; border-color:var(--acc); box-shadow:0 2px 10px rgba(0,0,0,.10); }
+  .cassetto-chiudi:hover, .tv-chiudi:hover{ filter:none; color:var(--txt); background:color-mix(in srgb, var(--txt) 8%, transparent); border-radius:50%; }
+  .ag.sp-riga:hover{ filter:none; border-color:var(--acc) !important; background:rgba(255,255,255,.04) !important; }
+  .sp-mappa-btn:hover{ filter:none; background:rgba(13,16,23,.92); border-color:#f3ecd8; }
+  .lampo-card:hover, .storici-card:hover, .porta:hover{ border-color:var(--acc); }
+  #tavolo svg .tv-area:hover{ filter:brightness(1.12); }
+  #tavolo svg [onclick]:not(.tv-area):hover{ filter:brightness(1.18) drop-shadow(0 0 2px rgba(255,255,255,.55)); }
+  #voce-sott.on span:hover{ background:rgba(40,36,30,.96); }
+  #avviso .av-lingua button:not(.on):hover{ filter:brightness(1.2); }
+}
+/* PANEL-R6 #17 — end */
+
+/* ================================================================================================================
+   PANEL-R6 — THE PHONE GOAL LINE AND LEVER LABELS (below 1000 px only; from 1000 px up the Stage 1 rules of css/style.css apply
+   and the short line is not shown). Stage 1 hid both on the phone; this is their compact form. Nothing else of the phone moves.
+   ================================================================================================================ */
+.lm-tel{ display:none; }
+@media (max-width:999.98px){
+  #lampo-meta{ display:block; box-sizing:border-box; min-height:32px; padding:6px 34px 6px 12px; font-size:12.5px; line-height:1.4; color:var(--txt2); position:relative;
+    background:var(--acc-bg); border-top:1px solid var(--line); border-bottom:1px solid var(--line); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #lampo-meta::after{ content:'▾'; position:absolute; right:10px; top:5px; width:20px; height:20px; text-align:center; line-height:20px; font-size:13px; color:var(--acc-ink); }
+  #lampo-meta.aperta::after{ content:'▴'; }
+  #lampo-meta > span{ display:none; }
+  #lampo-meta > .lm-tel{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; white-space:nowrap; overflow:hidden; }
+  #lampo-meta .lm-tel-s{ overflow:hidden; text-overflow:ellipsis; }
+  #lampo-meta .lm-tel-t{ flex:none; font-weight:600; color:var(--txt); }
+  #lampo-meta b{ color:var(--txt); font-weight:700; }
+  /* a group in revolt ends the game before the vote: its countdown shows even with the line closed */
+  #lampo-meta > .lm-riga2{ display:block; }
+  #lampo-meta > .lm-riga2 > .lm-c{ display:none; }
+  #lampo-meta > .lm-riga2 > .lm-allarme{ display:block; margin-top:3px; font-size:12px; font-weight:600; white-space:normal; }
+  /* open: the breakdown, one item per line */
+  #lampo-meta.aperta > .lm-q, #lampo-meta.aperta > .lm-ob{ display:block; margin-top:3px; }
+  #lampo-meta.aperta > .lm-riga2 > .lm-c{ display:block; margin-top:3px; font-size:12px; }
+  /* the lever buttons: who gains and who loses, in the button, small */
+  .seg button .leva-chi{ display:block; margin-top:3px; font-size:10px; line-height:1.2; font-weight:500; letter-spacing:0; text-transform:none; white-space:normal; color:var(--mut); }
+  .seg button .leva-chi span{ display:block; }
+  .seg button .leva-chi i{ font-style:normal; display:inline-block; margin:0 2px; }
+  .seg button .leva-chi .leva-su{ color:var(--pos); }
+  .seg button .leva-chi .leva-giu{ color:var(--neg); }
+  .seg button.on .leva-chi{ display:none; }
+}
+/* PANEL-R6 phone goal line — end */
+
+/* ================================================================================================================
+   PANEL-R6 — STAGE 1 COSMETIC LEFTOVERS (desktop; the phone keeps the caption at the top, as before).
+   ================================================================================================================ */
+@media (min-width:1000px) and (orientation:landscape){
+  /* the voice caption, layout S: with the drawer open it stays over the map (it covered the bottom of the drawer); with the area
+     panel open (bottom centre of the map, up to 560 wide) it sits to the panel's right */
+  html:not(.splus) body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game.cassetto-aperto:not([style*="none"])) #voce-sott{
+    left:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + 16px); right:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + 480px + 16px); }
+  html:not(.splus) body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game.con-tavolo:not([style*="none"]) #tavolo .tv-info > *) #voce-sott{ left:calc(50% + 296px); }
+  /* the briefing of a challenge: its paragraphs were centred in a 440 px measure inside the 960 column, so they sat indented from the heading */
+  #lampo .lampo-testo{ max-width:68ch; margin-left:0; margin-right:0; }
+}
+@media (min-width:1180px) and (orientation:landscape){
+  /* the voice caption with a pop-up open: it sat at the top centre, over the pop-up's heading. A pop-up is at most 660 wide and centred:
+     the caption goes to the free margin at the bottom left. A pop-up with a still (two columns, up to 1040 wide) leaves no margin:
+     there it goes to the bottom centre, below the sheet. */
+  body:not(.notte-sul-tavolo):has(.ov.on) #voce-sott{ top:auto; bottom:14px; left:16px; right:auto; width:calc((100 * var(--stageVw) - 660px) / 2 - 40px); max-width:330px; text-align:left; }
+  body:not(.notte-sul-tavolo):has(.ov.on .modal > .mscene-box:first-child) #voce-sott{ left:16px; right:16px; width:auto; max-width:none; text-align:center; }
+}
+/* PANEL-R6 leftovers — end */
+
+/* ================================================================================================================
+   PANEL-R6 — TALL AND TABLET VIEWPORTS (the owner's iPad). Three things broke or looked empty there:
+   1. HOME. The home block is designed for a 16:9 stage. On a 4:3 screen (iPad landscape: stage 1280 x 960) it sat in the middle of a
+      large empty page; on an upright 12.9" iPad (1024 x 1366) it sat at the top with two thirds of the page empty. On those shapes the
+      scene becomes a wide picture across the top and the rest sits under it: the block fills the page.
+   2. ELECTION NIGHT, upright tablet. The sheet is at most 660 wide and the game showed through the veil on both sides of it:
+      from 700 px upright the veil under the map is opaque.
+   3. CHALLENGE END and BRIEFING, upright tablet: one centred measure instead of a narrow column in a wide page.
+   Nothing here matches a phone (all from 700 px) or a 16:9 / 16:10 desktop window.
+   ================================================================================================================ */
+@media (min-width:1000px) and (orientation:landscape) and (max-aspect-ratio:3/2){
+  #start .home-2col:has(#home-hero.on) #home-hero.on{ grid-column:1 / -1; grid-row:1; align-self:start; aspect-ratio:auto; width:100%;
+    height:clamp(260px, calc(100 * var(--stageVh) - 480px), 620px); margin:0 0 30px; }
+  #start .home-2col:has(#home-hero.on) #home-hero.on img{ object-position:50% 38%; }
+  #start .home-2col:has(#home-hero.on) > .lang-riga{ grid-row:2; }
+  #start .home-2col:has(#home-hero.on) .home-testo{ grid-row:2 / span 20; margin-top:8px; align-self:center; }
+}
+@media (min-width:1000px) and (orientation:portrait){
+  #start .home-2col:has(#home-hero.on){ grid-template-columns:minmax(0,1fr); width:min(860px, calc(100vw - 64px)); margin-left:auto; margin-right:auto;
+    min-height:calc(100vh - 3px); min-height:calc(100dvh - 3px); align-content:center; }
+  #start .home-2col:has(#home-hero.on) > *, #start .home-2col:has(#home-hero.on) #home-wordmark{ grid-column:1; grid-row:auto; }
+  #start .home-2col:has(#home-hero.on) #home-hero.on{ grid-column:1; grid-row:auto; order:-2; width:100%; margin:0 0 28px; }
+  #start .home-2col:has(#home-hero.on) > .lang-riga{ grid-column:1; grid-row:auto; order:-3; margin-bottom:18px; }
+  #start .home-2col:has(#home-hero.on) .home-testo{ grid-column:1; grid-row:auto; order:9; margin-top:26px; }
+}
+@media (min-width:700px) and (max-width:999.98px) and (orientation:portrait){
+  /* an upright 10-11" tablet: the home column sat at the top with the lower third empty; it is centred in the page's height */
+  #start > .screen.home-2col{ min-height:calc(100vh - 3px); min-height:calc(100dvh - 3px); display:flex; flex-direction:column; justify-content:center; }
+}
+@media (min-width:700px) and (orientation:portrait){
+  .ov.notte-tavolo{ background:linear-gradient(rgba(20,22,28,0) 42dvh, #14161c 42dvh); }
+  #over .screen.center.lampo-fine-slice{ max-width:680px; margin-left:auto; margin-right:auto; }
+  #over:has(> .lampo-fine-slice) > .mscene-box.fin{ max-width:680px; }
+  #over:has(> .lampo-fine-slice) > .mscene-box.fin .mscene{ max-height:300px; }
+  #over .lampo-fine-slice p, #over .lampo-fine-slice ol{ max-width:none; }
+}
+@media (min-width:700px){
+  #lampo .lampo-testo{ max-width:68ch; margin-left:0; margin-right:0; }   /* the briefing's paragraphs start under the heading at every tablet width too */
+}
+/* PANEL-R6 tall viewports — end */

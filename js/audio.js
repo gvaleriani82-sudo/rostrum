@@ -36,7 +36,7 @@ const AUDIO_MANIFEST = {
   carta:    { file:'carta.mp3',    loop:false, gain:0.64 },   // RMS −19,5
   chip:     { file:'chip.mp3',     loop:false, gain:1.43 },   // RMS −27, tetto del picco
   mese:     { file:'mese.mp3',     loop:false, gain:0.93 },   // L218-2 (10/10, ElevenLabs, 1,0 s): RMS −22,8, picco −5,8 → regola di sopra (il vecchio era −37, gain 4,77: in scarti/mese-v1.mp3)
-  giornale: { file:'giornale.mp3', loop:false, gain:0.87 },   // L218-3 (10/10, ElevenLabs, 1,1 s): RMS −23,5, picco +0,2 decodificato in Chrome → tetto del picco (la regola dava 1,01), rende −24,7 (il vecchio era −31,5, gain 2,53: in scarti/giornale-v1.mp3)
+  giornale: { file:'giornale.mp3', loop:false, gain:0.81 }   /* PANEL-R6 #22e: was 0.87; the file reaches 0 dBFS (true peak +0.3 dB): 1.5 dB of headroom after the gain */,   // L218-3 (10/10, ElevenLabs, 1,1 s): RMS −23,5, picco +0,2 decodificato in Chrome → tetto del picco (la regola dava 1,01), rende −24,7 (il vecchio era −31,5, gain 2,53: in scarti/giornale-v1.mp3)
   mappa:    { file:'mappa.mp3',    loop:false, gain:1.51 },   // L218-2 (10/10, 0,8 s): RMS −27,5, picco −4,6 → tetto del picco (la regola dava 1,60; il vecchio era −43,1, gain 7,33)
   urne:     { file:'urne.mp3',     loop:true,  gain:0.49 },   // RMS −21,7, loop
   esito:    { file:'esito.mp3',    loop:false, gain:0.46 },   // RMS −16,6
@@ -53,7 +53,7 @@ const AUDIO_MANIFEST = {
      anche il × 0,6 dei letti. ⚑ L118-1 (27/9): `scheda` (il cassetto) è USCITO — a Giacomo non piaceva; al suo posto `pagina`, qui sotto. */
   positivo: { file:'positivo.mp3', loop:false, gain:1.03 },   // RMS −23,7
   negativo: { file:'negativo.mp3', loop:false, gain:1.12 },   // L218-2 (10/10, 0,8 s): RMS −24,4, picco −9,5 → regola di sopra (il vecchio era −35,3, gain 3,43)
-  firma:    { file:'firma.mp3',    loop:false, gain:0.80 },   // L218-2 (10/10, 1,2 s): RMS −21,5, picco +0,4 decodificato in Chrome → regola di sopra (tetto 0,85; il vecchio era −26,2, gain 0,89)
+  firma:    { file:'firma.mp3',    loop:false, gain:0.75 }   /* PANEL-R6 #22e: was 0.80; the file reaches 0 dBFS (true peak +0.9 dB): 1.5 dB of headroom after the gain */,   // L218-2 (10/10, 1,2 s): RMS −21,5, picco +0,4 decodificato in Chrome → regola di sopra (tetto 0,85; il vecchio era −26,2, gain 0,89)
   monete:   { file:'monete.mp3',   loop:false, gain:0.85 },   // RMS −22
   applauso: { file:'applauso.mp3', loop:false, gain:0.44 },   // RMS −20,9 · folla: −28
   folla:    { file:'folla.mp3',    loop:false, gain:0.69 },   // L218-3 (10/10, ElevenLabs, 3,0 s): RMS −24,8, picco −8,4 · folla: −28 (il vecchio era −14,3, gain 0,21: in scarti/folla-v1.mp3)
@@ -114,8 +114,8 @@ const AUDIO_MANIFEST = {
      resta oltre il tetto (AUDIO_TETTO_GESTO), cioè il nuovo suona AL POSTO dell'esito. ⚠ `no` (azione non disponibile): file e gain,
      NESSUN aggancio — i bottoni non disponibili del gioco sono `disabled` e il tocco su di loro non arriva a nessun gestore; resta
      muto per decisione di Giacomo del 12/10 (L229-1): non si aggiunge un ascoltatore. */
-  timbro:          { file:'timbro.mp3',          loop:false, gain:0.89 },  // F5a · 0,8 s: RMS −25,1, picco 0 → tetto del picco (la regola dava 1,21)
-  calcolatrice:    { file:'calcolatrice.mp3',    loop:false, gain:0.80 },  // F5b · 1,5 s: RMS −21,5, picco +0,9 decodificato in Chrome → regola di sopra (tetto 0,80)
+  timbro:          { file:'timbro.mp3',          loop:false, gain:0.82 }   /* PANEL-R6 #22e: was 0.89; the file reaches 0 dBFS (true peak +0.2 dB): 1.5 dB of headroom after the gain */,  // F5a · 0,8 s: RMS −25,1, picco 0 → tetto del picco (la regola dava 1,21)
+  calcolatrice:    { file:'calcolatrice.mp3',    loop:false, gain:0.71 }   /* PANEL-R6 #22e: was 0.80; the file reaches 0 dBFS (true peak +1.4 dB): 1.5 dB of headroom after the gain */,  // F5b · 1,5 s: RMS −21,5, picco +0,9 decodificato in Chrome → regola di sopra (tetto 0,80)
   'consenso-su':   { file:'consenso-su.mp3',     loop:false, gain:0.93 },  // F5c · 0,8 s: RMS −22,8, picco −2,0 → regola di sopra
   'consenso-giu':  { file:'consenso-giu.mp3',    loop:false, gain:0.82 },  // F5d · 0,8 s: RMS −21,7, picco −6,2 → regola di sopra
   nomina:          { file:'nomina.mp3',          loop:false, gain:0.75 },  // F5e · 1,5 s: RMS −20,9, picco +0,1 → regola di sopra (tetto 0,88)
@@ -165,19 +165,19 @@ const AUDIO_MANIFEST = {
   'mappa-conquista':  { file:'mappa-conquista.mp3',    loop:false, gain:0.65 },  // 1,0 s: RMS −19,8, picco −1,0
   'mappa-persa':      { file:'mappa-persa.mp3',        loop:false, gain:0.36 },  // 1,0 s: RMS −14,7, picco −0,8
   congresso:          { file:'congresso.mp3',          loop:false, gain:0.54 },  // 3,0 s: RMS −18,1, picco 0,0 (tetto 0,89)
-  giuramento:         { file:'giuramento.mp3',         loop:false, gain:0.80 },  // 2,0 s: RMS −21,5, picco +0,1 decodificato (tetto 0,88)
+  giuramento:         { file:'giuramento.mp3',         loop:false, gain:0.74 }   /* PANEL-R6 #22e: was 0.80; the file reaches 0 dBFS (true peak +1.1 dB): 1.5 dB of headroom after the gain */,  // 2,0 s: RMS −21,5, picco +0,1 decodificato (tetto 0,88)
   strappo:            { file:'strappo.mp3',            loop:false, gain:0.43 },  // 1,0 s: RMS −16,1, picco −1,0
   annuncio:           { file:'annuncio.mp3',           loop:false, gain:0.75 },  // 1,2 s: RMS −20,9, picco −6,1
   nastro:             { file:'nastro.mp3',             loop:false, gain:0.64 },  // 1,5 s: RMS −19,5, picco −1,1
   'spoglio-ondata':   { file:'spoglio-ondata.mp3',     loop:false, gain:0.78 },  // 1,5 s: RMS −21,2, picco −4,6
   'spoglio-sorpasso': { file:'spoglio-sorpasso.mp3',   loop:false, gain:0.61 },  // 2,0 s: RMS −19,1, picco +0,5 decodificato (tetto 0,84)
   /* L218-35 · promesse e trattativa (giro suoni 27): gain da .claude/misura-l218-35.js */
-  promessa:           { file:'promessa.mp3',           loop:false, gain:0.88 },  // 1,0 s: RMS −26,7, picco +0,1 decodificato (al tetto del picco: reso −27,8)
+  promessa:           { file:'promessa.mp3',           loop:false, gain:0.76 }   /* PANEL-R6 #22e: was 0.88; the file reaches 0 dBFS (true peak +0.8 dB): 1.5 dB of headroom after the gain */,  // 1,0 s: RMS −26,7, picco +0,1 decodificato (al tetto del picco: reso −27,8)
   'promessa-mancata': { file:'promessa-mancata.mp3',   loop:false, gain:0.80 },  // 1,0 s: RMS −21,5, picco −3,6
-  'trattativa-round': { file:'trattativa-round.mp3',   loop:false, gain:0.87 },  // 1,5 s: RMS −22,3, picco +0,1 decodificato
+  'trattativa-round': { file:'trattativa-round.mp3',   loop:false, gain:0.76 }   /* PANEL-R6 #22e: was 0.87; the file reaches 0 dBFS (true peak +0.8 dB): 1.5 dB of headroom after the gain */,  // 1,5 s: RMS −22,3, picco +0,1 decodificato
   /* L270-3 · l'agenda del mese (giro suoni 26): gain da .claude/misura-l270-3-audio.js, resa come gli effetti brevi d'interfaccia */
   'agenda-segna':     { file:'agenda-segna.mp3',       loop:false, gain:1.16 },  // 0,6 s: RMS −27,1, picco −6,3; la regola dava 1,52 (reso −23,4): tenuto al reso di `tocco` (−25,8), gesto ripetuto tre volte al mese
-  'agenda-chiudi':    { file:'agenda-chiudi.mp3',      loop:false, gain:0.88 },  // 1,0 s: RMS −28,8, picco +0,1 decodificato → tetto del picco (reso −29,9)
+  'agenda-chiudi':    { file:'agenda-chiudi.mp3',      loop:false, gain:0.80 }   /* PANEL-R6 #22e: was 0.88; the file reaches 0 dBFS (true peak +0.4 dB): 1.5 dB of headroom after the gain */,  // 1,0 s: RMS −28,8, picco +0,1 decodificato → tetto del picco (reso −29,9)
   'ricorrente':       { file:'ricorrente.mp3',         loop:false, gain:0.71 }   // L271-3: 1,0 s, RMS −20,5, picco +0,1; la regola degli effetti 0,71 (reso −23,5; il tetto del picco 0,88 non morde). La persona già incontrata che torna: ricSuona (game.js)
 };
 /* ⚠ I FILE CHE ESISTONO DAVVERO in assets/audio/. Il motore carica SOLO questi: un nome del manifesto che non è
@@ -505,7 +505,7 @@ const MUSICA_MANIFEST = {
   'mus-1990':     { file:'mus-1990.mp3',     loop:true,  gain:0.35 },   // −16,1
   'mus-2000':     { file:'mus-2000.mp3',     loop:true,  gain:0.28 },   // −14,2
   'mus-presente': { file:'mus-presente.mp3', loop:true,  gain:0.44 },   // −17,9
-  'mus-crisi':    { file:'mus-crisi.mp3',    loop:true,  gain:0.55 },   // −19,9
+  'mus-crisi':    { file:'mus-crisi.mp3',    loop:true,  gain:0.55, inizio:22.1 },   /* PANEL-R6 #22e: the file opens with 22.6 s under -50 dB (measured, work3/design/audio.json): playback and the loop start at 22.1 s */   // −19,9
   'mus-campagna': { file:'mus-campagna.mp3', loop:true,  gain:0.32 },   // −15,3
   'mus-notte':    { file:'mus-notte.mp3',    loop:true,  gain:0.42 },   // −17,6
   'mus-finale':   { file:'mus-finale.mp3',   loop:false, gain:0.71 },   // −22,2
@@ -568,7 +568,7 @@ const MUSICA_MANIFEST = {
   'mus-it-1990':       { file:'mus-it-1990.mp3',     loop:true, gain:0.42, paese:'it', decennio:'mus-1990' },     // −17,6, picco −0,7 · 2:00
   'mus-it-2000':       { file:'mus-it-2000.mp3',     loop:true, gain:0.33, paese:'it', decennio:'mus-2000' },     // −15,5, picco 0,0 · 2:00
   'mus-it-presente':   { file:'mus-it-presente.mp3', loop:true, gain:0.36, paese:'it', decennio:'mus-presente' }, // −16,4, picco −1,0 · 1:50
-  'mus-us-1950':       { file:'mus-us-1950.mp3',     loop:true, gain:0.47, paese:'us', decennio:'mus-1950' },     // −18,7, picco −0,9 · 2:00
+  'mus-us-1950':       { file:'mus-us-1950.mp3',     loop:true, gain:0.47, paese:'us', decennio:'mus-1950', inizio:11.7 },   /* PANEL-R6 #22e: 12.2 s under -50 dB at the head (measured): start at 11.7 s */     // −18,7, picco −0,9 · 2:00
   'mus-us-1960':       { file:'mus-us-1960.mp3',     loop:true, gain:0.35, paese:'us', decennio:'mus-1960' },     // −16,1, picco −0,5 · 2:00
   'mus-us-1970':       { file:'mus-us-1970.mp3',     loop:true, gain:0.29, paese:'us', decennio:'mus-1970' },     // −14,4, picco 0,0 · 1:50
   'mus-us-1980':       { file:'mus-us-1980.mp3',     loop:true, gain:0.25, paese:'us', decennio:'mus-1980' },     // −13,3, picco −0,1 · 2:00
@@ -843,10 +843,12 @@ function musicaParti(brano){
   /* L118-1 · un tema CON VARIANTI non gira su sé stesso: suona una volta, e alla fine del giro passa all'altra metà */
   const tema=musicaTema(brano), alterna=musicaVarianti(tema).length>1 && !!(MUSICA_MANIFEST[tema]||{}).loop;   // L218-9: il finale (non in loop) non alterna
   src.buffer=buf; src.loop=!!M.loop && !alterna; g.gain.setValueAtTime(0, t);
+  const inizio=(M.inizio>0 && M.inizio<buf.duration-5) ? M.inizio : 0;   // PANEL-R6 #22e: a track whose file opens with silence starts (and loops) after it; the file is not touched
+  if(inizio && src.loop){ try{ src.loopStart=inizio; src.loopEnd=buf.duration; }catch(e){} }
   const pieno=(M.gain!=null)?M.gain:MUSICA_GAIN;       // L114-2: il gain del brano, sul volume misurato
   g.gain.linearRampToValueAtTime(pieno*musicaGradino(), t+MUSICA_XFADE_S);   // L146-1: al gradino in vigore (zero, sotto-voce, pieno); L246-1: letto ora, non dall'ultima musica() — un brano nuovo a velo aperto parte a zero
-  src.connect(g); g.connect(AUDIO_BUS.musica||AUDIO_MASTER_GAIN); src.start();   // L118-1: sul bus della musica (il cursore)
-  const V={ brano:brano, src:src, g:g, pieno:pieno, t0:t, dur:buf.duration };
+  src.connect(g); g.connect(AUDIO_BUS.musica||AUDIO_MASTER_GAIN); src.start(0, inizio);   // L118-1: sul bus della musica (il cursore) · PANEL-R6 #22e: dall'inizio del suono
+  const V={ brano:brano, src:src, g:g, pieno:pieno, t0:t, dur:buf.duration-inizio };
   MUSICA_VOCE=V;
   musicaSegna(brano, 'parte');
   if(alterna){ musicaVarianti(tema).forEach(function(b){ musicaCarica(b); }); musicaArmaGiro(V, tema); }   // l'altra metà si carica ora
@@ -1266,6 +1268,13 @@ const VOCI_PRESENTI = ['voce-insediamento.mp3', 'voce-vittoria-a.mp3', 'voce-vit
 const VOCI_DIR = 'assets/audio/voci/', VOCI_K = 1, VOCI_ATTESA_MS = 2500, VOCI_FADE_S = 0.3;
 let VOCI_BUF = {}, VOCI_CARICO = {}, VOCI_GIRO = {}, VOCE_ORA = null, VOCE_TOKEN = 0, VOCE_ATTESA = null;   // L218-6: VOCE_ATTESA = la voce chiesta e in caricamento {tok, t0} · L255-1: BUF e CARICO per FILE, non per id
 let VOCI_REGISTRO = [];               // {id, t, esito, file} — per le misure; transitorio (file: L255-1, sulla riga «parla»)
+/* PANEL-R6 #19 — THE DEMO PACK. desktop/make-demo-pack.js builds a folder with only part of the audio files and writes, in that folder's
+   copy of js/core.js, the list PACK_ASSENTI of the files it left out. Here those names leave the four lists of files the game may
+   load, so the game never asks for a file that is not there: the sound is simply silent, as for any name without a file.
+   In the full game PACK_ASSENTI does not exist and nothing changes. */
+if(typeof PACK_ASSENTI!=='undefined' && Array.isArray(PACK_ASSENTI)){
+  [AUDIO_PRESENTI, MUSICA_PRESENTI, AMBIENTI_PRESENTI, VOCI_PRESENTI].forEach(function(L){ for(var i=L.length-1;i>=0;i--){ if(PACK_ASSENTI.indexOf(L[i])>=0) L.splice(i,1); } });
+}
 function voceSegna(id, esito, file){ VOCI_REGISTRO.push({ id:id, t:(typeof performance!=='undefined'?Math.round(performance.now()):0), esito:esito, file:file }); if(VOCI_REGISTRO.length>500) VOCI_REGISTRO.splice(0, VOCI_REGISTRO.length-500); }
 /* L255-1 · LA VOCE DI LEI. `voceGenere()` (pura) = 'f' se il personaggio è una donna (`S.personaggio.genere`, già in S: nessun
    campo nuovo), altrimenti 'm'. `voceVariante(id)` = ciò che suona per quell'id: la voce di lei (`M.f`: file, gain e, dove l'accordo
