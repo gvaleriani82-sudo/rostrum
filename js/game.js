@@ -540,7 +540,7 @@ function initStatoBase(){
   S.legislaturaDa=null;   // L104-2: il mese (anno×12+mese) in cui è nata l'Assemblea in vigore nel semipresidenziale (tappa o scioglimento); null = con la presidenza
   if(typeof rdItNuova==='function') rdItNuova(chosenCountry);   // PANEL-RD #italia
   if(typeof CARRIERA_USURA!=='undefined' && CARRIERA_USURA) S.usura={ porta:chosenCountry+'/'+(chosenScenario||'presente'), tot:0, chi:null };   // PANEL-RC #governo: this career plays with the wear of power and the Voice (js/carriera-governo.js)
-  if(S.usura && typeof CARRIERA_PORTE2!=='undefined' && CARRIERA_PORTE2) S.usura.v=2;   // PANEL-RD #porte
+  if(S.usura && typeof CARRIERA_PORTE2!=='undefined' && CARRIERA_PORTE2) S.usura.v=3;   // PANEL-RD #porte
   /* L53-2 — le due vie d'uscita dalla minoranza (dati puri, round-trip). `sostegno` è l'accordo esterno in
      corso; `sostegnoOfferto` marca il mandato in cui l'occasione è già passata, perché sia un'occasione e non
      un assillo mensile; `rimpastoOfferto` fa lo stesso per l'altra via. */
@@ -1193,7 +1193,7 @@ function ruoloDicastero(){
 }
 /* --- Nuova partita (da MINISTRO) --- */
 function startMinistro(){
-  initStatoBase();                                  // S.livello=2, S.dicastero impostati in applicaPersonaggio
+  initStatoBase(); if(S.rcScala) S.rcScala.dura=1;   // PANEL-RE: rcSalto                                  // S.livello=2, S.dicastero impostati in applicaPersonaggio
   S.premier=generaPremier();
   installaProfilo(GOVERNI_PROFILI[profByAsse(S.premier.asse)]);   // la politica nazionale è del premier (tranne il tuo dicastero, che muovi tu) — L104-3: senza salto di disavanzo
   S.snap=Object.assign({},S.pol);
@@ -13196,7 +13196,7 @@ function resolveItemCore(idx,ci){
       if(it.tipo==='chiamata'){ it.resolved=true; return diventaMinistro(); }   // livello 1→2: la chiamata a Roma
       let ok=false, score=null;
       if(it.tipo==='successione') ok=true;
-      else { score=(S.capitale||0)*0.8+umoreMedio()*0.2+dadoNotte('ministro', Math.random()*16-8); ok=score>=50; }   /* L275-36 (F8) · il dado ±8 della sfida da ministro: stessa chiamata a Math.random, valore fermo per il mese (dadoNotte) */   // primaria: pesata sul CAPITALE (che controlli) → costruirlo a 70 garantisce il salto; le correnti aiutano
+      else { score=(S.capitale||0)*0.8+umoreMedio()*0.2+dadoNotte('ministro', Math.random()*16-8)-(typeof rcSalto==='function' ? rcSalto() : 0); ok=score>=50; }   /* L275-36 (F8) · il dado ±8 della sfida da ministro: stessa chiamata a Math.random, valore fermo per il mese (dadoNotte) */   // primaria: pesata sul CAPITALE (che controlli) → costruirlo a 70 garantisce il salto; le correnti aiutano
       if(it.tipo==='successione'){ it.resolved=true; return diventaPremier(false); }   // successione = subentro (no elezione)
       /* L261-2 · la sfida si conta in una notte dei militanti: lo score è già estratto qui sopra, la notte lo mette in scena e alla fine
          sfidaMinistroEsito fa la coda di sempre (con la pagina; senza, o a interruttore spento, subito — com'era). */

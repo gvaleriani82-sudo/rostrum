@@ -144,7 +144,7 @@ html.mov-spento #sp-scena img, html.mov-ridotto #sp-scena img{ animation:none; }
 html.splus #sp-scena::after{ content:''; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(180deg, rgba(7,9,13,.30) 0, rgba(7,9,13,0) 22%, rgba(7,9,13,0) 46%, rgba(7,9,13,.86) 100%), linear-gradient(90deg, rgba(7,9,13,0) 82%, rgba(16,20,29,.75) 100%); }
 html.splus #sp-scena .sp-did{ position:absolute; left:28px; right:120px; bottom:24px; z-index:1; transition:bottom .25s ease; }
-html.splus body:has(#voce-sott.on) #sp-scena .sp-did{ bottom:92px; }   /* the voice caption takes the bottom edge while a line is spoken */
+html.splus body:has(#voce-sott.on) #sp-scena .sp-did{ bottom:142px; }   /* the voice caption takes the bottom edge while a line is spoken */
 html.splus #sp-scena .sp-did .k{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#e2bd74; }
 html.splus #sp-scena .sp-did .t{ margin-top:6px; font-family:'Fraunces',serif; font-weight:600; font-size:34px; line-height:1.08; color:#f3ecd8; text-shadow:0 2px 18px rgba(0,0,0,.7); max-width:18em; }
 html.splus .sp-mappa-btn{ position:fixed; z-index:26; min-height:36px; padding:0 14px; border-radius:18px; border:1px solid rgba(243,236,216,.4); background:rgba(13,16,23,.72); color:#f3ecd8;
@@ -155,7 +155,7 @@ html.splus .modal:has(> .mscene-box:first-child){ max-width:min(1040px, calc(92 
 html.splus .modal .mscene{ max-height:none; }
 
 /* 8 · the voice caption: bottom centre of the stage, never over the column, the bar or the area panel (which is bottom-left, 380 wide) */
-html.splus body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game.con-tavolo:not([style*="none"])) #voce-sott{ top:auto; bottom:calc(var(--endH,72px) + 16px);
+html.splus body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game.con-tavolo:not([style*="none"])) #voce-sott{ top:auto; bottom:calc(var(--endH,72px) + 66px);
   left:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + 16px); right:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + var(--sp-col) + 16px); }
 html.splus body:not(.notte-sul-tavolo):not(:has(.ov.on)):has(#game.con-tavolo:not([style*="none"]) #tavolo .tv-info > *) #voce-sott{ left:calc(max(0px, (100 * var(--stageVw) - 1280px) / 2) + 404px); }
 

@@ -7,7 +7,7 @@
    4. A diplomat who sends no mission loses standing each month, and is recalled after RC.richiamoMesi months under RC.richiamo.
    5. One progress line per level (#lampo-meta, outside challenges). */
 'use strict';
-const RC={ attesa:12, sconfitte:3, capSfida:50, mesiMinistro:18, capMese:0.5, erosione:2, richiamo:35, richiamoMesi:3 };
+const RC={ attesa:12, sconfitte:3, capSfida:50, mesiMinistro:18, capMese:0.5, erosione:2, richiamo:35, richiamoMesi:3, salto:6 };
 function rcScalaOn(){ return typeof RC_SCALA!=='undefined' && RC_SCALA && typeof S!=='undefined' && !!S && !!S.rcScala && !(typeof LAMPO!=='undefined' && LAMPO); }
 function rcScalaNuova(){ if(typeof RC_SCALA!=='undefined' && RC_SCALA && S && !(typeof LAMPO!=='undefined' && LAMPO)) S.rcScala={ loc:0, sfide:0, attesa:null, cap:null, minDal:null, sotto:0 }; }
 function rcMese(){ return S.year*12+S.month; }
@@ -37,7 +37,10 @@ function rcDiventaLocale(){ if(!rcScalaOn()) return; if(S.rcScala.cap!=null){ S.
 /* 2 · the leadership challenge: the odds of the real rule.
    minister: capital*0.8 + mean mood*0.2 + die(-8..8) >= 50 · primary: basePrimaria().base + die(-3..3) >= soglia */
 function rcQuota(x){ return Math.round(clamp(x,0,1)*100); }
-function rcOddsMinistro(){ return rcQuota(((S.capitale||0)*0.8+umoreMedio()*0.2+8-50)/16); }
+/* PANEL-RE: careers that START as a minister (S.rcScala.dura, startMinistro; who climbed from below keeps the old odds) need RC.salto points more to win the challenge as minister: at capital 50 the printed odds
+   are about one in four instead of two in three, so waiting and building capital is a real choice */
+function rcSalto(){ return (rcScalaOn() && S.rcScala.dura) ? RC.salto : 0; }
+function rcOddsMinistro(){ return rcQuota(((S.capitale||0)*0.8+umoreMedio()*0.2+8-50-rcSalto())/16); }
 function rcOddsPrimaria(base, soglia){ return rcQuota((base+3-soglia)/6); }
 function rcRigaOddsMinistro(){
   if(!rcScalaOn()) return '';

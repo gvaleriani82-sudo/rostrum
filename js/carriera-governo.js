@@ -10,22 +10,21 @@
    ONE number per door and role, written by .claude/rc-calibra.js (never by hand): USURA_PORTE = anchor points of wear a month,
    VENTO_PORTE = anchor points against the opposition. Negative = the door helps. */
 const USURA_K={ soglia:3, extra:0.12, molt:0.25, approva:55, ridaApprova:0.10, ridaConti:0.08, tetto:25, mesiTetto:48, voceK:0.7, voceZero:45, calo:2 };
-/* PANEL-RD #porte (switch CARRIERA_PORTE2, js/core.js; only NEW careers: S.usura.v=2).
+/* PANEL-RD #porte (switch CARRIERA_PORTE2, js/core.js; only NEW careers: S.usura.v=3; careers of round D keep v=2).
    1. PARTENZA_PORTE: doors whose start contradicts its own role (the player's side holds the majority while in opposition, or a
       government with no majority that falls within months). At the start seats, polls and anchors move to the share in the table.
    2. In opposition «my side» is bloccoIds() also under the 1953 electoral law (hook in bloccoElettorale): bloccoApparentato()
       took the government's lists, so headwind, Voice and campaign of the opposition all helped the government.
-   3. From the second consecutive government mandate the wear grows by mandato[door] x passi[how many] x a luck between 0 and 2 drawn once
-      when the mandate opens (S.usura.sorte): with a fixed growth every door flipped from «always kept» to «always lost». The goal
-      line prints the wear that results. Present-day only; the first mandate draws nothing. */
-const PORTE2_K={ mandato:{ 'italia/presente':0.09, 'germania/presente':0.05, 'regnounito/presente':0.25, 'usa/presente':0.45, 'francia/presente':0.21 }, altri:0.04, passi:[0,1,1,1.1], chiamataUsa:58 };
+   3. From the second consecutive government mandate the wear changes by MANDATI_PORTE[door] x a luck between 0 and 2 drawn once when
+      the mandate opens (S.usura.sorte): with a fixed number every door flipped from «always kept» to «always lost». The goal line
+      prints the wear that results. */
+const PORTE2_K={ altri:0.04, chiamataUsa:58 };
 const PARTENZA_PORTE={ 'italia/italia1950':{opposiz:51}, 'germania/de1960':{opposiz:51}, 'francia/fr1950':{governo:51} };
-function porte2On(){ return !!(typeof S!=='undefined' && S && S.usura && S.usura.v===2); }
+function porte2On(){ return !!(typeof S!=='undefined' && S && S.usura && S.usura.v>=2); }
 /* 4. italia1980: in 1994 the historical collapse of the DC leaves it under half its opening strength, so the lost vote ended the
-   career in the same month. On the doors listed here the «collapsed party» threshold is measured again from the strength the party
+   career in the same month (other doors of the past did the same). In every new career the «collapsed party» threshold is measured again from the strength the party
    has when it goes into opposition (the f0Rientro of L237-2ter). Called by goOpposizione. */
-const RIBASA_PORTE={ 'italia/italia1980':1 };
-function porte2Ribasa(){ if(porte2On() && RIBASA_PORTE[S.usura.porta] && S.forze) S.f0Rientro=Math.min(mioPartito().forza, S.forze[S.partito]||0); }
+function porte2Ribasa(){ if(porte2On() && (S.usura.v===3 || S.usura.porta==='italia/italia1980') && S.forze) S.f0Rientro=Math.min(mioPartito().forza, S.forze[S.partito]||0); }
 /* seats, polls and anchors: n points from the parties in `da` to those in `a`, each side shared by seats */
 /* present-day USA: the presidential calendar is fixed, so a call to government that comes at capital 70 leaves a few months
    before the White House changes hands; there the call comes from 58 */
@@ -58,6 +57,16 @@ function partenzaEquilibrio(){
   if(S.forzaUrnaPrec!=null) S.forzaUrnaPrec=S.forze[mio];
 }
 
+/* RD-CALIBRA:BEGIN — wear a month added in the [2nd, 3rd and later] consecutive government mandate, times the luck of the mandate; negative =
+   relief (in many doors of the past the old incumbency wear made the second vote a certain loss). Written by .claude/rd-calibra.js */
+const MANDATI_PORTE={"italia/presente":[0.09,0.09],"germania/presente":[0.05,0.05],"regnounito/presente":[0.25,0.25],"usa/presente":[0.45,0.45],"francia/presente":[0.21,0.21],"italia/italia1950":[-0.8,-0.35],"italia/italia1960":[0.025,-0.2],"italia/italia1970":[-1.6,-0.4],"italia/italia1990":[-1.6,-0.088],"italia/italia2000":[-0.8,-1],"regnounito/uk1950":[0.113,0.2],"regnounito/uk1960":[-0.1,-0.3],"regnounito/uk1970":[0,0.013],"regnounito/uk1990":[-0.4,-3.2],"regnounito/uk2000":[-0.8,-0.5],"germania/de1950":[0.2,0.1],"germania/de1960":[-2.8,-1.2],"germania/de1980":[0.1,0.05],"germania/de1990":[-2.1,-1.6],"germania/de2000":[-0.4,-0.05],"francia/fr1950":[-8,-6],"francia/fr1980":[-0.6,-0.5],"francia/fr1990":[-0.45,-0.3],"francia/fr2000":[-0.2,-0.35],"francia/fr1960":[-0.4,-0.188],"francia/fr1970":[-0.6,0],"regnounito/uk1980":[-0.05,-0.6],"italia/italia1980":[0.15,-0.588]};
+/* RD-CALIBRA:END */
+/* round E (S.usura.v=3): doors on a knife edge at the FIRST vote get a luck of plus or minus this wear a month, drawn at the start */
+const SORTE_PORTE={ 'francia/fr1950':0.5 };
+/* doors where the public accounts must count more: deficit points above the threshold cost `extra`, accounts in order earn `rida`,
+   and the relief can pile up to `fondo` */
+const CONTI_PORTE={ 'regnounito/uk1970':{ extra:0.35, rida:0.15, fondo:5 } };
+function contiPorta(){ var P=(typeof globalThis!=='undefined') ? globalThis.__USURA_PROVA : null; return (porte2On() && S.usura.v===3) ? ((P && P.conti) || CONTI_PORTE[S.usura.porta] || null) : null; }
 /* RC-CALIBRA:BEGIN */
 const USURA_PORTE={"italia/presente":0.075,"francia/presente":-0.237,"usa/presente":-0.237,"regnounito/presente":-0.01,"germania/presente":0.412,"italia/italia1950":0.725,"italia/italia1970":-0.018,"italia/italia1960":0.438,"regnounito/uk1950":-0.488,"regnounito/uk1960":-0.05,"regnounito/uk1970":-0.05,"regnounito/uk1980":0.138,"regnounito/uk1990":0.5,"regnounito/uk2000":0.238,"francia/fr1950":0.2,"francia/fr1960":-0.05,"francia/fr1970":0.2,"francia/fr1980":0.463,"francia/fr1990":-0.05,"francia/fr2000":0.55,"germania/de1950":0.671,"germania/de1960":2.525,"germania/de1970":0.2,"germania/de1980":-0.15,"germania/de1990":2.638,"germania/de2000":0.138,"usa/us1950":0.238,"usa/us1960":0.253,"usa/us1970":0.253,"usa/us1980":0.288,"usa/us1990":-0.112,"usa/us2000":-0.05,"italia/italia2000":0.375,"italia/italia1990":0.012,"italia/italia1980":-0.488,"australia/presente":0.638,"india/presente":-0.112,"sudafrica/presente":0.725,"argentina/presente":0.463,"giappone/presente":0.638,"canada/presente":0.9,"spagna/presente":0.288,"coreasud/presente":0.463,"brasile/presente":-0.675,"messico/presente":0.075,"nigeria/presente":0.2,"danimarca/presente":0.463,"paesibassi/presente":0.55,"svezia/presente":0.2,"norvegia/presente":0.55,"belgio/presente":0.138};
 const VENTO_PORTE={"italia/presente":29.5,"francia/presente":16.9,"usa/presente":33.3,"regnounito/presente":7.9,"germania/presente":25.4,"italia/italia1950":0,"italia/italia1970":12.2,"italia/italia1960":13,"regnounito/uk1950":31.9,"regnounito/uk1960":14.6,"regnounito/uk1970":11,"regnounito/uk1980":13.3,"regnounito/uk1990":14.5,"regnounito/uk2000":12.2,"francia/fr1950":12,"francia/fr1960":28.6,"francia/fr1970":31.7,"francia/fr1980":21,"francia/fr1990":35.3,"francia/fr2000":25.2,"germania/de1950":30.9,"germania/de1960":0,"germania/de1970":15.5,"germania/de1980":29.9,"germania/de1990":0,"germania/de2000":0,"usa/us1950":26.4,"usa/us1960":24.7,"usa/us1970":29.2,"usa/us1980":21.7,"usa/us1990":27.9,"usa/us2000":27.4,"italia/italia2000":16.7,"italia/italia1990":22.1,"italia/italia1980":5.5,"australia/presente":31.2,"india/presente":29.8,"sudafrica/presente":37.7,"argentina/presente":34.3,"giappone/presente":34.9,"canada/presente":-13.5,"spagna/presente":32,"coreasud/presente":33.5,"brasile/presente":-45,"messico/presente":33.4,"nigeria/presente":-29.2,"danimarca/presente":32,"paesibassi/presente":17.2,"svezia/presente":30.6,"norvegia/presente":-13.5,"belgio/presente":-4.5};
@@ -65,7 +74,7 @@ const VENTO_PORTE={"italia/presente":29.5,"francia/presente":16.9,"usa/presente"
 function usuraAttiva(){ return !!(!(typeof globalThis!=='undefined' && globalThis.__USURA_PROVA && globalThis.__USURA_PROVA.off) && typeof CARRIERA_USURA!=='undefined' && CARRIERA_USURA && typeof S!=='undefined' && S && S.usura && S.livello===3 && !(typeof LAMPO!=='undefined' && LAMPO)); }
 function voceCarrieraOn(){ return usuraAttiva() && !!S.opposizione; }
 /* PANEL-RD #porte: the doors retuned in round D; with the switch off the round C tables above apply */
-const PORTE2_TAVOLA={ usura:{ 'regnounito/uk1970':-0.08, 'francia/fr1950':4.28 }, vento:{ 'germania/de1960':8 } };
+const PORTE2_TAVOLA={ usura:{ 'regnounito/uk1970':-0.08, 'francia/fr1950':4.1 }, vento:{ 'germania/de1960':8 } };
 function usuraValore(tipo){
   var P=(typeof globalThis!=='undefined') ? globalThis.__USURA_PROVA : null;   // the calibration bench only
   if(P && P[tipo]!=null) return P[tipo];
@@ -74,20 +83,23 @@ function usuraValore(tipo){
 }
 /* what the next month adds to the wear (positive = the government loses) */
 function porte2Crescita(){
-  if(!porte2On() || S.scenario!=='presente' || !S.usura.seq) return 0;
-  var P=(typeof globalThis!=='undefined') ? globalThis.__USURA_PROVA : null, k=(P && P.k!=null) ? P.k : PORTE2_K.mandato[S.usura.porta];
-  if(k==null) k=PORTE2_K.altri;
-  return k*PORTE2_K.passi[Math.min(S.usura.seq, PORTE2_K.passi.length-1)]*(typeof S.usura.sorte==='number' ? S.usura.sorte : 1);
+  if(!porte2On()) return 0;
+  var u=S.usura, P=(typeof globalThis!=='undefined') ? globalThis.__USURA_PROVA : null, m=MANDATI_PORTE[u.porta], sorte=(typeof u.sorte==='number') ? u.sorte : 1;
+  if(!u.seq) return (u.v===3 && SORTE_PORTE[u.porta] && typeof u.sorte==='number') ? SORTE_PORTE[u.porta]*(sorte-1) : 0;
+  if(u.v===2 && S.scenario!=='presente') return 0;   // careers of round D: present-day only
+  var i=Math.min(u.seq,2)-1, k=(P && P.k && P.k[i]!=null) ? P.k[i] : (m ? m[i] : (S.scenario==='presente' ? PORTE2_K.altri : 0));
+  return k*sorte;
 }
+function porte2Sorte(){ return S.usura.seq ? (S.usura.v===3 || S.scenario==='presente') : (S.usura.v===3 && !!SORTE_PORTE[S.usura.porta]); }
 function usuraMensile(){ return usuraValore('usura') + porte2Crescita(); }
 function usuraPasso(){
-  var d=usuraMensile(), def=(typeof computeDeficit==='function') ? computeDeficit() : (S.ind.deficit||0), m=d;
-  if(def>USURA_K.soglia) m+=(def-USURA_K.soglia)*(USURA_K.extra+Math.max(0,d)*USURA_K.molt);
-  else m-=USURA_K.ridaConti;
+  var d=usuraMensile(), def=(typeof computeDeficit==='function') ? computeDeficit() : (S.ind.deficit||0), m=d, c=contiPorta();
+  if(def>USURA_K.soglia) m+=(def-USURA_K.soglia)*((c ? c.extra : USURA_K.extra)+Math.max(0,d)*USURA_K.molt);
+  else m-=c ? c.rida : USURA_K.ridaConti;
   if((S.ind.consenso||0)>USURA_K.approva) m-=USURA_K.ridaApprova;
   return m;
 }
-function usuraLimiti(){ var d=usuraMensile()*USURA_K.mesiTetto; return { min:Math.min(0,d), max:Math.max(USURA_K.tetto,d) }; }
+function usuraLimiti(){ var d=usuraMensile()*USURA_K.mesiTetto; var c=contiPorta(); return { min:Math.min(0,d)-(c ? c.fondo : 0), max:Math.max(USURA_K.tetto,d) }; }
 /* for the goal line (another file): {mensile, totale, tetto} in anchor points lost by the government (negative = gained);
    in opposition totale = the headwind and mensile = the Voice's monthly effect on the polls (positive = the player gains). null = no rule. */
 function usuraInfo(){
@@ -118,7 +130,7 @@ function usuraLato(){
 function usuraMese(){
   if(!usuraAttiva()) return null;
   if(S.opposizione){ S.usura.chi=null; S.usura.tot=0; return usuraDelta(usuraLato(), -usuraValore('vento')); }
-  if(S.usura.chi!==S.mandate){ if(porte2On()) { S.usura.seq=(S.usura.chi==null) ? 0 : (S.usura.seq||0)+1; if(S.usura.seq && S.scenario==='presente') S.usura.sorte=2*Math.random(); } S.usura.chi=S.mandate; S.usura.tot=0; }
+  if(S.usura.chi!==S.mandate){ if(porte2On()) { S.usura.seq=(S.usura.chi==null) ? 0 : (S.usura.seq||0)+1; if(porte2Sorte()) S.usura.sorte=2*Math.random(); else delete S.usura.sorte; } S.usura.chi=S.mandate; S.usura.tot=0; }
   var L=usuraLimiti(); S.usura.tot=clamp(S.usura.tot+usuraPasso(), L.min, L.max);
   return usuraDelta(bloccoNotte(), -S.usura.tot);
 }
