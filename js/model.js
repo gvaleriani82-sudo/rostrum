@@ -522,6 +522,7 @@ function evolvePartiti(){
      `logorioTotale()`, che all'opposizione è zero — ed è per questo che il blocco avversario non si logorava. */
   const logorio=S.opposizione ? (S.logorioAvv||0) : logorioTotale();   // L77-3: accumulato mese per mese, col consenso di ogni mese
   const swing=(dif().swingGoverno!=null?dif().swingGoverno:1);
+  const usura=(typeof usuraMese==='function') ? usuraMese() : null;   // PANEL-RC #governo: the month's wear of power / headwind, as anchor deltas by party (null = no rule)
   const bonus=Math.min(Math.max(cons-50,0)/100*swing, logorio*0.7);
   const malus=Math.max(50-cons,0)/100*swing;
   const govF=clamp(1-logorio+bonus-malus, 0.4, 1.2);
@@ -530,7 +531,7 @@ function evolvePartiti(){
     const sodd=w>0?s/w:50;                 // soddisfazione della base 0..100
     /* L111-1 · L'ÀNCORA DEL DECENNIO: un partito può dichiarare `forzaAncora`, l'equilibrio verso cui lo tira la molla, diverso dalla
        forza d'avvio (`forza` resta le urne d'apertura). Assente = `forza`, come sempre. Le tappe marcate si sommano come prima. */
-    const anc=Math.max(1, (p.forzaAncora!=null ? p.forzaAncora : p.forza)+((S.ancoraTappa&&S.ancoraTappa[p.id])||0));   // L106-3: l'àncora segue le tappe MARCATE (riallineamentoTappa)
+    const anc=Math.max(1, (p.forzaAncora!=null ? p.forzaAncora : p.forza)+((S.ancoraTappa&&S.ancoraTappa[p.id])||0)+((usura&&usura[p.id])||0)/* PANEL-RC #governo */);   // L106-3: l'àncora segue le tappe MARCATE (riallineamentoTappa)
     let sc=anc*(0.5+sodd/100);
     if(S.coalizione && S.coalizione.includes(p.id)) sc*=govF;   // governare bene cresce, male cede voti all'opposizione
     score[p.id]=sc; tot+=sc;
@@ -542,6 +543,7 @@ function evolvePartiti(){
   for(const p of parts) S.forze[p.id]=Math.max(2,S.forze[p.id]);
   let sum=0; for(const p of parts) sum+=S.forze[p.id];
   for(const p of parts) S.forze[p.id]=S.forze[p.id]/sum*100;
+  if(typeof voceCarrieraMese==='function') voceCarrieraMese();   // PANEL-RC #governo: the Voice of a career in opposition
   if(typeof lampoRMeseForze==='function') lampoRMeseForze();   // PANEL-R4 #5: nella sfida, le rate del territorio e il passo dei sondaggi (niente fuori)
 }
 
@@ -898,7 +900,7 @@ function testaATesta(){
     if(dMe<dOp) mine+=f; else if(dOp<dMe) his+=f; else { mine+=f/2; his+=f/2; }
   }
   const tot=(mine+his)||1;
-  const cb=(S.opposizione && !(typeof lampoRVoceOn==='function' && lampoRVoceOn())/* PANEL-RB #campo: nella sfida la credibilità è già pagata mese per mese */)?(S.credibilita-50)*0.1:0;              // bonus/malus credibilità al voto (solo in opposizione)
+  const cb=(S.opposizione && !(typeof voceCarrieraOn==='function' && voceCarrieraOn())/* PANEL-RC #governo */ && !(typeof lampoRVoceOn==='function' && lampoRVoceOn())/* PANEL-RB #campo: nella sfida la credibilità è già pagata mese per mese */)?(S.credibilita-50)*0.1:0;              // bonus/malus credibilità al voto (solo in opposizione)
   const sp=spintaPresidenziale(), pres=S.opposizione ? S.governoAvversario : S.partito;
   const sv=sp ? (me===pres ? sp : -sp) : 0;                     // L216-1: la spinta dell'anno, vista dal tuo lato (0 = come prima)
   const myPct=clamp(mine/tot*100+cb+sv, 0, 100);

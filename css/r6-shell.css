@@ -439,3 +439,7 @@ html.splus #lampo-meta .lm-seg button.on{ background:var(--acc); color:#14181f; 
   #lampo-meta .lm-seg button{ flex:1 1 0; min-width:0; min-height:44px; padding:0 4px; }
 }
 /* PANEL-RB (integr.) — end */
+
+/* PANEL-RC #scala — the progress line: the long form on wide screens, the short one (.lm-tel) below 1000 px */
+@media (min-width:1000px){ #lampo-meta > .rc-t{ display:none; } }
+@media (max-width:999.98px){ #lampo-meta > .rc-d{ display:none; } #lampo-meta.aperta > .rc-d{ display:block; margin-top:3px; } }

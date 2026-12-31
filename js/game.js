@@ -538,6 +538,7 @@ function initStatoBase(){
   S.gruppo=null; S.sfidaSeme=null;   // L64-4 (dati puri)
   S.scioglimentiChiesti=0; S.scioglimentoScelto=false;   // L56-1 — dati puri, round-trip
   S.legislaturaDa=null;   // L104-2: il mese (anno×12+mese) in cui è nata l'Assemblea in vigore nel semipresidenziale (tappa o scioglimento); null = con la presidenza
+  if(typeof CARRIERA_USURA!=='undefined' && CARRIERA_USURA) S.usura={ porta:chosenCountry+'/'+(chosenScenario||'presente'), tot:0, chi:null };   // PANEL-RC #governo: this career plays with the wear of power and the Voice (js/carriera-governo.js)
   /* L53-2 — le due vie d'uscita dalla minoranza (dati puri, round-trip). `sostegno` è l'accordo esterno in
      corso; `sostegnoOfferto` marca il mandato in cui l'occasione è già passata, perché sia un'occasione e non
      un assillo mensile; `rimpastoOfferto` fa lo stesso per l'altra via. */
@@ -598,6 +599,7 @@ function initStatoBase(){
   S.pesoUE=pesoUEBase();   // peso del tuo gruppo a Bruxelles (solo ue:true, altrove null); si aggiorna alle europee
   initCorrenti();          // le tre correnti interne del partito (lotto primarie)
   S.biografia=bioVuota();  // la memoria della carriera (sistema narrativo, lotto 1)
+  if(typeof rcScalaNuova==='function') rcScalaNuova();   /* PANEL-RC #scala */
 }
 
 /* L262-2bis · IL LOGORIO GIÀ MATURATO di una porta che parte a mandato in corso. `mesiGiaInCarica` (campo facoltativo dello
@@ -1280,6 +1282,7 @@ function capitaleCresci(){
     return;
   }
   if(S.livello!==2) return;
+  if(typeof rcMinistroCapitale==='function') rcMinistroCapitale(cm);   /* PANEL-RC #scala */
   const m=DICASTERO_IND[S.dicastero];
   if(m){ const cur=S.ind[m[0]]; if(S.prevSettore!=null){ const delta=(cur-S.prevSettore)*m[1]; if(delta>0.3) S.capitale=clamp(S.capitale+0.4*cm,0,100); } S.prevSettore=cur; }
   if(typeof umoreMedio==='function' && umoreMedio()>60) S.capitale=clamp(S.capitale+0.2*cm,0,100);   // le correnti ti notano
@@ -1379,6 +1382,7 @@ function pickOccasione(){
   }
   if(S.livello!==2) return null;
   if(S.occUltima!=null && mese-S.occUltima<6) return null;
+  if(typeof rcOccasioneMinistro==='function'){ var rcO=rcOccasioneMinistro(mese); if(rcO!==undefined) return rcO; }   /* PANEL-RC #scala */
   /* SOLO vie reali (niente più candidatura offerta a freddo): il premier cade (successione) o lo batti in primaria. */
   /* L237-2bis (R1) · da PARTNER la primaria è di un altro partito: non si offre; la successione solo se il tuo partito è ORA il più
      forte della coalizione per seggi (altrimenti il partito che guida sceglie un altro dei suoi: «Cambio al vertice», advanceMonth). */
@@ -6887,6 +6891,7 @@ function startAttivista(){
    cablati). Serve il MIX: base (piazza) + reputazione media sui 6 gruppi (incl. i moderati → istituzionale) + autorevolezza. */
 function attLaureabile(){
   if(!S.attivista) return false;
+  if(typeof rcAttesa==='function' && rcAttesa()) return false;   /* PANEL-RC #scala */
   return S.attivista.base>=LAUREA_SOGLIE.base && mediaGruppi()>=LAUREA_SOGLIE.rep && S.attivista.autorev>=LAUREA_SOGLIE.autorev;
 }
 /* LA LAUREA — LA TRANSIZIONE 0→1 (Build A, L4): dall'attivista alla prima carica locale. Modellata su diventaPremier/
@@ -6914,6 +6919,7 @@ function diventaLocale(terrIdx){
   S.visibilita=30; S.credibilita=40; S.prevSettore=50;
   S.ministers=[]; S.coalizione=[S.partito]; S.seggi=(PAESE.coalizione||PAESE.comeSiVince==='parlamentare')?seggiNuovi():null;
   S.minoranza=false; S.tenuta={}; S.tenutaForza0={}; S.tenutaLiv={}; S.tenutaUltimo={}; S.mesiMinoranza=0;
+  if(typeof rcDiventaLocale==='function') rcDiventaLocale();   /* PANEL-RC #scala */
   initTerritori(); initPotereLocale();
   simulateLocale();                                  // consenso locale iniziale
   locPariInit();                                     // L260-8: i sindaci delle altre città (no-op con LOC_PARI spento)
@@ -7004,11 +7010,13 @@ function pickLocale(){
    soglia è LOCALE_SOGLIA, che la notte mostra come linea — chi cambia il 40 qui lo cambi lì. */
 function esitoElezioneLocale(){
   if(S.locale.consenso>=localeSoglia()){   // PANEL-R6 #22b: the line through localeSoglia() (40 with the switch off or in an older save)
+    if(typeof rcLocaleVinta==='function') rcLocaleVinta();   /* PANEL-RC #scala */
     S.mandate++; S.turnInMandate=0; S.locale.mandato++; S.capitale=clamp(S.capitale+5,0,100);
     bioFatto(T('Rieletto %R: mandato %N.').replace('%R', function(){ return ruoloLocale(); }).replace('%N', S.locale.mandato));   /* L275-38 (F5) */
     S.log.unshift({t:T('Rieletto'),x:T('Le urne locali ti confermano: comincia il mandato %N.').replace('%N',S.locale.mandato)});
     genAgenda(false); generaTitolo(); render(); commitSnap(); return;
   }
+  if(typeof rcLocaleSconfitta==='function' && rcLocaleSconfitta()) return;   /* PANEL-RC #scala */
   bioFatto(gn('Sconfitto alle comunali: la carriera si ferma alla guida %L.','Sconfitta alle comunali: la carriera si ferma alla guida %L.').replace('%L', function(){ return diLuogo(S.locale.nome); }));   /* L275-38 (F5): diLuogo dà «of X» in inglese */
   return gameOver('sconfittaLocale');
 }
@@ -10266,6 +10274,7 @@ function apriPrimaria(tipo, bonus){
     <div style="padding:0 18px 6px">${(S.correnti||[]).map(function(c){ const D=CORRENTI_DEF.find(function(d){return d.id===c.id;})||{};
       return `<div style="padding:5px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${T(D.nome)} <small style="color:var(--mut2)">· ${c.leader}</small></span><span class="mono">${Math.round(c.umore)}</span></div><div class="bar"><i style="width:${clamp(c.umore,2,100)}%;background:${c.umore<35?'var(--neg)':c.umore<50?'var(--warn)':'var(--pos)'}"></i></div></div>`; }).join('')}
       <div style="font-size:12px;color:var(--mut);margin-top:6px">${T("Pesano: l'umore delle correnti (50%), il consenso (%A · 30%), il potere locale (%B · 20%)%X.").replace('%A',Math.round(S.ind.consenso)).replace('%B',Math.round(pl)).replace('%X',(BP.simbolo?T(" — lo sfidante parte forte: guida un'area simbolo"):'')+(BP.rivale>0?T(' — lo sfidante parte forte: i traguardi mancati sono il suo argomento'):BP.rivale<0?T(' — lo sfidante parte debole: i traguardi centrati parlano per te'):''))}</div></div>
+    ${typeof rcRigaOddsPrimaria==='function'?rcRigaOddsPrimaria(tipo, BP.base, soglia):''}<!-- PANEL-RC #scala -->
     <div class="choices"><button class="opt" style="border-color:var(--brand)" onclick="votoMilitanti()"><span class="ol">${T('Vai al voto dei militanti →')}</span></button></div>`;
   document.getElementById('ov').classList.add('on');
 }
@@ -10279,6 +10288,7 @@ function esitoPrimaria(){
     document.getElementById('modal').innerHTML=`<div class="mt"><div class="kicker">${T('Primarie · esito')}</div><h2>${T('I militanti ti confermano')}</h2></div>
       <div class="mtext">${T('La sfida di <b>%V</b> rientra: il partito si ricompatta attorno alla tua leadership%M.').replace('%V',(S.sfida||{}).volto||'—').replace('%M',marg>=8?T(' con un margine netto'):marg<=2?T(', per un soffio'):'')}</div>
       <div class="choices"><button class="opt" style="border-color:var(--acc)" onclick="vinciPrimaria()"><span class="ol" style="color:var(--acc-ink)">${T(PRIM.tipo==='vigilia'?'Guida il partito alle urne →':'Torna a governare →')}</span></button></div>`;
+  } else if(typeof rcPrimariaPersa==='function' && rcPrimariaPersa(PRIM.tipo)){ rcPrimariaModale(PRIM.tipo);   /* PANEL-RC #scala */
   } else {
     gameOver('primaria');   // PRIM e S.sfida ancora vivi: l'epilogo nomina il volto
     PRIM=null;
@@ -13726,6 +13736,7 @@ function avanzaMese(){
     if(S.diplo){ S.diplo.mesiAlto=(S.diplo.credito>=70)?(S.diplo.mesiAlto||0)+1:0; }   // mesi a credito alto → garantiscono la promozione
     bilMese();   // L260-5: deriva dei partner trascurati e controllo di gennaio (no-op con DIPLO_BILATERALI spento)
     concMese();   // L260-5bis: il passo del concorrente (no-op con DIPLO_CONCORRENTE spento)
+    if(typeof rcDiploMese==='function' && rcDiploMese()) return;   /* PANEL-RC #scala */
     discorsoPartnerMese();   // L275-10: la promessa al partner alla scadenza, dopo il passo del livello (no-op senza promPar)
     genAgenda(false); render(); commitSnap();
     return;
@@ -13807,7 +13818,7 @@ function avanzaMese(){
         return election();
       }
     }
-    S.visibilita=clamp((S.visibilita||0)-4,0,100);                                   // il silenzio ti spegne (decadimento mensile)
+    S.visibilita=clamp((S.visibilita||0)-((typeof voceCarrieraOn==='function' && voceCarrieraOn()) ? USURA_K.calo : 4)/* PANEL-RC #governo */,0,100);                                   // il silenzio ti spegne (decadimento mensile)
     aggiornaSfida();                                                                 // la vita interna del partito non dorme nemmeno da sfidante
     genAgenda(false); forseSondaggio(); oppTragMese(); render(); commitSnap();   // L260-4bis: la tappa del trimestre dopo il sondaggio del mese (no-op con OPP_TRAGUARDI spento)
     if(sfidaMatura()) apriPrimaria('anticipata');                                    // congresso anticipato: il malcontento è maturo
@@ -14654,6 +14665,7 @@ function votoMilitanti(){
    resolveItem (gli esiti della carta e il loro suono), che a notte aperta non era passata. `diretto` = chiamata dentro resolveItemCore. */
 function sfidaMinistroEsito(it, ok, diretto, prima){
   if(ok){ it.resolved=true; return diventaPremier(true); }   // primaria = mandato vinto
+  if(typeof rcScalaOn==='function' && rcScalaOn()){ if(rcSfidaMinistroPersa()) return; } else   /* PANEL-RC #scala */
   S.capitale=clamp((S.capitale||0)-12,0,100);   // sconfitta ammorbidita: puoi ritentare
   it.resolved=true; it.outcome=T('Hai tentato il salto e fallito: resti ministro, ridimensionato.');
   S.log.unshift({t:T('Salto fallito'),x:T('La scalata si ferma qui: il capitale ne risente.')});
@@ -16508,11 +16520,11 @@ function governoEventDa(idx){
   let t=sub(T(ev.t||'')), text=sub(T(ev.text||''));   // i18n: T() sul template, PRIMA dei replace (%G/%M intatti)
   if(!capo){ t=su(t); text=su(text); }
   if(ev.scandalo){ const m=nomeLecito(rnd(PAESE.nomi), rnd(PAESE.cognomi)), sc=rnd(SCANDALI); t=t.replace(/%M/g,m); text=T('Il caso riguarda %M, ministro del governo.').replace('%M',m)+' '+su(T(sc.text)); }   // PANEL-R5 condotta: il ministro inventato non porta il nome del partito · PANEL-R6 (testi): due frasi («Nome (ministro del governo) emergono abusi…» non stava in piedi)
-  if(typeof lampoRVoceOn==='function' && lampoRVoceOn()) return { id:'gov_'+idx, kick:ev.kick, t:t, text:text, ch: ev.reactions.map(function(c){ return { l:c.l, e:c.e, spec:c, f:function(){ applyOppEffect(c); } }; }) };   // PANEL-RB #campo: nella sfida la carta ha un'identità (il mazzo) e i suoi numeri (la riga della Voce)
+  if((typeof lampoRVoceOn==='function' && lampoRVoceOn()) || (typeof voceCarrieraOn==='function' && voceCarrieraOn())/* PANEL-RC #governo */) return { id:'gov_'+idx, kick:ev.kick, t:t, text:text, ch: ev.reactions.map(function(c){ return { l:c.l, e:c.e, spec:c, f:function(){ applyOppEffect(c); } }; }) };   // PANEL-RB #campo: nella sfida la carta ha un'identità (il mazzo) e i suoi numeri (la riga della Voce)
   return { kick:ev.kick, t:t, text:text, ch: ev.reactions.map(function(c){ return { l:c.l, e:c.e, f:function(){ applyOppEffect(c); } }; }) };
 }
 /* Bonus/malus della credibilità al voto (solo in opposizione): (credibilità−50)×0,1 punti percentuali. */
-function credBonus(){ return (S.opposizione && !(typeof lampoRVoceOn==='function' && lampoRVoceOn())/* PANEL-RB #campo: la credibilità si paga mese per mese, nella Voce */) ? (S.credibilita-50)*0.1 : 0; }
+function credBonus(){ return (S.opposizione && !(typeof voceCarrieraOn==='function' && voceCarrieraOn())/* PANEL-RC #governo */ && !(typeof lampoRVoceOn==='function' && lampoRVoceOn())/* PANEL-RB #campo: la credibilità si paga mese per mese, nella Voce */) ? (S.credibilita-50)*0.1 : 0; }
 
 /* ===== Leggi (riforme on/off, distinte dalle politiche a cursore) ===== */
 /* PANEL-R5 condotta · le leggi di cui il gioco non attribuisce il favore o il voto a un partito col suo nome: accanto alla legge si nominano
@@ -16750,7 +16762,7 @@ const LAMPO_SCENARI=[
     avvio:{ forze:{ uk_con:17.8, uk_lab:-8.9, uk_reform:-8.9 } } },
   { id:'de_opp', formato:'campagna', paese:'germania', scenario:'presente', lato:'opposizione', partito:'de_spd', mesi:12, minuti:12, valuta:'campagna',
     titolo:'Germania: la sinistra al bivio', luogo:'Germania, oggi · all\'opposizione',
-    situazione:'Guidi i socialdemocratici all\'opposizione. Il governo di centro-destra ha una maggioranza stretta, e per tornare al governo ti serve un blocco che arrivi a metà del Bundestag.',
+    situazione:'Guidi i socialdemocratici all\'opposizione. Il governo di centro-destra ha una maggioranza stretta, e per tornare al governo ti serve un blocco che arrivi a metà del Bundestag. Scenario di fantasia: qui la CDU/CSU governa con la FDP e la SPD è all\'opposizione.',
     obiettivo:'Vinci le elezioni fra dodici mesi.', stelle:LAMPO_STELLE_CAMPAGNA,
     avvio:{ forze:{ de_spd:5.5, de_cdu:-5.5 } } },
   { id:'it_gov', formato:'campagna', paese:'italia', scenario:'presente', lato:'governo', partito:'it_fi', mesi:12, minuti:12, valuta:'campagna',
@@ -16778,7 +16790,7 @@ const LAMPO_SCENARI=[
       regole:{ rimpasto:false, sfiducia:false, sondaggi:{ amp:1.8 }, carte:true, terra:{ mesi:3, ripeti:0.5 }, deficit:{ soglia:5, k:3 }, stelle:[3,6] } } },
   { id:'fr_gov', formato:'campagna', paese:'francia', scenario:'presente', lato:'governo', partito:'fr_ren', mesi:12, minuti:12, valuta:'campagna',
     titolo:'Francia: la successione', luogo:'Francia, oggi · al governo',
-    situazione:'Guidi il partito di centro che governa dall\'Eliseo. Fra dodici mesi c\'è la presidenziale, e al ballottaggio ti aspetta la destra nazionale, avanti nei sondaggi.',
+    situazione:'Guidi il partito di centro che governa dall\'Eliseo. Fra dodici mesi c\'è la presidenziale, e al ballottaggio ti aspetta la destra nazionale, avanti nei sondaggi. Scenario di fantasia: qui il presidente uscente può ricandidarsi.',
     obiettivo:'Vinci la presidenziale fra dodici mesi.', stelle:LAMPO_STELLE_CAMPAGNA,
     avvio:{ forze:{ fr_sx:-6, fr_ren:-5.75, fr_rn:11.75 }, coalizione:['fr_lr'] } },
   { id:'us_opp', formato:'campagna', paese:'usa', scenario:'presente', lato:'opposizione', partito:'us_dem', mesi:12, minuti:12, valuta:'campagna',
@@ -16901,9 +16913,18 @@ function lampoSalvaSpento(){ return !!LAMPO; }   // L251-2: il punto unico — s
 function lampoElenco(){ return LAMPO_SCENARI.concat(LAMPO_CRISI_ATTIVO ? LAMPO_CRISI.filter(function(d){ return LAMPO_CRISI_NASCOSTE.indexOf(d.id)<0; }) : []).concat(LAMPO_MOSTRA_PROVA ? [LAMPO_PROVA] : []); }   // L251-5: la crisi da risolvere solo col suo interruttore
 function lampoDef(id){ if(id===LAMPO_PROVA.id) return LAMPO_PROVA; for(var i=0;i<LAMPO_SCENARI.length;i++) if(LAMPO_SCENARI[i].id===id) return LAMPO_SCENARI[i];
   for(var j=0;j<LAMPO_CRISI.length;j++) if(LAMPO_CRISI[j].id===id) return LAMPO_CRISI[j]; return null; }
-function lampoLeggi(){ var t=lsGet(LAMPO_CHIAVE); if(!t) return {}; try{ var o=JSON.parse(t); return (o && typeof o==='object' && !Array.isArray(o)) ? o : {}; }catch(e){ return {}; } }
-function lampoRecord(id){ var v=lampoLeggi()[id]; return (v && typeof v==='object' && typeof v.stelle==='number') ? v : null; }
-function lampoStelleTotali(){ var o=lampoLeggi(), n=0; Object.keys(o).forEach(function(k){ var v=o[k]; if(v && typeof v.stelle==='number') n+=Math.max(0, Math.min(3, Math.round(v.stelle))); }); return n; }
+function lampoLeggi(){ var t=lsGet(LAMPO_CHIAVE); if(!t) return {}; try{ var o=JSON.parse(t); if(!o || typeof o!=='object' || Array.isArray(o)) return {}; lampoCopiaVecchi(t, o); return o; }catch(e){ return {}; } }
+/* PANEL-RC #piccole: il record di una campagna (valuta 'campagna') conta solo con il marcatore regole:3, scritto dalle regole ribilanciate.
+   Uno senza marcatore è un record vecchio: non si vede (né stelle né «record»), un risultato nuovo lo sostituisce. Il valore vecchio
+   resta intero in hos_lampo_vecchi, copiato una sola volta (lampoCopiaVecchi). Crisi e prova: come prima. */
+const LAMPO_REGOLE_CAMPAGNA=3;
+function lampoRecordDi(o, id){ var v=o ? o[id] : null; if(!v || typeof v!=='object' || typeof v.stelle!=='number') return null; var d=lampoDef(id); if(d && d.valuta==='campagna' && v.regole!==LAMPO_REGOLE_CAMPAGNA) return null; return v; }
+function lampoCopiaVecchi(t, o){
+  if(lsGet('hos_lampo_vecchi')!=null) return;
+  var ce=Object.keys(o).some(function(k){ return o[k] && typeof o[k]==='object' && typeof o[k].stelle==='number' && !lampoRecordDi(o, k); });
+  if(ce) lsSet('hos_lampo_vecchi', t); }
+function lampoRecord(id){ return lampoRecordDi(lampoLeggi(), id); }
+function lampoStelleTotali(){ var o=lampoLeggi(), n=0; Object.keys(o).forEach(function(k){ var v=lampoRecordDi(o, k); if(v) n+=Math.max(0, Math.min(3, Math.round(v.stelle))); }); return n; }
 function lampoMeseAss(){ return S.year*12+S.month; }
 function lampoTrascorsi(){ return (LAMPO && S && LAMPO.mese0!=null) ? lampoMeseAss()-LAMPO.mese0 : 0; }
 function lampoRestano(){ return LAMPO ? Math.max(0, LAMPO.mesi-lampoTrascorsi()) : 0; }
@@ -16978,10 +16999,11 @@ function lampoFine(r){
     LAMPO.esito={ stelle:st, punti:pt, riga:r.riga||'', motivo:r.motivo||null, record:false, giorno:true, valida:valida };
     if(typeof lampoFineSchermo==='function') lampoFineSchermo(LAMPO.esito);
     return LAMPO.esito; }
-  var tutto=lampoLeggi(), vec=tutto[LAMPO.id], v=(vec && typeof vec==='object' && typeof vec.stelle==='number') ? vec : null;
+  var tutto=lampoLeggi(), v=lampoRecordDi(tutto, LAMPO.id);   // PANEL-RC #piccole: una campagna senza regole:3 non ha record
   var record=!v || st>v.stelle || (st===v.stelle && pt>(v.punti||0));
   if(st===0 && !v) record=false;   // zero stelle al primo giro non è un record
   tutto[LAMPO.id]={ stelle:v ? Math.max(v.stelle, st) : st, punti:(record || !v) ? pt : v.punti, giocate:((v && v.giocate) || 0)+1 };
+  if(lampoDef(LAMPO.id) && lampoDef(LAMPO.id).valuta==='campagna') tutto[LAMPO.id].regole=LAMPO_REGOLE_CAMPAGNA;   // PANEL-RC #piccole: il record delle campagne nuove ha il marcatore
   if(lampoCrisiNuova() && (record || !v || v.regole===2)) tutto[LAMPO.id].regole=2;   // PANEL-RB #ordine 3: il record è fatto con le regole nuove (punti 0-100); uno vecchio (punti = mesi rimasti) resta com'è finché non lo batti
   lsSet(LAMPO_CHIAVE, JSON.stringify(tutto));
   LAMPO.esito={ stelle:st, punti:pt, riga:r.riga||'', motivo:r.motivo||null, record:record };
@@ -17879,7 +17901,7 @@ function lampoRDuello(){ return !!(lampoRRegole() && typeof PAESE!=='undefined' 
 function lampoRVoce(v, c){ return Math.sqrt(Math.max(0, (v==null ? (S.visibilita||0) : v)) * Math.max(0, (c==null ? (S.credibilita||0) : c))); }
 function lampoRVocePunti(voce){ var R=lampoRRegole(); return R && R.voce ? ((voce==null ? lampoRVoce() : voce)-lampoRVoceZero())/10*R.voce.k : 0; }
 function lampoRVoceZero(){ var R=lampoRRegole(); return (R && R.voce && R.voce.neutro) || 50; }
-function lampoRbSpec(c){ return lampoRVoceOn() ? c : undefined; }
+function lampoRbSpec(c){ return (lampoRVoceOn() || (typeof voceCarrieraOn==='function' && voceCarrieraOn())/* PANEL-RC #governo */) ? c : undefined; }
 function lampoRbPct(x){ var r=Math.round(x*10)/10; if(x<=50 && r>50) r=50; if(x<50 && r>=50) r=49.9; if(x>50 && r<=50) r=50.1; return r; }   // il decimale non contraddice l'esito
 /* x punti di quota da chi sta col rivale a chi sta con te, in proporzione alla forza di ognuno; chi è a metà strada non si muove */
 function lampoRSpinta(x){
@@ -17918,7 +17940,7 @@ function lampoRVoceDopo(c){
   } finally { S.credibilita=c0; }
 }
 function lampoRVoceRiga(d, ci){
-  if(!lampoRVoceOn() || !d || !d.ch || !d.ch[ci] || !d.ch[ci].spec) return '';
+  if(!(lampoRVoceOn() || (typeof voceCarrieraOn==='function' && voceCarrieraOn())/* PANEL-RC #governo */) || !d || !d.ch || !d.ch[ci] || !d.ch[ci].spec) return '';
   var x=lampoRVoceDopo(d.ch[ci].spec), f=function(n){ return fmt(n,0); }, v0=lampoRVoce(), dv=Math.round(x.voce)-Math.round(v0);
   var val=T('Voce <b>%A → %B</b>').replace('<b>', '<b style="color:inherit">').replace('%A', f(v0)).replace('%B', f(x.voce)), det=T('Visibilità %A → %B, Credibilità %C → %D').replace('%A', f(S.visibilita||0)).replace('%B', f(x.vis)).replace('%C', f(S.credibilita||0)).replace('%D', f(x.cred));
   var col=dv>0 ? 'var(--pos)' : dv<0 ? 'var(--neg)' : 'inherit';
@@ -18172,7 +18194,7 @@ const LAMPO_RB={
     mazzo:LAMPO_RB_OPP_COMUNI.concat(LAMPO_RB_OGGI, [ 'dossier:o_san1', 'dossier:o_scu3', 'dossier:opp_squadra_ombra', 'dossier:om_scivolone', 'dossier:opp_duello_tv_col',
       'dossier:rb_uk_domande', 'dossier:rb_uk_destra', 'dossier:rb_uk_quattordici', 'dossier:rb_uk_comuni@m3-4' ]) },
   de_opp:{
-    situazione:'Guidi la SPD, il Partito Socialdemocratico, all\'opposizione. Governa la CDU/CSU con i liberali della FDP, e al Bundestag una maggioranza sua non ce l\'ha.<br><br>Fra dodici mesi si vota. Con i Verdi e la Linke puoi arrivare a metà del Bundestag, ma non ci arrivi da solo: chi sta all\'opposizione ha solo la sua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.',
+    situazione:'Guidi la SPD, il Partito Socialdemocratico, all\'opposizione. Governa la CDU/CSU con i liberali della FDP, e al Bundestag una maggioranza sua non ce l\'ha.<br><br>Fra dodici mesi si vota. Con i Verdi e la Linke puoi arrivare a metà del Bundestag, ma non ci arrivi da solo: chi sta all\'opposizione ha solo la sua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.<br><br>Scenario di fantasia: qui la CDU/CSU governa con la FDP e la SPD è all\'opposizione.',
     obiettivo:'Vinci le elezioni fra dodici mesi: al tuo blocco servono 316 seggi su 630 al Bundestag.',
     stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 333 seggi su 630', 'Vinci con almeno 352 seggi su 630'],
     avvio:{ governo:['de_cdu','de_fdp'], forze:{ de_spd:6.5, de_cdu:-5.5, de_afd:-1 }, ancore:{ de_spd:-14.5, de_grn:-3.5, de_cdu:11, de_afd:5, de_fdp:2.5 }, regole:LAMPO_RB_REGOLE },
@@ -18194,7 +18216,7 @@ const LAMPO_RB={
       'dossier:rb_fr80_nome@1-6', 'dossier:rb_fr80_comunisti', 'dossier:rb_fr80_carovita', 'dossier:rb_fr80_radio' ]) },
   fr_gov:{
     luogo:'Francia, aprile 2026 · al governo',
-    situazione:'Aprile 2026. Governi dall\'Eliseo con Renaissance, il partito di centro, insieme a Les Républicains, e all\'Assemblea ogni voto è una trattativa.<br><br>Fra dodici mesi si elegge il Presidente. Al secondo turno ti aspetta il Rassemblement National, e mese dopo mese il paese gli va incontro. Se non fai niente, fra un anno l\'Eliseo è suo.',
+    situazione:'Aprile 2026. Governi dall\'Eliseo con Renaissance, il partito di centro, insieme a Les Républicains, e all\'Assemblea ogni voto è una trattativa.<br><br>Fra dodici mesi si elegge il Presidente. Al secondo turno ti aspetta il Rassemblement National, e mese dopo mese il paese gli va incontro. Se non fai niente, fra un anno l\'Eliseo è suo.<br><br>Scenario di fantasia: qui il presidente uscente può ricandidarsi.',
     obiettivo:'Vinci la presidenziale dell\'aprile 2027: nel testa a testa serve più della metà dei voti.', stelle:LAMPO_RB_STELLE_DUO,
     avvio:{ data:{ anno:2026, mese:4, meseUrna:4 }, rivale:'fr_rn', forze:{ fr_sx:-6, fr_ren:-5.5, fr_rn:11.5 }, ancore:{ fr_ren:-9, fr_lr:-3.5, fr_sx:-5.5, fr_rn:17.5 }, coalizione:['fr_lr'],
       regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:5.5, k:3 }, stelle:[2.5,5] }) },
@@ -18292,6 +18314,7 @@ function lampoMetaDati(){
     tend:(typeof lampoRTendenza==='function') ? lampoRTendenza() : null, def:(typeof lampoRDeficitDati==='function') ? lampoRDeficitDati() : null };
 }
 function lampoMetaHtml(){
+  if(typeof rcMetaHtml==='function'){ var rcH=rcMetaHtml(); if(rcH) return rcH; }   /* PANEL-RC #scala */
   if(LAMPO && lampoCrisiNuova()) return crisiMetaHtml();   // PANEL-RB #ordine 3: la riga dell'obiettivo delle quattro crisi (js/crisi.js)
   var d=lampoMetaDati(); if(!d) return '';
   if(d.rb) return lampoRbMetaHtml(d);   // PANEL-RB #campo
@@ -18580,10 +18603,11 @@ function gameOver(reason){
   try{ aggiungiCarriera(reason); }catch(e){} chiudiAutosave();   // carriera chiusa: aggiorna lo storico e cancella l'autosave (niente "Continua")
   document.getElementById('ov').classList.remove('on');
   const years=S.year-(S.annoInizio||2025);
-  const title= T(reason==='crisi'?'Crisi di governo' : reason==='insolvenza'?'Il paese è insolvente' : reason==='rivolta'?'Un pezzo di paese ti ha voltato le spalle' : reason==='congresso'?'Il partito sceglie un nuovo leader' : reason==='primaria'?'Il partito sceglie lo sfidante' : reason==='ritiro'?'Il congedo' : reason==='condanna'?'La condanna' : reason==='salute'?(S.esitoSalute==='fatale'?'L\'ultimo giorno':'Le ragioni della salute') : reason==='silurato'?'Fuori dal governo' : reason==='sconfittaLocale'?'Sconfitta alle urne locali' : reason==='mandatoInt'?'Fine del mandato internazionale' : reason==='mandatoCompiuto'?'Il mandato compiuto' : reason==='dimissioni'?'Le dimissioni' : 'Fine del percorso');
+  const title= T(reason==='crisi'?'Crisi di governo' : reason==='insolvenza'?'Il paese è insolvente' : reason==='rivolta'?'Un pezzo di paese ti ha voltato le spalle' : reason==='richiamo'?'Il governo ti richiama' : reason==='congresso'?'Il partito sceglie un nuovo leader' : reason==='primaria'?'Il partito sceglie lo sfidante' : reason==='ritiro'?'Il congedo' : reason==='condanna'?'La condanna' : reason==='salute'?(S.esitoSalute==='fatale'?'L\'ultimo giorno':'Le ragioni della salute') : reason==='silurato'?'Fuori dal governo' : reason==='sconfittaLocale'?'Sconfitta alle urne locali' : reason==='mandatoInt'?'Fine del mandato internazionale' : reason==='mandatoCompiuto'?'Il mandato compiuto' : reason==='dimissioni'?'Le dimissioni' : 'Fine del percorso');
   const desc= reason==='crisi'?T('Una mozione di sfiducia ha fatto cadere il governo: il consenso era crollato.')
     : reason==='insolvenza'?T('I conti pubblici sono fuori controllo: nessuno finanzia più il debito. Il governo cade travolto dalla crisi finanziaria.')
     : reason==='rivolta'?T(RIVOLTA_TESTI[S.rivoltaGruppo]||RIVOLTA_TESTI.lavoratori)
+    : reason==='richiamo'?T('Il tuo credito è rimasto troppo a lungo sotto la soglia: il governo ti richiama e nomina un altro al tuo posto. La carriera diplomatica finisce qui.')   /* PANEL-RC #scala */
     : reason==='congresso'?T('Troppe sconfitte e una forza ridotta all\'osso: il tuo partito ti sostituisce alla guida. La tua carriera politica finisce qui.')
     : reason==='primaria'?T('I militanti scelgono <b>%V</b>%X. Il partito volta pagina: la tua carriera politica finisce qui.').replace('%V',(S.sfida||{}).volto||T('lo sfidante')).replace('%X',(S.sfida&&S.sfida.area)?(', '+S.sfida.carica+' — '+S.sfida.area):'')
     : reason==='ritiro'?T('A %E anni annunci il ritiro a vita privata. Nessuna caduta: un congedo, e la parola passa alla storia.').replace('%E',S.eta)

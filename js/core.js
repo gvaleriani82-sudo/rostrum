@@ -35,6 +35,11 @@ const DEMO_SLICE = true;
    true = the rules of LOCALE_CONTI (js/game.js) for every career that STARTS from now on; false = the local game of before
    (line at 40, free spending). A career already saved keeps the rules it started with either way. */
 const LOCALE_CONTI_VERI = true;
+/* PANEL-RC #governo — careers that START from now on play with the wear of power (in government) and the Voice (in opposition):
+   js/carriera-governo.js. false = the careers of before. */
+const CARRIERA_USURA = true;
+/* PANEL-RC #scala — the career ladder (js/carriera-scala.js) for careers that start from now on; false = the game of branch roundb. */
+const RC_SCALA = true;
 /* PANEL-R6 #21 — the desktop layout. 'S+' = the dark desktop skin with header icons, the fixed decision column and large stills
    (js/desk.js, css/r6-shell.css); 'S' = the light Stage 1 layout. Desktop only (1000 px wide or more, landscape): the phone never changes.
    To compare without editing: open the page with ?layout=S or ?layout=Splus. */

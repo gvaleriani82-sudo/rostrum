@@ -38799,3 +38799,61 @@ Object.assign(EN, {
   "tuo campo":"your side"
 });
 /* PANEL-RB (integr.) · END */
+/* PANEL-RC #governo · BEGIN */
+Object.assign(EN,{
+  "La tua Voce %V (Visibilità %A, Credibilità %C): %N al mese nei sondaggi; sopra %Z salgono.":"Your Voice is %V (Visibility %A, Credibility %C): %N a month in the polls; above %Z they rise.",
+  "Logorio del potere: %N al mese per il tuo blocco (finora %T). Lo frenano consenso sopra %A e deficit entro il %S%.":"Wear of power: %N a month for your side (%T so far). Approval above %A and a deficit within %S% slow it."
+});
+/* PANEL-RC #governo · END */
+/* PANEL-RC #scala · BEGIN */
+Object.assign(EN, {
+  "Sconfitta al voto per %R: si ricomincia dal movimento.":"Defeated in the vote for %R: back to the movement to start again.",
+  "Sconfitta al voto locale":"Defeat at the local vote",
+  "Gli elettori %DL scelgono un altro. Torni nel movimento: potrai ricandidarti fra %N mesi, quando base, gruppi e autorevolezza saranno di nuovo sopra le soglie. Alla terza sconfitta di fila la carriera finisce.":"The voters %DL chose someone else. You are back in the movement: you can stand again in %N months, once base, groups and authority are over their lines again. A third defeat in a row ends the career.",
+  "Probabilità di vincere: %P%":"Chance of winning: %P%",
+  "Se perdi: capitale -20, il premier si fida meno, per %N mesi non puoi ritentare. Sconfitte: %S di %T.":"If you lose: capital -20, the premier trusts you less, and you cannot try again for %N months. Defeats: %S of %T.",
+  "Se perdi: resti in carica indebolito; alla sconfitta numero %T la carriera finisce. Sconfitte: %S.":"If you lose: you stay on, weakened; defeat number %T ends the career. Defeats so far: %S.",
+  "Se perdi, la carriera finisce.":"If you lose, the career ends.",
+  "Congresso perduto":"Leadership vote lost",
+  "La conta va allo sfidante. Resti alla guida sotto tutela, con meno credito: per un anno nessuno riaprirà la partita.":"The count goes to the challenger. You stay at the head on sufferance, with less standing: nobody will reopen the question for a year.",
+  "Il ministero è inquieto":"The ministry is uneasy",
+  "Il tuo credito è sotto %L: fra %N mesi, se non risale, ti richiamano.":"Your credit is below %L: unless it recovers within %N months, you will be recalled.",
+  "puoi candidarti":"you can stand",
+  "ricandidatura fra %N mesi":"you can stand again in %N months",
+  "Per candidarti":"To stand",
+  "Soglie per candidarti":"Lines met to stand",
+  "Rielezione":"Re-election",
+  "serve %S%":"%S% needed",
+  "sconfitte di fila: %S di %T":"defeats in a row: %S of %T",
+  "da alleato, il partito che guida sceglie il premier":"as a junior partner, the leading party picks the premier",
+  "nuova sfida fra %N mesi":"new challenge in %N months",
+  "sfida possibile fra %N mesi":"challenge possible in %N months",
+  "puoi sfidare il premier: vinceresti al %P%":"you can challenge the premier: %P% chance of winning",
+  "serve capitale %S per sfidare":"%S capital needed to challenge",
+  "Verso la guida":"Towards the top",
+  "fra %N mesi":"in %N months",
+  "Testa a testa a oggi":"Head to head today",
+  "serve più del 50%":"more than 50% needed",
+  "maggioranza %S":"majority %S",
+  "usura del potere %N al mese":"wear of power %N a month",
+  "Alle urne":"To the polls",
+  "per %R: consesso %C di 75":"for %R: world standing %C of 75",
+  "per %R: credito 70":"for %R: credit 70",
+  "corsa: tu %A, %N %B":"race: you %A, %N %B",
+  "richiamo sotto %L":"recall below %L",
+  "promozione a 70":"promotion at 70",
+  "Il governo ti richiama":"Your government recalls you",
+  "Il tuo credito è rimasto troppo a lungo sotto la soglia: il governo ti richiama e nomina un altro al tuo posto. La carriera diplomatica finisce qui.":"Your credit stayed below the line for too long: your government recalls you and appoints someone else. The diplomatic career ends here.",
+  "richiamato dal governo":"recalled by the government",
+  "Con capitale %S puoi sfidare il premier, dopo %M mesi da ministro. Distinguerti dal premier rende, ma se la sua fiducia crolla rischi il rimpasto.":"At %S capital you can challenge the premier, after %M months as a minister. Standing apart from the premier pays, but if their trust collapses you risk being reshuffled out.",
+  "mese senza missione: credito −%N":"a month with no mission: credit −%N"
+});
+/* PANEL-RC #scala · END */
+/* PANEL-RC #piccole · START: the two campaign briefings (de_opp, fr_gov) say plainly that their start is invented; one sentence, last. */
+Object.assign(EN, {
+  "Guidi i socialdemocratici all'opposizione. Il governo di centro-destra ha una maggioranza stretta, e per tornare al governo ti serve un blocco che arrivi a metà del Bundestag. Scenario di fantasia: qui la CDU/CSU governa con la FDP e la SPD è all'opposizione.":"You lead the Social Democrats in opposition. The centre-right government has a narrow majority, and to get back into government you need a bloc that reaches half of the Bundestag. An invented scenario: here the CDU/CSU governs with the FDP, and the SPD is in opposition.",
+  "Guidi il partito di centro che governa dall'Eliseo. Fra dodici mesi c'è la presidenziale, e al ballottaggio ti aspetta la destra nazionale, avanti nei sondaggi. Scenario di fantasia: qui il presidente uscente può ricandidarsi.":"You lead the centrist party that governs from the Élysée. The presidential election is twelve months away, and in the run-off the nationalist right is waiting for you, ahead in the polls. An invented scenario: here the outgoing President is allowed to stand again.",
+  "Guidi la SPD, il Partito Socialdemocratico, all'opposizione. Governa la CDU/CSU con i liberali della FDP, e al Bundestag una maggioranza sua non ce l'ha.<br><br>Fra dodici mesi si vota. Con i Verdi e la Linke puoi arrivare a metà del Bundestag, ma non ci arrivi da solo: chi sta all'opposizione ha solo la sua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.<br><br>Scenario di fantasia: qui la CDU/CSU governa con la FDP e la SPD è all'opposizione.":"You lead the SPD, the Social Democrats, in opposition. The CDU/CSU governs with the liberal FDP, and has no majority of its own in the Bundestag.<br><br>The country votes in twelve months. With the Greens and Die Linke you can reach half of the Bundestag, but nothing takes you there on its own, and all an opposition has is its voice. If they hear you but do not believe you, or believe you but do not hear you, you slip month by month.<br><br>An invented scenario: here the CDU/CSU governs with the FDP, and the SPD is in opposition.",
+  "Aprile 2026. Governi dall'Eliseo con Renaissance, il partito di centro, insieme a Les Républicains, e all'Assemblea ogni voto è una trattativa.<br><br>Fra dodici mesi si elegge il Presidente. Al secondo turno ti aspetta il Rassemblement National, e mese dopo mese il paese gli va incontro. Se non fai niente, fra un anno l'Eliseo è suo.<br><br>Scenario di fantasia: qui il presidente uscente può ricandidarsi.":"April 2026. You govern from the Élysée with Renaissance, the party of the centre, alongside Les Républicains, and every vote in the National Assembly is a negotiation.<br><br>The presidential election is twelve months away. Rassemblement National is waiting for you in the second round, and month by month the country is moving its way. If you do nothing, in a year the Élysée is theirs.<br><br>An invented scenario: here the outgoing President is allowed to stand again."
+});
+/* PANEL-RC #piccole · END */
