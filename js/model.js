@@ -890,6 +890,7 @@ function testaATesta(){
     const fuori=altri.filter(p=>!staColBlocco(p.id, me));
     if(fuori.length) altri=[fuori[0]].concat(altri.filter(p=>p.id!==fuori[0].id));
   }
+  { const rv=(typeof lampoRbRivale==='function') ? lampoRbRivale() : null, x=rv && altri.find(p=>p.id===rv); if(x) altri=[x].concat(altri.filter(p=>p!==x)); }   // PANEL-RB #campo: nella sfida il rivale è uno, per tutto l'anno
   const opp=altri[0], oppA=opp.asse;
   let mine=S.forze[me]||0, his=S.forze[opp.id]||0;
   for(const p of altri.slice(1)){
@@ -897,7 +898,7 @@ function testaATesta(){
     if(dMe<dOp) mine+=f; else if(dOp<dMe) his+=f; else { mine+=f/2; his+=f/2; }
   }
   const tot=(mine+his)||1;
-  const cb=S.opposizione?(S.credibilita-50)*0.1:0;              // bonus/malus credibilità al voto (solo in opposizione)
+  const cb=(S.opposizione && !(typeof lampoRVoceOn==='function' && lampoRVoceOn())/* PANEL-RB #campo: nella sfida la credibilità è già pagata mese per mese */)?(S.credibilita-50)*0.1:0;              // bonus/malus credibilità al voto (solo in opposizione)
   const sp=spintaPresidenziale(), pres=S.opposizione ? S.governoAvversario : S.partito;
   const sv=sp ? (me===pres ? sp : -sp) : 0;                     // L216-1: la spinta dell'anno, vista dal tuo lato (0 = come prima)
   const myPct=clamp(mine/tot*100+cb+sv, 0, 100);

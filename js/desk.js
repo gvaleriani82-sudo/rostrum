@@ -119,10 +119,10 @@ function telMeta(){
   el.classList.toggle('aperta', TEL_META_APERTA);
   if(el.querySelector('.lm-tel')) return;
   const d=(typeof lampoMetaDati==='function') ? lampoMetaDati() : null; if(!d) return;
-  const su=d.seggi>=d.soglia, col=su ? 'var(--pos)' : 'var(--neg)', diff=d.seggi-d.soglia;
+  const su=d.seggi>=d.soglia, col=su ? 'var(--pos)' : 'var(--neg)', diff=d.seggi-d.soglia, tt=(typeof lampoRbTel==='function') ? lampoRbTel(d) : null;   // PANEL-RB #campo: tt = the head-to-head share, where a President is elected
   const tempo=(d.restano===0) ? T('si vota questo mese') : (d.restano===1 ? T('1 mese al voto') : T('%N mesi al voto').replace('%N', d.restano));
   const sp=document.createElement('span'); sp.className='lm-tel';
-  sp.innerHTML='<span class="lm-tel-s">'+T('Seggi a oggi')+' <b class="mono" style="color:'+col+'">'+d.seggi+'</b> / '+d.soglia+' <b class="mono" style="color:'+col+'">('+(diff>0 ? '+' : diff<0 ? '−' : '±')+Math.abs(diff)+')</b></span>'
+  sp.innerHTML=(tt ? '<span class="lm-tel-s">'+tt.testo+' <b class="mono" style="color:'+tt.col+'">'+tt.val+'</b> <b class="mono" style="color:'+tt.col+'">('+tt.diff+')</b></span>' : '<span class="lm-tel-s">'+T('Seggi a oggi')+' <b class="mono" style="color:'+col+'">'+d.seggi+'</b> / '+d.soglia+' <b class="mono" style="color:'+col+'">('+(diff>0 ? '+' : diff<0 ? '−' : '±')+Math.abs(diff)+')</b></span>')
     +'<span class="lm-tel-t">'+tempo+'</span>';
   el.insertBefore(sp, el.firstChild);
   el.setAttribute('aria-expanded', TEL_META_APERTA ? 'true' : 'false');
@@ -157,6 +157,7 @@ try{
   document.addEventListener('click', function(ev){
     const el=ev.target && ev.target.closest && ev.target.closest('#lampo-meta'); if(!el) return;
     const t=el.querySelector('.lm-tel'); if(!t || !t.getClientRects().length) return;
+    if(ev.target.closest('.lm-linea button')) return;   // PANEL-RB #campo: the media-line buttons do not close the panel
     telMetaTocca();
   }, false);
   /* a row of the queue: one listener on the document (the rows are rewritten by every render) */

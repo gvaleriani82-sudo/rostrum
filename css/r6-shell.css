@@ -71,6 +71,11 @@ html.splus #game header .clock .el{ white-space:normal; max-width:236px; margin-
 html.splus #game header > .hbar > div:first-child{ min-width:max-content; }
 @media (max-width:1180px){ html.splus #game header > .keys{ grid-template-columns:repeat(4, 74px); } html.splus #game header > .hbar > div:nth-child(2){ gap:6px; padding-left:8px; } html.splus #game header > nav.tabs{ padding:0; gap:0; }
   html.splus #game header > .hbar > div:first-child{ min-width:min-content; padding-left:10px; } html.splus #game header .clock .el{ min-width:104px; } }
+/* PANEL-RB #ordine 4: at 1024 px the opposition's date line ran on four lines and the header grew to 94 px. The four figures give 32 px to it
+   and the date is a little smaller: three lines, header 62 px. */
+@media (max-width:1100px){ html.splus #game header > .keys{ grid-template-columns:repeat(4, 66px); } html.splus #game header .keys .key{ padding-left:2px; padding-right:2px; }
+  html.splus #game header .clock .el{ font-size:10.5px; line-height:1.2; min-width:136px; letter-spacing:0; } html.splus #game header .clock .yr{ font-size:17px; line-height:1; }
+  html.splus #game header > .hbar > div:nth-child(2){ padding-top:3px; padding-bottom:3px; } }
 html.splus .tab{ flex:0 0 auto; width:68px; min-height:52px; flex-direction:column; gap:3px; padding:5px 2px 4px; border:0; border-radius:0; background:transparent;
   color:var(--mut); font-size:11px; font-weight:600; letter-spacing:.01em; line-height:1.1; border-bottom:2px solid transparent; }
 html.splus .tab::before{ content:''; width:22px; height:22px; flex:none; background:currentColor;
@@ -375,3 +380,62 @@ html.splus #over:has(> .mscene-box.fin):not(:has(> .lampo-fine)) > .screen.cente
 html.splus body:not(.notte-sul-tavolo):has(#over:not([style*="none"]) > .mscene-box.fin):not(:has(#over > .lampo-fine)) #voce-sott{ top:auto; bottom:16px; left:16px;
   right:calc(616px + max(24px, calc((100 * var(--stageVw) - 1280px) / 2 + 40px))); text-align:center; }
 /* PANEL-RA #base — end */
+
+/* =========================================================================================================   PANEL-RB #ordine 3 — THE FOUR CRISIS CHALLENGES: the exact cost on each option, the meters of the goal line, the end screen.
+   ================================================================================================================ */
+.cq{ display:block; margin-top:5px; padding-top:5px; border-top:1px dashed var(--line2, rgba(0,0,0,.18)); font-size:12px; line-height:1.45; color:var(--txt2); }
+.cq .cq-riga{ display:block; }
+.cq b, .cf-conti b{ font-weight:700; }
+.cq-su{ color:var(--pos); }
+.cq-giu{ color:var(--neg); }
+.cq small{ font-size:11px; color:var(--mut); }
+@media (min-width:1000px){
+  #lampo-meta .lm-acapo{ flex-basis:100%; height:0; }
+  #lampo-meta .lm-conto{ min-width:150px; white-space:nowrap; }
+  #lampo-meta .lm-conto .lm-tacca{ margin-top:3px; }
+}
+#lampo-meta .lm-tacca{ display:block; height:3px; border-radius:2px; background:var(--line2, rgba(0,0,0,.18)); overflow:hidden; }
+#lampo-meta .lm-tacca > i{ display:block; height:100%; }
+.lampo-fine-crisi .cf-conti{ display:flex; flex-wrap:wrap; gap:4px 18px; }
+.lampo-fine-crisi .cf-conto{ white-space:nowrap; }
+.lampo-fine-crisi .cf-stelle{ list-style:none; margin:4px 0 14px; padding:0; font-size:14px; line-height:1.5; }
+.lampo-fine-crisi .cf-stelle .no{ color:var(--mut); }
+.lampo-fine-crisi .cf-stelle .si > span:first-child{ color:var(--pos); }
+.lampo-fine-crisi .cf-stelle .no > span:first-child{ color:var(--neg); }
+.cf-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+/* PANEL-RB #ordine 3 — end */
+=======
+/* PANEL-RB #campo · the media line inside the goal box (opposition challenges): three small buttons and one line of explanation */
+#lampo-meta .lm-linea{ display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+#lampo-meta .lm-seg{ display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+#lampo-meta .lm-seg button{ font:inherit; font-size:12px; font-weight:600; line-height:1; min-height:26px; padding:0 11px; border:0; border-left:1px solid var(--line); background:transparent; color:var(--txt2); cursor:pointer; }
+#lampo-meta .lm-seg button:first-child{ border-left:0; }
+#lampo-meta .lm-seg button.on{ background:var(--brand); color:#fff; }
+html.splus #lampo-meta .lm-seg button.on{ background:var(--acc); color:#14181f; }
+#lampo-meta .lm-seg button:focus-visible{ outline:2px solid var(--acc); outline-offset:-2px; }
+#lampo-meta .lm-linea-e{ color:var(--mut); }
+@media (pointer:coarse){ #lampo-meta .lm-seg button{ min-height:44px; padding:0 14px; } }
+@media (max-width:999.98px){
+  #lampo-meta.aperta > .lm-riga2 > .lm-c.lm-linea{ display:flex; }
+  #lampo-meta > .lm-s, #lampo-meta.aperta > .lm-s{ display:none; }
+}
+/* PANEL-RB #campo — end */
+/* PANEL-RB (integr.) · election night on the table: "Next" stays in ONE place from the first wave to the result. It moved with the text (20 to 70 px,
+   and on the phone below the fold), so a tap aimed at its old place could land on a drawing. The text fills the sheet, the reporters' link sits above
+   the buttons, the buttons are the sheet's last row and stay in view while the rest scrolls. */
+.ov.notte-tavolo .notte-wrap.sul-tavolo:has(> .notte-bottoni){ display:flex; flex-direction:column; }
+.ov.notte-tavolo .notte-wrap.sul-tavolo:has(> .notte-bottoni) > *{ flex:none; }
+.ov.notte-tavolo .notte-wrap.sul-tavolo > .mt + div:has(~ .notte-bottoni){ flex:1 0 auto; }
+.ov.notte-tavolo .notte-wrap.sul-tavolo > .notte-bottoni{ order:3; position:sticky; bottom:0; z-index:2; padding-bottom:12px; background:rgba(16,19,27,.94); }
+.ov.notte-tavolo .notte-wrap.sul-tavolo > .notte-dich-link{ order:2; margin-top:0; margin-bottom:0; }
+/* the banner over the map is text: a click on it goes to the area below (Tijuana in Mexico, the north of Spain, Schleswig-Holstein lay under it) */
+#tavolo .tv-nota{ pointer-events:none; }
+/* on the phone the three buttons of the media line did not fit beside their label: "Institutional" was cut off and could not be tapped. They take a row
+   of their own, a third each. */
+@media (max-width:999.98px){
+  #lampo-meta.aperta > .lm-riga2 > .lm-c.lm-linea{ flex-wrap:wrap; }
+  #lampo-meta .lm-linea > b, #lampo-meta .lm-linea > .lm-linea-e{ flex:1 0 100%; }
+  #lampo-meta .lm-linea > .lm-seg{ flex:1 0 100%; display:flex; box-sizing:border-box; }
+  #lampo-meta .lm-seg button{ flex:1 1 0; min-width:0; min-height:44px; padding:0 4px; }
+}
+/* PANEL-RB (integr.) — end */
