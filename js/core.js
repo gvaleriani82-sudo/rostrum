@@ -45,6 +45,8 @@ const CARRIERA_PORTE2 = true;
 const RC_SCALA = true;
 /* PANEL-RD #italia — careers that start from now on as an Italian meet the 36 cards of js/carte-italia.js; false = the game of branch roundc. */
 const RD_ITALIA = true;
+/* PANEL-RF #uk — careers that start from now on as a British politician meet the cards of js/carte-uk.js; false = the game of branch rounde. */
+const RF_UK = true;
 /* PANEL-R6 #21 — the desktop layout. 'S+' = the dark desktop skin with header icons, the fixed decision column and large stills
    (js/desk.js, css/r6-shell.css); 'S' = the light Stage 1 layout. Desktop only (1000 px wide or more, landscape): the phone never changes.
    To compare without editing: open the page with ?layout=S or ?layout=Splus. */

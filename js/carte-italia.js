@@ -4,8 +4,11 @@
    No S.rdIt (switch off, older save, other country) = no card eligible and no random number drawn. */
 "use strict";
 const RD_IT_BONUS=0.3, RD_IT_PAUSA=24;
-function rdItNuova(paese){ if(typeof RD_ITALIA!=='undefined' && RD_ITALIA && paese==='italia' && !(typeof LAMPO!=='undefined' && LAMPO)) S.rdIt={}; }
-function rdItOn(id){ if(typeof S==='undefined' || !S || !S.rdIt || S.paese!=='italia') return false; const u=S.rdIt[id]; return u==null || (S.year*12+S.month)-u>=RD_IT_PAUSA; }
+/* PANEL-RF #uk — the same machinery for other countries: each deck file adds its own row (card id prefix + its switch in js/core.js). */
+const RD_PAESI={ italia:{ prefisso:'itx_', acceso:function(){ return typeof RD_ITALIA!=='undefined' && RD_ITALIA; } } };
+function rdItMia(id){ const p=RD_PAESI[S.paese]; return !!p && String(id).indexOf(p.prefisso)===0; }
+function rdItNuova(paese){ const p=RD_PAESI[paese]; if(p && p.acceso() && !(typeof LAMPO!=='undefined' && LAMPO)) S.rdIt={}; }
+function rdItOn(id){ if(typeof S==='undefined' || !S || !S.rdIt || !rdItMia(id)) return false; const u=S.rdIt[id]; return u==null || (S.year*12+S.month)-u>=RD_IT_PAUSA; }
 function rdItBonus(pool){
   if(typeof S==='undefined' || !S || !S.rdIt || !pool) return null;
   const mie=pool.filter(function(c){ return c.rdIt; }); if(!mie.length || Math.random()>=RD_IT_BONUS) return null;
@@ -14,7 +17,7 @@ function rdItBonus(pool){
 }
 function rdItSegna(item){
   if(!S || !S.rdIt) return;
-  (item?[item]:(S.agenda||[])).forEach(function(a){ const id=a && a.data && a.data.id; if(id && String(id).indexOf('itx_')===0) S.rdIt[id]=S.year*12+S.month; });
+  (item?[item]:(S.agenda||[])).forEach(function(a){ const id=a && a.data && a.data.id; if(id && rdItMia(id)) S.rdIt[id]=S.year*12+S.month; });
 }
 EVENTS.push(
   {id:"itx_manovra", rdIt:true, paesi:['italia'], era:'contemporanea', kick:"Conti del governo", cond:()=>rdItOn("itx_manovra")&&S.livello===3&&!S.opposizione, t:"La manovra va a Bruxelles",

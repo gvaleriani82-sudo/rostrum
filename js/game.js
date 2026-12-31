@@ -1189,6 +1189,7 @@ function ruoloDicastero(){
     const capo = o.capo ? gn(o.capo,o.capoF||o.capo) : gn('Ministro','Ministra');   // Salute '50 → «Alto Commissario/a», gli altri → «Ministro/a»
     return capo+' '+T(o.di);
   }
+  const _ec=(typeof enCarica==='function') ? enCarica(id) : null; if(_ec) return _ec;   // PANEL-RF: «Home Secretary», «Treasury Secretary»
   return gn('Ministro','Ministra')+' '+dicasteroDi();
 }
 /* --- Nuova partita (da MINISTRO) --- */
@@ -1576,7 +1577,7 @@ function consessoNome(){
 }
 function consessoBreve(){
   if(foriDEpoca()) return 'Fori europei';
-  return 'ONU';
+  return (typeof curLang==='function' && curLang()==='en') ? 'UN' : 'ONU';
 }
 /* D4b — token %ONU nelle carte-crisi/missione (registro dell'ente che presiedi/frequenti): plurale femminile, così gli
    articoli attorno (le/delle/sulle…) restano. Presente/≥1955 = «Nazioni Unite»; '50 pre-'55 = «istituzioni comuni»

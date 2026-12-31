@@ -3674,7 +3674,7 @@ function renderGov(){
     } else {
       const d=it.data; const major=it.kind==='event';
       let kicker=T(d.kick);
-      if(!major && d.min){ const mn=getMin(d.min), _M=MINISTRIES.find(x=>x.id===d.min); if(mn) kicker=T('Proposta · %N').replace('%N', mn.nm).replace('%M', _M ? T(_M.nm) : ''); }   // PANEL-R6 (testi): in inglese «From <name>, minister for <ministry>» (in italiano la riga di prima)
+      if(!major && d.min){ const mn=getMin(d.min), _M=MINISTRIES.find(x=>x.id===d.min); if(mn) kicker=(typeof enCarica==='function' && enCarica(d.min)) ? T('Proposta · %N, %C').replace('%N', mn.nm).replace('%C', enCarica(d.min)) : T('Proposta · %N').replace('%N', mn.nm).replace('%M', _M ? T(_M.nm) : ''); }   // PANEL-R6 (testi): in inglese «From <name>, minister for <ministry>» (in italiano la riga di prima)
       /* L275-21 (F35): il segnaposto %ONU (il nome dell'ente prima e dopo l'ingresso nelle Nazioni Unite) si risolve qui, dopo T(),
          come nelle carte del L4 (entiSub, game.js): titolo, testo, scelte. Senza %ONU la stringa torna com'era. */
       h+=`<div class="ag ${major?'major':''} ${it.resolved?'done':''}">${agScene(it)}<div class="ah"><div class="kick">${kicker}</div><h3>${entiSub(testoLuogo(it, T(d.t)))}</h3></div>
