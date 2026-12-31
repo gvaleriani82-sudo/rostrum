@@ -38,8 +38,13 @@ const LOCALE_CONTI_VERI = true;
 /* PANEL-RC #governo — careers that START from now on play with the wear of power (in government) and the Voice (in opposition):
    js/carriera-governo.js. false = the careers of before. */
 const CARRIERA_USURA = true;
+/* PANEL-RD #porte — three incoherent door starts, the headwind side in opposition and a mild growth of the wear with each consecutive mandate
+   (js/carriera-governo.js), new careers only; false = the game of branch roundc. */
+const CARRIERA_PORTE2 = true;
 /* PANEL-RC #scala — the career ladder (js/carriera-scala.js) for careers that start from now on; false = the game of branch roundb. */
 const RC_SCALA = true;
+/* PANEL-RD #italia — careers that start from now on as an Italian meet the 36 cards of js/carte-italia.js; false = the game of branch roundc. */
+const RD_ITALIA = true;
 /* PANEL-R6 #21 — the desktop layout. 'S+' = the dark desktop skin with header icons, the fixed decision column and large stills
    (js/desk.js, css/r6-shell.css); 'S' = the light Stage 1 layout. Desktop only (1000 px wide or more, landscape): the phone never changes.
    To compare without editing: open the page with ?layout=S or ?layout=Splus. */

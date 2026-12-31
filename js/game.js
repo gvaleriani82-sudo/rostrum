@@ -538,7 +538,9 @@ function initStatoBase(){
   S.gruppo=null; S.sfidaSeme=null;   // L64-4 (dati puri)
   S.scioglimentiChiesti=0; S.scioglimentoScelto=false;   // L56-1 — dati puri, round-trip
   S.legislaturaDa=null;   // L104-2: il mese (anno×12+mese) in cui è nata l'Assemblea in vigore nel semipresidenziale (tappa o scioglimento); null = con la presidenza
+  if(typeof rdItNuova==='function') rdItNuova(chosenCountry);   // PANEL-RD #italia
   if(typeof CARRIERA_USURA!=='undefined' && CARRIERA_USURA) S.usura={ porta:chosenCountry+'/'+(chosenScenario||'presente'), tot:0, chi:null };   // PANEL-RC #governo: this career plays with the wear of power and the Voice (js/carriera-governo.js)
+  if(S.usura && typeof CARRIERA_PORTE2!=='undefined' && CARRIERA_PORTE2) S.usura.v=2;   // PANEL-RD #porte
   /* L53-2 — le due vie d'uscita dalla minoranza (dati puri, round-trip). `sostegno` è l'accordo esterno in
      corso; `sostegnoOfferto` marca il mandato in cui l'occasione è già passata, perché sia un'occasione e non
      un assillo mensile; `rimpastoOfferto` fa lo stesso per l'altra via. */
@@ -1042,6 +1044,7 @@ function startGame(mins){
   /* minoranza all'avvio: nei parlamentari SENZA coalizione (UK) riflette i seggi veri del tuo partito (chi parte
      piccolo governa in minoranza); nei paesi a coalizione la decide la trattativa iniziale; negli USA non esiste. */
   S.tappaForzaPrec=(S.forze && S.forze[chosenPartito]!=null)?S.forze[chosenPartito]:null;   // L61-4 - la porta parte dal dato storico: e il primo riferimento della traiettoria
+  if(typeof partenzaEquilibrio==='function') partenzaEquilibrio();   // PANEL-RD #porte
   S.minoranza=(!PAESE.coalizione && PAESE.comeSiVince==='parlamentare') ? S.seggi[chosenPartito]<50 : false;
   S.tenuta={}; S.tenutaForza0={}; S.tenutaLiv={}; S.tenutaUltimo={}; S.mesiMinoranza=0;
   initTerritori(); initPotereLocale();   // territori (eletti assegnati per lean) + potere locale derivato; per i paesi a coalizione l'aspettativa è ri-fissata in confirmCoal
@@ -1083,6 +1086,7 @@ function startOpposizione(){
   if(_SCo && _SCo.turnMandato!=null) S.turnInMandate=_SCo.turnMandato;
   else if(S.scenario==='presente' && PAESE && PAESE.turnMandato!=null) S.turnInMandate=PAESE.turnMandato;   // L250-12: lo stesso orologio del paese del presente (initStatoBase)
   if(LAMPO) lampoCalendario();   // L251-3: dopo l'orologio della porta, la sfida lo porta a 12 mesi dall'urna (spento LAMPO è null)
+  if(typeof partenzaEquilibrio==='function') partenzaEquilibrio();   // PANEL-RD #porte
   S.logorioAvv=logorioMaturato(_SCo);   // L262-2bis: e il governo avversario della porta ha già governato i suoi mesi (entraOpposizione lo azzerava)
   initTerritori(); initPotereLocale();   // territori per lean + potere locale del TUO blocco d'opposizione (bloccoIds = opp)
   S.mandate=0;                           // non hai ancora vinto un mandato: la prima vittoria sarà "Mandato 1"
@@ -1341,12 +1345,15 @@ function pescaBag(chiave, candidati, opt){
 function pickMinistro(){
   if(typeof MINISTRO_CARTE==='undefined') return null;
   let pool=MINISTRO_CARTE.filter(function(c){ return (!c.dic||c.dic===S.dicastero) && (!c.cond||c.cond()) && eraViva(c); });
-  const q=pescaBag('minc|'+S.dicastero, pool); if(!q) return null;
+  const q=(typeof rdItBonus==='function' && rdItBonus(pool)) || pescaBag('minc|'+S.dicastero, pool); /* PANEL-RD #italia */ if(!q) return null;
   S.ministroUltimo=S.year*12+S.month;
   return negoziatoTrasforma(discorsoTrasforma({ kind:'ministro', data:q, resolved:false }));   // L274-2 · L274-3: «la legge in aula» nasce da mg_misura (spenta: l'item com'è) · L275-11: mi_sacrificio può diventare il round 1 del dicastero (spenta: l'item com'è)
 }
 /* dossier del TUO settore (filtro min===dicastero): le tue decisioni contano davvero, muovono il tuo dominio. */
 function pickDossierSettore(){
+  // PANEL-RD #italia: le carte italiane del ministro escono anche dal posto del dossier di settore (stessa costante)
+  const rm=typeof rdItBonus==='function' && S.rdIt && typeof MINISTRO_CARTE!=='undefined' && rdItBonus(MINISTRO_CARTE.filter(function(c){ return c.rdIt && c.cond() && eraViva(c) && !(S.agenda||[]).some(function(x){ return x.data===c; }); }));
+  if(rm) return { kind:'ministro', data:rm, resolved:false };
   let avail=DOSSIERS.filter(function(d){ return d.min===S.dicastero && (!d.cond||d.cond()) && eraViva(d); });
   const d=pescaBag('doss|'+S.dicastero, avail, {vivePrima:true}); if(!d) return null;   // L152-2: i dossier di stagione (pronto_soccorso, overtourism, vaccini_stagione) entravano nel sacco solo se il rimescolo cadeva nei loro mesi
   return vicendaTrasforma({ kind:'dossier', data:d, resolved:false });   // L272-2: il tempo 1 dal dossier d'origine (spenta: l'item com'è)
@@ -1377,7 +1384,7 @@ function pickOccasione(){
   if(S.livello===1){   // da locale: la CHIAMATA a Roma. PROVA ELETTORALE OBBLIGATORIA: rieletto almeno una volta
     if(!(S.locale && S.locale.mandato>=2)) return null;                 // serve l'aver vinto e difeso il mandato locale
     if(S.occUltima!=null && mese-S.occUltima<6) return null;
-    if(S.capitale>=70 && (Math.random()<0.10 || (S.mesiAltoCap||0)>=26)){ S.occUltima=mese; return { kind:'occasione', tipo:'chiamata', resolved:false }; }   // garanzia a mesiAltoCap≥26
+    if(S.capitale>=(typeof porteSogliaChiamata==='function' ? porteSogliaChiamata() : 70) && (Math.random()<0.10 || (S.mesiAltoCap||0)>=26)){   /* PANEL-RD #porte */ S.occUltima=mese; return { kind:'occasione', tipo:'chiamata', resolved:false }; }   // garanzia a mesiAltoCap≥26
     return null;
   }
   if(S.livello!==2) return null;
@@ -6797,6 +6804,7 @@ function pescaRetro(){
 function pescaLeggero(){
   var pool=BEAT_LEGGERI.filter(function(b){ return (typeof eraViva!=='function'||eraViva(b)) && (!b.cond||b.cond()); });
   if(!pool.length) return null;
+  const rd=typeof rdItBonus==='function' && rdItBonus(pool); if(rd) return rd;   /* PANEL-RD #italia */
   return (typeof pescaBag==='function') ? pescaBag('leggeri|'+((S&&S.era)||'p'), pool, {vivePrima:true}) : pool[0];   // L151-1: il sacchetto dei beat vede le carte di stagione quando diventano vive
 }
 /* L27-1 — il gate vale ora anche all'OPPOSIZIONE (`S.livello` è 3 anche da sfidante, verificato a terra): la
@@ -7001,7 +7009,7 @@ function pickLocale(){
   function tipoOk(e){ return e.tipo===S.locale.tipo||e.tipo==='entrambi'; }
   function condOk(e){ return !e.cond||e.cond(); }   // carte stagionali/condizionate (es. il concerto di Capodanno)
   let pool=LOCALE_EV.filter(function(e){ return tipoOk(e)&&condOk(e)&&(typeof eraVivaT!=='function'||eraVivaT(e)); });   // FIX era-gate percorso locale (default eraVivaT: la governance locale è senza-tempo; i moderni → contemporanea, con equivalenti '50)
-  const ev=pescaBag('loc|'+S.locale.tipo, pool); if(!ev) return null;   // sacchetto per-tipo (citta/regione separati)
+  const ev=(typeof rdItBonus==='function' && rdItBonus(pool)) || pescaBag('loc|'+S.locale.tipo, pool); /* PANEL-RD #italia */ if(!ev) return null;   // sacchetto per-tipo (citta/regione separati)
   var itL=vicendaTrasforma({ kind:'locale', data:ev, resolved:false });   // L272-2: `l_alluvione` può diventare il tempo 1 (spenta: l'item com'è)
   return TRATTATIVE_GIUNTA ? negoziatoTrasforma(itL) : itL;   // L275-13: l_civica può diventare il round 1 della giunta (spenta: l'item com'è)
 }
@@ -12764,7 +12772,7 @@ function genAgendaRamo(first){
   if(!hadEvent && dadoPosto('grave')<0.10*dif().freqEventi){   // L275-78: dadoPosto (Math.random senza rottura pendente)
     S.recentEvent=S.recentEvent||[];   // finestra anti-ripetizione (5): prima escludevamo solo l'ULTIMO evento
     const pool=EVENTS.filter(e=>(!e.cond||e.cond())&&eraViva(e)&&!S.recentEvent.includes(e.id)&&!giaUscitaUnaCarriera(e));   // L232-1: unaCarriera (la finestra dei recenti ha 5 posti: un evento con una finestra di mesi tornava) · Build B: eraViva ADDITIVO — gli eventi senza tag passano sempre (nessuna regressione); abilita i pilastri d'epoca taggati
-    if(pool.length){ const ev=rnd(pool); if(ev.unaCarriera) segnaUnaCarriera(ev.id); S.recentEvent.push(ev.id); if(S.recentEvent.length>5) S.recentEvent.shift(); S.agenda.push(bilancioTrasforma(vicendaTrasforma({kind:'event', data:ev, resolved:false}))); hadEvent=true; }   // L272-3: `pandemia` può diventare il tempo 1 dell'epidemia (spenta: l'item com'è) · L275-17: us_p_tetto e us_p_shutdown possono diventare il round 1 col Congresso (bilancioTrasforma; spenta: l'item com'è)
+    if(pool.length){ const ev=(typeof rdItBonus==='function' && rdItBonus(pool)) || rnd(pool); /* PANEL-RD #italia */ if(ev.unaCarriera) segnaUnaCarriera(ev.id); S.recentEvent.push(ev.id); if(S.recentEvent.length>5) S.recentEvent.shift(); S.agenda.push(bilancioTrasforma(vicendaTrasforma({kind:'event', data:ev, resolved:false}))); hadEvent=true; }   // L272-3: `pandemia` può diventare il tempo 1 dell'epidemia (spenta: l'item com'è) · L275-17: us_p_tetto e us_p_shutdown possono diventare il round 1 col Congresso (bilancioTrasforma; spenta: l'item com'è)
   }
   // CONFLITTI internazionali (cantiere paesi reali, Fetta B): i flashpoint coi volti nominati, PRIMA della routine diplomatica (presenza ricorrente)
   if(!hadEvent){ const rt=guerraRitornoCarta(); if(rt){ S.agenda.push({kind:'event', data:rt, resolved:false}); hadEvent=true; } }   // L245-5: il ritorno, il mese dopo la fine della guerra
@@ -12855,7 +12863,7 @@ function genAgendaRamo(first){
 
   let avail=DOSSIERS.filter(d=>!S.recentDoss.includes(d.id) && (!d.cond||d.cond()) && eraViva(d) && (!S.coabitazione || coabitazioneMinistero(d.min)));   // L100-2: in coabitazione solo esteri e difesa (il filtro del livello 2)   // i dossier possono avere cond (es. liste solo con sanità bassa); eraViva (flip) esclude i moderni nel '50
   for(let i=0;i<n && avail.length;i++){
-    const d=rnd(avail); avail=avail.filter(x=>x.id!==d.id);
+    const d=(typeof rdItBonus==='function' && rdItBonus(avail)) || rnd(avail); /* PANEL-RD #italia */ avail=avail.filter(x=>x.id!==d.id);
     S.agenda.push(vicendaTrasforma({kind:'dossier', data:d, resolved:false}));   // L272-2: `pioggia` può diventare il tempo 1 (spenta: l'item com'è)
     S.recentDoss.push(d.id); if(S.recentDoss.length>22) S.recentDoss.shift();   // finestra 22 ≈ 20 mesi senza rivedere la stessa carta (pool ~92)
   }
@@ -12893,6 +12901,7 @@ function genAgenda(first){
   if(LAMPO && lampoMazzoVivo()) lampoMazzoAgenda(first);   // PANEL-R4 #6: il mazzo fisso della sfida (fuori dalla sfida LAMPO è null: niente)
   meseSobrioSegna();                         // L262-24: prima del titolo del mese, che gira dopo genAgenda
   if(!MESE_IN_CORSO && !SEME_RICARICA) luogoTerrNasci();   /* PANEL-RA #base: al caricamento la sceglie applySnap, dopo aver rimesso i valori di fine mese */       // L239-5: le carte con `luogo:'terr'` ricevono il loro territorio (niente Math.random); dentro il mese alla fine (advanceMonth)
+  if(typeof rdItSegna==='function') rdItSegna();   // PANEL-RD #italia
   if(_pre) segnaPrimaAgenda(_pre);
   ricSchedeAgenda();                         // L271-3 (D357): la riga delle persone nasce con la carta (no-op spenta)
   if(MESE_IN_CORSO) voceAgendaMese();        // L218-12: solo nel mese nuovo (genAgenda gira anche in applySnap e dopo una carta)
@@ -13079,6 +13088,7 @@ function diffEsiti(prima,dopo){
 function resolveItem(idx,ci){
   if(AGENDA_MESE && agendaPossibile()) agendaStaff();   // L270-2 (⚠ 4 di L270-1): una carta risolta con l'agenda aperta vale «staff», senza avvisi
   const it=S.agenda[idx];
+  if(it && !it.resolved && typeof rdItSegna==='function') rdItSegna(it);   // PANEL-RD #italia
   if(it && !it.resolved){ if(typeof suona==='function') suona('tocco'); }   // L95-3: il tocco sull'opzione — qui, dove la scelta si DECIDE
   const prima=(it&&!it.resolved)?fotoEsiti():null;
   LAMPOR_CARTA=(it && !it.resolved && it.data && it.data.id) ? { id:it.data.id, ci:ci } : null;   // PANEL-R4 #5: transitorio (mai in S), letto solo da lampoRCartaSlancio dentro la sfida
@@ -13469,6 +13479,7 @@ function campPiazza(){ if(S.campNaz) S.campNaz.piazza=(S.campNaz.piazza||0)+1; }
    misura di votoBloccoTruffa; altrove (presente, o '50 post-'53) è il blocco/coalizione del giocatore che
    calcMargineEsito legge (bloccoIds). Stessa funzione, il contesto decide — come valuta/debtAncora/bloccoApparentato. */
 function bloccoElettorale(){
+  if(typeof porte2On==='function' && porte2On() && S.opposizione) return bloccoIds();   // PANEL-RD #porte: in opposition my side is not the government's apparentati lists
   return (typeof snodoTruffaAttivo==='function' && snodoTruffaAttivo() && typeof bloccoApparentato==='function') ? bloccoApparentato() : bloccoIds();
 }
 /* Lo slancio di campagna: punta al blocco elettorale del contesto e amplifica ×2 la spinta autorata, perché
@@ -16211,6 +16222,7 @@ function entraOpposizione(w){
   S.tenuta={}; S.tenutaForza0={}; S.tenutaLiv={}; S.tenutaUltimo={}; S.minoranza=false; S.mesiMinoranza=0;
   if(S.coabitazione){ S.coabitazione=false; S.premier=null; }   // L100-2: la presidenziale persa chiude anche la coabitazione
   S.caduteMandato=0;   // L93-4
+  if(!eraOpp && typeof porte2Ribasa==='function') porte2Ribasa();   // PANEL-RD #porte
   S.visibilita=40; S.credibilita=50; S.recentGov=[]; S.mesiAlGoverno=0; S.logorioAcc=0;   // variabili d'opposizione; la traversata del deserto azzera il logorio (L77-3: anche l'accumulatore)
   S.logorioAvv=0; S.mesiMinoranzaAvv=0;   // L90-2: e l'avversario che si insedia parte pulito — il suo logorio e' il SUO, non l'eredita' del tuo
   S.mesiGovernoAvv=0; S.sostegnoAvv=null;   // L91-2: governo nuovo, anno di grazia nuovo, nessuna stampella ereditata
@@ -16419,7 +16431,7 @@ function pickOpposizione(){
      sacchetto, e una volta uscita non torna (S.carteUnaCarriera; `ok` qui sopra la toglie). Nel sacchetto, anche curato (vivePrima),
      una carta viva al momento del rimescolo finiva in un punto a caso e poteva perdere la sua finestra. Senza il campo, come prima. */
   const prima=cand.filter(function(e){ return e.unaCarriera; });
-  const ev=prima.length ? prima[0] : pescaBag('opposizione', cand);
+  const ev=prima.length ? prima[0] : ((typeof rdItBonus==='function' && rdItBonus(cand)) || pescaBag('opposizione', cand));   /* PANEL-RD #italia */
   if(ev && ev.unaCarriera) segnaUnaCarriera(ev.id);
   if(!ev) return null;
   /* porta pleases/rischio/trasparenza attraverso la map → il ramo `dossier` di resolveItem alimenta
