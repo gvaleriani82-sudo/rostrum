@@ -27014,7 +27014,7 @@ function baseDe60(n){
 const MURO61_EV = {
   id:'snodo_muro61', snodo:true, era:'de1960', kick:'Berlino', tono:'grave',
   t:'Il Muro',
-  text:'Da tre settimane Berlino è tagliata in due, e il muro di mattoni sta prendendo il posto del filo spinato. Il sindaco di Berlino Ovest chiede che il Cancelliere venga in città; gli alleati dicono di non provocare Mosca; il paese sta per votare.',
+  text:'Berlino è ormai tagliata in due, e il muro di mattoni sta prendendo il posto del filo spinato. Il sindaco di Berlino Ovest chiede che il Cancelliere venga in città; gli alleati dicono di non provocare Mosca; il paese sta per votare.',
   ch:[
     { l:'Protesta formale, e resti a Bonn ancora qualche giorno', e:'La storia · arrivi a Berlino dopo nove giorni · i berlinesi non lo dimenticano, e il sindaco sale nei sondaggi',
       f:function(){ S.muro61='prudenza'; repd(2); gdDe60('pensionati',-2); gdDe60('cetomedio',-2); baseDe60(-2);
@@ -27033,7 +27033,7 @@ const MURO61_EV = {
 const MURO61_OPP_EV = {
   id:'snodo_muro61_opp', snodo:true, era:'de1960', kick:'Berlino', tono:'grave',
   t:'Il Muro, dall\'aula',
-  text:'Il Muro divide Berlino da tre settimane e il Cancelliere non è ancora venuto. L\'opposizione può fare della città la sua campagna, stringersi al governo, o dire ad alta voce che il governo non c\'era.',
+  text:'Il Muro divide Berlino e la città chiede al Cancelliere di fare di più. L\'opposizione può fare della città la sua campagna, stringersi al governo, o dire ad alta voce che il governo non c\'era.',
   ch:[
     { l:'La città è la campagna: il sindaco resta a Berlino', e:'La storia · il sindaco fa campagna lungo il filo spinato · la tua base con te, il ceto medio no',
       f:function(){ S.muro61Opp='citta'; baseDe60(3); gdDe60('cetomedio',-2);

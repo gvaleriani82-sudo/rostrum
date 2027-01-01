@@ -15696,7 +15696,7 @@ function probSfiduciaAvversario(){
   if(PAESE.minoranzaNorma && S.seggi){   // L250-9: come probSfiducia, dal lato dell'avversario
     if(S.sostegnoAvv && seggiCoalizione((S.coalizione||[]).concat(sostegnoIds(S.sostegnoAvv)), S.seggi)>=50) return 0;   // L250-15: la somma di chi sostiene
     if(criccaFuori().seggi<50) return 0; }
-  const D=dif(), m=S.mesiMinoranzaAvv||0, c=S.ind.consenso;
+  const D=dif(), m=(typeof opp3On==='function' && opp3On()) ? Math.max(0,(S.mesiMinoranzaAvv||0)-OPP3_K.grazia)*OPP3_K.caduta : (S.mesiMinoranzaAvv||0),/* PANEL-RJ: the months of minority count only after the grace, or the rival fell the month it ended */ c=S.ind.consenso;
   let suoi = (typeof bloccoSeggi==='function') ? bloccoSeggi() : 100;
   /* la stampella conta come per te (L53-2): i seggi di chi si astiene entrano scontati del 30% */
   if(S.sostegnoAvv && S.seggi) sostegnoIds(S.sostegnoAvv).forEach(function(id){ if(S.seggi[id]!=null) suoi += (S.seggi[id]||0)*0.7; });   // L250-15: tutti i sostenitori (uno solo = il conto di prima)
@@ -17797,7 +17797,7 @@ const LAMPO_RA_RITMO=[1, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2];
 const LAMPO_RA_VERO='<br><br>I partiti, le date e i fatti di cronaca sono veri. Tu, i tuoi ministri e le tue scelte siete inventati.';
 const LAMPO_RA={
   es_gov:{
-    situazione:'Sei il Presidente del Governo e guidi il PSOE, il Partito Socialista. Governi con Sumar, alla tua sinistra, e in Parlamento i numeri li hai solo con i voti di ERC e PNV, i partiti catalano e basco: un governo di minoranza che vive di accordi, uno alla volta.<br><br>Fra dodici mesi si vota. Il PP, il Partito Popolare, è primo nei sondaggi, alla sua destra cresce Vox, e mese dopo mese il vento gira dalla loro parte. Se non fai niente, fra un anno la tua maggioranza non c\'è più.',
+    situazione:'Sei il Presidente del Governo e guidi il PSOE, il Partito Socialista. Governi con Sumar, alla tua sinistra, e in Parlamento ti servono anche i voti di altri, a partire da ERC e PNV, i partiti catalano e basco: un governo di minoranza che vive di accordi, uno alla volta.<br><br>Fra dodici mesi si vota. Il PP, il Partito Popolare, è primo nei sondaggi, alla sua destra cresce Vox, e mese dopo mese il vento gira dalla loro parte. Se non fai niente, fra un anno la tua maggioranza non c\'è più.',
     stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 185 seggi su 350', 'Vinci con almeno 196 seggi su 350'],
     avvio:{ forze:{ es_psoe:1, es_pp:-1 }, ancore:{ es_psoe:-16, es_sum:-6, es_pp:13, es_vox:9 }, coalizione:['es_sum','es_erc','es_pnv'],
       /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
@@ -17814,7 +17814,7 @@ const LAMPO_RA={
       'event:es_p_investidura', 'event:es_p_catalogna', 'event:es_p_casa', 'event:es_p_turismo@m5-9', 'event:es_p_siccita@m5-10', 'event:es_p_pensioni',
       'event:es_p_lavoro', 'event:es_p_memoria', 'event:es_p_ceuta', 'event:es_p_finanziamento', 'event:es_p_corrida', 'event:es_p_lingue' ]) },
   au_gov:{
-    situazione:'Sei il Primo Ministro e guidi il Labor, il partito laburista. Alla Camera dei Rappresentanti la tua maggioranza passa per i seggi dei Verdi e degli indipendenti, e finora ha retto.<br><br>Fra dodici mesi la Camera si rinnova. La coalizione di Liberali e Nazionali è risalita, il costo della vita pesa su ogni famiglia, e mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno il governo è loro.',
+    situazione:'Sei il Primo Ministro e guidi il Labor, il partito laburista. In questa sfida la tua maggioranza alla Camera dei Rappresentanti passa per i seggi dei Verdi e degli indipendenti, e finora ha retto.<br><br>Fra dodici mesi la Camera si rinnova. La coalizione di Liberali e Nazionali prova a risalire, il costo della vita pesa su ogni famiglia, e mese dopo mese i sondaggi scivolano. Se non fai niente, fra un anno il governo è loro.',
     stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 79 seggi su 150', 'Vinci con almeno 84 seggi su 150'],
     avvio:{ forze:{ au_alp:-3, au_ind:-3, au_lib:4, au_nat:2 }, ancore:{ au_alp:-17, au_grn:-5, au_lib:13, au_nat:5, au_on:4 }, coalizione:['au_grn','au_ind'],
       /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
@@ -17829,7 +17829,7 @@ const LAMPO_RA={
       'event:au_p_casa', 'event:au_p_carbone', 'event:au_p_cina', 'event:au_p_sottomarini', 'event:au_p_incendi@m12-2', 'event:au_p_barriera', 'event:au_p_voce',
       'event:au_p_barche', 'event:au_p_supermercati', 'event:au_p_gioco', 'event:au_p_repubblica', 'event:au_p_acqua' ]) },
   za_gov:{
-    situazione:'Sei il Presidente e guidi l\'ANC, il partito della liberazione. Per la prima volta non governi da solo: all\'Assemblea nazionale la maggioranza c\'è con l\'IFP e con i partiti minori.<br><br>Fra dodici mesi si vota. La tua quota scende da un\'elezione all\'altra, i servizi che non funzionano e il lavoro che manca consumano la fiducia, e mese dopo mese i sondaggi premiano Alleanza Democratica da una parte e MK dall\'altra. Se non fai niente, fra un anno la maggioranza non c\'è più.',
+    situazione:'Sei il Presidente e guidi l\'ANC, il partito della liberazione. Dal 2024 non governi più da solo: in questa sfida la maggioranza all\'Assemblea nazionale c\'è con l\'IFP e con i partiti minori.<br><br>Fra dodici mesi si vota. La tua quota scende da un\'elezione all\'altra, i servizi che non funzionano e il lavoro che manca consumano la fiducia, e mese dopo mese i sondaggi premiano Alleanza Democratica da una parte e MK dall\'altra. Se non fai niente, fra un anno la maggioranza non c\'è più.',
     stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 212 seggi su 400', 'Vinci con almeno 224 seggi su 400'],
     avvio:{ forze:{ za_anc:-1.5, za_da:1.5 }, ancore:{ za_anc:-22, za_da:11, za_mk:11 }, coalizione:['za_ifp','za_oth'],
       /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
@@ -17844,7 +17844,7 @@ const LAMPO_RA={
       'event:za_p_luce', 'event:za_p_lavoro', 'event:za_p_terra', 'event:za_p_crimine', 'event:za_p_coalizione', 'event:za_p_sanita', 'event:za_p_acqua',
       'event:za_p_quote', 'event:za_p_miniere', 'event:za_p_scuola', 'event:za_p_vicini', 'event:za_p_capitali' ]) },
   jp_gov:{
-    situazione:'Sei il Primo Ministro e guidi il Partito Liberal Democratico, al governo quasi senza interruzioni da settant\'anni, con l\'alleato di sempre, il Komeito. Alla Camera dei Rappresentanti la maggioranza c\'è.<br><br>Ma dopo tanti anni al potere la fiducia è logora, il riso e la spesa costano sempre di più, e mese dopo mese i sondaggi scivolano verso le opposizioni. Fra dodici mesi la Camera si rinnova. Se non fai niente, fra un anno la maggioranza non c\'è più.',
+    situazione:'Sei il Primo Ministro e guidi il Partito Liberal Democratico, al governo quasi senza interruzioni da settant\'anni, e in questa sfida l\'alleato di sempre, il Komeito, è ancora con te. Alla Camera dei Rappresentanti la maggioranza c\'è.<br><br>Ma dopo tanti anni al potere la fiducia è logora, il riso e la spesa costano sempre di più, e mese dopo mese i sondaggi scivolano verso le opposizioni. Fra dodici mesi la Camera si rinnova. Se non fai niente, fra un anno la maggioranza non c\'è più.',
     stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 246 seggi su 465', 'Vinci con almeno 260 seggi su 465'],
     avvio:{ forze:{ jp_ldp:5, jp_cdp:-2, jp_ish:-2, jp_jcp:-1 }, ancore:{ jp_ldp:-21, jp_cdp:9, jp_ish:6, jp_dpp:6 }, coalizione:['jp_kom'],
       /* la posizione delle scelte (misura: .claude/ordine-opzioni.js <id> 40 passive, scelta con ra/tools/ordine-scegli.py; tabella in ra-sfide.md) */
@@ -18234,7 +18234,7 @@ const LAMPO_RB={
       'dossier:rb_fr80_nome@1-6', 'dossier:rb_fr80_comunisti', 'dossier:rb_fr80_carovita', 'dossier:rb_fr80_radio' ]) },
   fr_gov:{
     luogo:'Francia, aprile 2026 · al governo',
-    situazione:'Aprile 2026. Governi dall\'Eliseo con Renaissance, il partito di centro, insieme a Les Républicains, e all\'Assemblea ogni voto è una trattativa.<br><br>Fra dodici mesi si elegge il Presidente. Al secondo turno ti aspetta il Rassemblement National, e mese dopo mese il paese gli va incontro. Se non fai niente, fra un anno l\'Eliseo è suo.<br><br>Scenario di fantasia: qui il presidente uscente può ricandidarsi.',
+    situazione:'Aprile 2026. Governi dall\'Eliseo con Renaissance, il partito di centro, insieme a una parte della destra, e all\'Assemblea ogni voto è una trattativa.<br><br>Fra dodici mesi si elegge il Presidente. Al secondo turno ti aspetta il Rassemblement National, e mese dopo mese il paese gli va incontro. Se non fai niente, fra un anno l\'Eliseo è suo.<br><br>Scenario di fantasia: qui il presidente uscente può ricandidarsi.',
     obiettivo:'Vinci la presidenziale dell\'aprile 2027: nel testa a testa serve più della metà dei voti.', stelle:LAMPO_RB_STELLE_DUO,
     avvio:{ data:{ anno:2026, mese:4, meseUrna:4 }, rivale:'fr_rn', forze:{ fr_sx:-6, fr_ren:-5.5, fr_rn:11.5 }, ancore:{ fr_ren:-9, fr_lr:-3.5, fr_sx:-5.5, fr_rn:17.5 }, coalizione:['fr_lr'],
       regole:Object.assign({}, LAMPO_RA_REGOLE, { deficit:{ soglia:5.5, k:3 }, stelle:[2.5,5] }) },
@@ -18256,19 +18256,19 @@ const LAMPO_RB={
       'dossier:pioggia', 'dossier:mense', 'dossier:grandeopera' ]) },
   /* ---- gli altri paesi: la stessa regola, il mazzo comune, nessun contenuto nuovo (dove il paese non sta in un'alleanza militare come quella della carta, `o_est1` resta fuori) ---- */
   ca_opp:{
-    situazione:'Guidi il Partito Conservatore, all\'opposizione. Governano i Liberali, logori ma ancora in piedi, e i sondaggi vi danno vicini.<br><br>Fra dodici mesi si vota. Al tuo blocco servono anche i seggi del Bloc Québécois. Non hai ministri né bilancio: hai la tua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.',
+    situazione:'Guidi il Partito Conservatore, all\'opposizione. Governano i Liberali, logori ma ancora in piedi, e i sondaggi vi danno vicini.<br><br>Fra dodici mesi si vota. In questa sfida ti servono anche i seggi del Bloc Québécois. Non hai ministri né bilancio: hai la tua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.',
     obiettivo:'Vinci le elezioni fra dodici mesi: al tuo blocco servono 172 seggi su 343 alla Camera dei Comuni.',
     stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 181 seggi su 343', 'Vinci con almeno 192 seggi su 343'],
     avvio:{ governo:['ca_lib'], forze:{ ca_con:5, ca_lib:-3, ca_ndp:-2 }, ancore:{ ca_con:-22.5, ca_lib:14.5, ca_ndp:8 }, regole:LAMPO_RB_REGOLE },
     mazzo:LAMPO_RB_OPP_COMUNI.concat(LAMPO_RB_OGGI, [ 'dossier:o_san1', 'dossier:o_scu3', 'dossier:opp_squadra_ombra', 'dossier:opp_congresso_tesseramento', 'dossier:om_scivolone' ]) },
   in_opp:{
-    situazione:'Guidi il Congresso, all\'opposizione. Il BJP resta di gran lunga il primo partito, ma la sua maggioranza si è assottigliata, e con i partiti regionali, la sinistra e l\'AAP dalla tua parte la partita è aperta.<br><br>Fra dodici mesi si vota per la Lok Sabha. Non hai ministri né bilancio: hai la tua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.',
+    situazione:'Guidi il Congresso, all\'opposizione. Il BJP resta di gran lunga il primo partito, ma la sua maggioranza si è assottigliata, e in questa sfida, con i partiti regionali, la sinistra e l\'AAP dalla tua parte, la partita è aperta.<br><br>Fra dodici mesi si vota per la Lok Sabha. Non hai ministri né bilancio: hai la tua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.',
     obiettivo:'Vinci le elezioni fra dodici mesi: al tuo blocco servono 272 seggi su 543 alla Lok Sabha.',
     stelle:['Vinci le elezioni, anche di misura', 'Vinci con almeno 287 seggi su 543', 'Vinci con almeno 304 seggi su 543'],
     avvio:{ governo:['in_bjp'], forze:{ in_inc:-2, in_reg:-3, in_left:-3, in_aap:-3, in_bjp:11 }, ancore:{ in_inc:-13.5, in_reg:-7, in_bjp:20.5 }, regole:LAMPO_RB_REGOLE },
     mazzo:lampoRbSenza(LAMPO_RB_OPP_COMUNI, [ 'dossier:o_est1' ]).concat(LAMPO_RB_OGGI, [ 'dossier:o_scu3', 'dossier:opp_congresso_tesseramento', 'dossier:o_est3' ]) },
   ar_opp:{
-    situazione:'Guidi i peronisti, all\'opposizione. Governa La Libertad Avanza, con il PRO: la cura d\'urto all\'economia ha diviso il paese, e nessuno dei due campi ha la metà dei voti in tasca.<br><br>Fra dodici mesi si elegge il Presidente. Non hai ministri né bilancio: hai la tua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.',
+    situazione:'Guidi i peronisti, all\'opposizione. Governa La Libertad Avanza, spesso con i voti del PRO: la cura d\'urto all\'economia ha diviso il paese, e nessuno dei due campi ha la metà dei voti in tasca.<br><br>Fra dodici mesi si elegge il Presidente. Non hai ministri né bilancio: hai la tua voce. Se ti sentono ma non ti credono, o ti credono ma non ti sentono, mese dopo mese scivoli.',
     obiettivo:LAMPO_RB_OBIETTIVO_DUO, stelle:LAMPO_RB_STELLE_DUO,
     avvio:{ forze:{ ar_uxp:-2.5, ar_fit:-4.5, ar_lla:3.5, ar_pro:3.5 }, ancore:{ ar_uxp:-21, ar_lla:15, ar_pro:6 }, regole:LAMPO_RB_REGOLE_DUO },
     mazzo:lampoRbSenza(LAMPO_RB_OPP_COMUNI, [ 'dossier:o_est1' ]).concat(LAMPO_RB_OGGI, [ 'dossier:opp_congresso_tesseramento', 'dossier:ob_sezioni', 'dossier:o_est3' ]) },
