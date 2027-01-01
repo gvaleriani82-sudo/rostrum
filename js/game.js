@@ -17041,6 +17041,8 @@ function lampoChiudi(){
    (il calendario, dopo l'orologio della porta) e da startGame (la coalizione): tutti dietro `if(LAMPO)`, spento il gioco non cambia. */
 function lampoCampagna(){ var d=LAMPO && lampoDef(LAMPO.id); return !!(d && d.valuta==='campagna'); }   // la campagna lampo vera (non la prova della cornice, che è formato 'campagna' con la sua valuta)
 function lampoPaeseAvvio(def){
+  /* PANEL-RH: the challenges of the UK and Germany keep the calendar they were balanced on (January; PAESE.calSfida = the month of their mid-term vote) */
+  if(PAESE.calSfida && (!def.scenario || def.scenario==='presente')) PAESE=Object.assign({}, PAESE, { meseUrna:1, turnMandato:null, calSfida:null, intermedie:(PAESE.intermedie||[]).map(function(x){ return Object.assign({}, x, { mese:PAESE.calSfida }); }) });
   var f=(def.avvio && def.avvio.forze) || {}, ks=Object.keys(f).filter(function(k){ return f[k]; });
   // PANEL-R4 #2 · due campi in più su `avvio`, letti solo qui e scritti solo sulla COPIA di PAESE (mai PAESI né SCENARI):
   //   ancore:{id:delta} = punti aggiunti all'àncora della molla (forzaAncora) rispetto alla forza d'avvio: «il vento» dell'anno;
@@ -18838,7 +18840,7 @@ function applySnap(snap){
      porta aveva quando è stato preso. Tutte le porte e i presenti hanno lo stesso di oggi, tranne `uk1960`, che fino al 6/10 votava
      a gennaio (turnMandato 4, l'urna del 1961): il salvataggio continua a votare quando votava (gennaio 1961, 1966, …). */
   if(S.meseUrnaPorta===undefined){ const _scU=(typeof SCENARI!=='undefined' && SCENARI[S.scenario]) || null;
-    S.meseUrnaPorta = (S.scenario==='uk1960' || (S.scenario==='presente' && S.paese==='usa')) ? 1 : ((_scU && _scU.meseUrna) || (PAESI[S.paese] && PAESI[S.paese].meseUrna) || 1); }
+    S.meseUrnaPorta = (S.scenario==='uk1960' || (S.scenario==='presente' && /^(usa|regnounito|germania)$/.test(S.paese))) ? 1 : ((_scU && _scU.meseUrna) || (PAESI[S.paese] && PAESI[S.paese].meseUrna) || 1); }
   if(S.congresso===undefined) S.congresso=null;   // L173-2: un salvataggio di prima non ha Congresso
   if(S.governoDiviso===undefined) S.governoDiviso=governoDivisoDa();
   if(S.forzaUrnaPrec===undefined) S.forzaUrnaPrec=(S.forze && S.forze[S.partito]) || 0;

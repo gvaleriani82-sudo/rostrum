@@ -3,7 +3,8 @@
    A card does not come back for RD_IT_PAUSA months; RD_IT_BONUS is the chance that a draw from a pool takes one of them.
    No S.rdIt (switch off, older save, other country) = no card eligible and no random number drawn. */
 "use strict";
-const RD_IT_BONUS=0.3, RD_IT_PAUSA=24;
+const RD_IT_BONUS=0.3, RD_IT_BONUS_ALTRI=0.5, RD_IT_PAUSA=24;   // PANEL-RH: 0.5 outside the head of government, whose pools are drawn from less often
+function rdItQuota(){ return (S.livello===3 && !S.opposizione) ? RD_IT_BONUS : RD_IT_BONUS_ALTRI; }
 /* PANEL-RF #uk — the same machinery for other countries: each deck file adds its own row (card id prefix + its switch in js/core.js). */
 const RD_PAESI={ italia:{ prefisso:'itx_', acceso:function(){ return typeof RD_ITALIA!=='undefined' && RD_ITALIA; } } };
 function rdItMia(id){ const p=RD_PAESI[S.paese]; return !!p && String(id).indexOf(p.prefisso)===0; }
@@ -11,7 +12,7 @@ function rdItNuova(paese){ const p=RD_PAESI[paese]; if(p && p.acceso() && !(type
 function rdItOn(id){ if(typeof S==='undefined' || !S || !S.rdIt || !rdItMia(id)) return false; const u=S.rdIt[id]; return u==null || (S.year*12+S.month)-u>=RD_IT_PAUSA; }
 function rdItBonus(pool){
   if(typeof S==='undefined' || !S || !S.rdIt || !pool) return null;
-  const mie=pool.filter(function(c){ return c.rdIt; }); if(!mie.length || Math.random()>=RD_IT_BONUS) return null;
+  const mie=pool.filter(function(c){ return c.rdIt; }); if(!mie.length || Math.random()>=rdItQuota()) return null;
   const nuove=mie.filter(function(c){ return S.rdIt[c.id]==null; }), da=nuove.length?nuove:mie;
   return da[Math.floor(Math.random()*da.length)];
 }

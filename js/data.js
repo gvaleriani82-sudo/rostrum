@@ -141,6 +141,7 @@ const PAESI = {
     ],
   },
   regnounito: {
+    meseUrna: 7, turnMandato: 1, calSfida: 30,   // PANEL-RH: il calendario vero. Camera del luglio 2024: al gennaio 2026 un anno pieno → urna a scadenza 2029/7 (prima 2031/1). Solo carriere nuove
     /* L94-1 · i nomi dei gruppi, del paese (v. italia) */
     nomiGruppi:{ lavoratori:'Lavoratori e sindacati', pensionati:'Pensionati', cetomedio:'Ceto medio',
                  imprenditori:'Imprese e industria', giovani:'Giovani e studenti', cattolici:{nm:'Chiese e province', plurale:true} },
@@ -170,7 +171,7 @@ const PAESI = {
        prima elezione in poi comanda il modello, dove è 3 su 3.
        Lo skew resta PICCOLO di proposito: è la soglia d'inversione, e più alto renderebbe l'inversione la regola
        invece dell'eccezione che è stata nella storia. */
-    intermedie: [{tipo:'Elezioni amministrative', mese:30, tocca:'tutti'}],
+    intermedie: [{tipo:'Elezioni amministrative', mese:34, tocca:'tutti'}],
     territori: [
       {nome:'Londra', nomeEn:'London', tipo:'città', carica:'Sindaco', lean:-1, simbolo:true}, {nome:'Manchester', tipo:'città', carica:'Sindaco', lean:-2, simbolo:true}, {nome:'la Scozia', nomeEn:'Scotland', tipo:'regione', carica:'Primo ministro', lean:-1, simbolo:true}, {nome:'le West Midlands', plurale:true, pluraleEn:true, nomeEnFrase:'the West Midlands', tipo:'città', carica:'Sindaco', lean:1, simbolo:true},
       {nome:'il Galles', nomeEn:'Wales', tipo:'regione', carica:'Primo ministro', lean:-1}, {nome:"l'Irlanda del Nord", nomeEn:'Northern Ireland', tipo:'regione', carica:'Primo ministro', lean:0}, {nome:'il Nord-Est', nomeEn:'North East England', tipo:'regione', carica:'Sindaco metropolitano', lean:-2}, {nome:'lo Yorkshire', tipo:'regione', carica:'Sindaco metropolitano', lean:-1},
@@ -350,6 +351,7 @@ const PAESI = {
   /* ===== ROSTER A 16 — 8 paesi nuovi. Dati (partiti reali, territori, nomi, allineamento); il campo `mappa` (Natural
      Earth) e le mappe-locali (OSM) si generano dopo: senza `mappa` il territorio degrada a lista testuale. ===== */
   germania: {
+    meseUrna: 2, turnMandato: 0, calSfida: 24,   // PANEL-RH: il calendario vero. Bundestag del febbraio 2025 → urna a scadenza 2029/2 (prima 2030/1). Solo carriere nuove
     votoGuerra:true,   // L245-4: la dichiarazione di guerra passa dal voto in aula (votoGuerraPaese, game.js; assente = nessun voto)
     /* L94-1 · i nomi dei gruppi, del paese (v. italia) */
     nomiGruppi:{ lavoratori:'Lavoratori e sindacati', pensionati:'Pensionati', cetomedio:'Ceto medio',
