@@ -809,10 +809,14 @@ function intesaMuovi(idAltro, n){
    cambia mano). La voce ne prevedeva due: il terzo e' saltato fuori cercandoli, e lasciarlo sull'asse avrebbe
    fatto contare come AVVERSARIA, sulla mappa, un'area governata da un alleato dichiarato.
    ================================================================================================================ */
+/* PANEL-RI #germania: a country that declares `alleatiNuovi` (the id of the party that keeps the old rule) reads `alleati`, `guidaConAlleati` and
+   `coalMinima` only in careers started with them (S.allNuovi): old saves and challenges keep the distance on the axis. */
+function alleatiValgono(){ return !PAESE.alleatiNuovi || !!(S && S.allNuovi); }
+function paeseUsa(campo){ return !!PAESE[campo] && alleatiValgono(); }
 function staColBlocco(idAltro, idTuo){
   const tuo=part(idTuo), altro=part(idAltro);
   if(!tuo || !altro || idAltro===idTuo) return false;
-  if(Array.isArray(tuo.alleati)) return tuo.alleati.indexOf(idAltro) >= 0;
+  if(Array.isArray(tuo.alleati) && alleatiValgono()) return tuo.alleati.indexOf(idAltro) >= 0;
   return Math.abs(altro.asse - tuo.asse) <= 1;
 }
 function compatibili(idTuo, seggi){

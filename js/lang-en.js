@@ -40385,3 +40385,9 @@ Object.assign(EN, {
   "La fila per sedersi arriva al cortile":"The queue to sit in it reaches the courtyard",
 });
 /* PANEL-RH #francia · END */
+/* PANEL-RI */
+Object.assign(EN, {
+  "I sondaggi risalgono: il partito ritira l’ultimatum.":"The polls are recovering: your party withdraws its ultimatum.",
+  "Ultimatum: %N mesi per risalire nei sondaggi, o il congresso ti sostituisce.":"Ultimatum: %N months to recover in the polls, or the party conference replaces you.",
+  "Ultimatum del partito: torna sopra il %S% entro %N mesi.":"Party ultimatum: get back above %S% within %N months.",
+});

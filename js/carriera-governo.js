@@ -59,7 +59,7 @@ function partenzaEquilibrio(){
 
 /* RD-CALIBRA:BEGIN — wear a month added in the [2nd, 3rd and later] consecutive government mandate, times the luck of the mandate; negative =
    relief (in many doors of the past the old incumbency wear made the second vote a certain loss). Written by .claude/rd-calibra.js */
-const MANDATI_PORTE={"italia/presente":[0.09,0.09],"germania/presente":[-0.04,-0.1],"regnounito/presente":[0.25,0.175],"usa/presente":[0.4,0.4],"francia/presente":[0.21,0.21],"italia/italia1950":[-0.8,-0.35],"italia/italia1960":[0.025,-0.2],"italia/italia1970":[-1.6,-0.4],"italia/italia1990":[-1.6,-0.088],"italia/italia2000":[-0.8,-1],"regnounito/uk1950":[0.113,0.2],"regnounito/uk1960":[-0.1,-0.3],"regnounito/uk1970":[0,0.013],"regnounito/uk1990":[-0.4,-3.2],"regnounito/uk2000":[-0.8,-0.5],"germania/de1950":[0.2,0.1],"germania/de1960":[-2.8,-1.2],"germania/de1980":[0.1,0.05],"germania/de1990":[-2.1,-1.6],"germania/de2000":[-0.4,-0.05],"francia/fr1950":[-8,-6],"francia/fr1980":[-0.6,-0.5],"francia/fr1990":[-0.45,-0.3],"francia/fr2000":[-0.2,-0.35],"francia/fr1960":[-0.4,-0.188],"francia/fr1970":[-0.6,0],"regnounito/uk1980":[-0.05,-0.6],"italia/italia1980":[0.15,-0.588]};
+const MANDATI_PORTE={"italia/presente":[0.09,0.09],"germania/presente":[-0.06,-0.04],"regnounito/presente":[0.25,0.175],"usa/presente":[0.4,0.4],"francia/presente":[0.21,0.21],"italia/italia1950":[-0.8,-0.35],"italia/italia1960":[0.025,-0.2],"italia/italia1970":[-1.6,-0.4],"italia/italia1990":[-1.6,-0.088],"italia/italia2000":[-0.8,-1],"regnounito/uk1950":[0.113,0.2],"regnounito/uk1960":[-0.1,-0.3],"regnounito/uk1970":[0,0.013],"regnounito/uk1990":[-0.4,-3.2],"regnounito/uk2000":[-0.8,-0.5],"germania/de1950":[0.2,0.1],"germania/de1960":[-2.8,-1.2],"germania/de1980":[0.1,0.05],"germania/de1990":[-2.1,-1.6],"germania/de2000":[-0.4,-0.05],"francia/fr1950":[-8,-6],"francia/fr1980":[-0.6,-0.5],"francia/fr1990":[-0.45,-0.3],"francia/fr2000":[-0.2,-0.35],"francia/fr1960":[-0.4,-0.188],"francia/fr1970":[-0.6,0],"regnounito/uk1980":[-0.05,-0.6],"italia/italia1980":[0.15,-0.588]};
 /* RD-CALIBRA:END */
 /* round E (S.usura.v=3): doors on a knife edge at the FIRST vote get a luck of plus or minus this wear a month, drawn at the start */
 const SORTE_PORTE={ 'francia/fr1950':0.5 };
@@ -68,8 +68,8 @@ const SORTE_PORTE={ 'francia/fr1950':0.5 };
 const CONTI_PORTE={ 'regnounito/uk1970':{ extra:0.35, rida:0.15, fondo:5 } };
 function contiPorta(){ var P=(typeof globalThis!=='undefined') ? globalThis.__USURA_PROVA : null; return (porte2On() && S.usura.v===3) ? ((P && P.conti) || CONTI_PORTE[S.usura.porta] || null) : null; }
 /* RC-CALIBRA:BEGIN */
-const USURA_PORTE={"italia/presente":0.075,"francia/presente":-0.3,"usa/presente":-0.175,"regnounito/presente":0.075,"germania/presente":0.55,"italia/italia1950":0.725,"italia/italia1970":-0.018,"italia/italia1960":0.438,"regnounito/uk1950":-0.488,"regnounito/uk1960":-0.05,"regnounito/uk1970":-0.05,"regnounito/uk1980":0.138,"regnounito/uk1990":0.5,"regnounito/uk2000":0.238,"francia/fr1950":0.2,"francia/fr1960":-0.05,"francia/fr1970":0.2,"francia/fr1980":0.463,"francia/fr1990":-0.05,"francia/fr2000":0.55,"germania/de1950":0.671,"germania/de1960":2.525,"germania/de1970":0.2,"germania/de1980":-0.15,"germania/de1990":2.638,"germania/de2000":0.138,"usa/us1950":0.238,"usa/us1960":0.253,"usa/us1970":0.253,"usa/us1980":0.288,"usa/us1990":-0.112,"usa/us2000":-0.05,"italia/italia2000":0.375,"italia/italia1990":0.012,"italia/italia1980":-0.488,"australia/presente":0.638,"india/presente":-0.112,"sudafrica/presente":0.725,"argentina/presente":0.463,"giappone/presente":0.638,"canada/presente":0.9,"spagna/presente":0.288,"coreasud/presente":0.463,"brasile/presente":-0.675,"messico/presente":0.075,"nigeria/presente":0.2,"danimarca/presente":0.463,"paesibassi/presente":0.55,"svezia/presente":0.2,"norvegia/presente":0.55,"belgio/presente":0.138};
-const VENTO_PORTE={"italia/presente":29.5,"francia/presente":16.9,"usa/presente":33.3,"regnounito/presente":8.3,"germania/presente":27.5,"italia/italia1950":0,"italia/italia1970":12.2,"italia/italia1960":13,"regnounito/uk1950":31.9,"regnounito/uk1960":14.6,"regnounito/uk1970":11,"regnounito/uk1980":13.3,"regnounito/uk1990":14.5,"regnounito/uk2000":12.2,"francia/fr1950":12,"francia/fr1960":28.6,"francia/fr1970":31.7,"francia/fr1980":21,"francia/fr1990":35.3,"francia/fr2000":25.2,"germania/de1950":30.9,"germania/de1960":0,"germania/de1970":15.5,"germania/de1980":29.9,"germania/de1990":0,"germania/de2000":0,"usa/us1950":26.4,"usa/us1960":24.7,"usa/us1970":29.2,"usa/us1980":21.7,"usa/us1990":27.9,"usa/us2000":27.4,"italia/italia2000":16.7,"italia/italia1990":22.1,"italia/italia1980":5.5,"australia/presente":31.2,"india/presente":29.8,"sudafrica/presente":37.7,"argentina/presente":34.3,"giappone/presente":34.9,"canada/presente":-13.5,"spagna/presente":32,"coreasud/presente":33.5,"brasile/presente":-45,"messico/presente":33.4,"nigeria/presente":-29.2,"danimarca/presente":32,"paesibassi/presente":17.2,"svezia/presente":30.6,"norvegia/presente":-13.5,"belgio/presente":-4.5};
+const USURA_PORTE={"italia/presente":0.075,"francia/presente":-0.3,"usa/presente":-0.175,"regnounito/presente":0.075,"germania/presente":0.67,"italia/italia1950":0.725,"italia/italia1970":-0.018,"italia/italia1960":0.438,"regnounito/uk1950":-0.488,"regnounito/uk1960":-0.05,"regnounito/uk1970":-0.05,"regnounito/uk1980":0.138,"regnounito/uk1990":0.5,"regnounito/uk2000":0.238,"francia/fr1950":0.2,"francia/fr1960":-0.05,"francia/fr1970":0.2,"francia/fr1980":0.463,"francia/fr1990":-0.05,"francia/fr2000":0.55,"germania/de1950":0.671,"germania/de1960":2.525,"germania/de1970":0.2,"germania/de1980":-0.15,"germania/de1990":2.638,"germania/de2000":0.138,"usa/us1950":0.238,"usa/us1960":0.253,"usa/us1970":0.253,"usa/us1980":0.288,"usa/us1990":-0.112,"usa/us2000":-0.05,"italia/italia2000":0.375,"italia/italia1990":0.012,"italia/italia1980":-0.488,"australia/presente":0.638,"india/presente":-0.112,"sudafrica/presente":0.725,"argentina/presente":0.463,"giappone/presente":0.638,"canada/presente":0.9,"spagna/presente":0.288,"coreasud/presente":0.463,"brasile/presente":-0.675,"messico/presente":0.075,"nigeria/presente":0.2,"danimarca/presente":0.463,"paesibassi/presente":0.55,"svezia/presente":0.2,"norvegia/presente":0.55,"belgio/presente":0.138};
+const VENTO_PORTE={"italia/presente":29.5,"francia/presente":16.9,"usa/presente":33.3,"regnounito/presente":20,"germania/presente":27.5,"italia/italia1950":0,"italia/italia1970":12.2,"italia/italia1960":13,"regnounito/uk1950":31.9,"regnounito/uk1960":14.6,"regnounito/uk1970":11,"regnounito/uk1980":13.3,"regnounito/uk1990":14.5,"regnounito/uk2000":12.2,"francia/fr1950":12,"francia/fr1960":28.6,"francia/fr1970":31.7,"francia/fr1980":21,"francia/fr1990":35.3,"francia/fr2000":25.2,"germania/de1950":30.9,"germania/de1960":0,"germania/de1970":15.5,"germania/de1980":29.9,"germania/de1990":0,"germania/de2000":0,"usa/us1950":26.4,"usa/us1960":24.7,"usa/us1970":29.2,"usa/us1980":21.7,"usa/us1990":27.9,"usa/us2000":27.4,"italia/italia2000":16.7,"italia/italia1990":22.1,"italia/italia1980":5.5,"australia/presente":31.2,"india/presente":29.8,"sudafrica/presente":37.7,"argentina/presente":34.3,"giappone/presente":34.9,"canada/presente":-13.5,"spagna/presente":32,"coreasud/presente":33.5,"brasile/presente":-45,"messico/presente":33.4,"nigeria/presente":-29.2,"danimarca/presente":32,"paesibassi/presente":17.2,"svezia/presente":30.6,"norvegia/presente":-13.5,"belgio/presente":-4.5};
 /* RC-CALIBRA:END */
 function usuraAttiva(){ return !!(!(typeof globalThis!=='undefined' && globalThis.__USURA_PROVA && globalThis.__USURA_PROVA.off) && typeof CARRIERA_USURA!=='undefined' && CARRIERA_USURA && typeof S!=='undefined' && S && S.usura && S.livello===3 && !(typeof LAMPO!=='undefined' && LAMPO)); }
 function voceCarrieraOn(){ return usuraAttiva() && !!S.opposizione; }
@@ -104,7 +104,7 @@ function usuraLimiti(){ var d=usuraMensile()*USURA_K.mesiTetto; var c=contiPorta
    in opposition totale = the headwind and mensile = the Voice's monthly effect on the polls (positive = the player gains). null = no rule. */
 function usuraInfo(){
   if(!usuraAttiva()) return null;
-  if(S.opposizione) return { mensile:voceCarrieraPunti(), totale:usuraValore('vento'), tetto:usuraValore('vento') };
+  if(S.opposizione) return { mensile:voceCarrieraPunti(), totale:usuraVento(), tetto:usuraValore('vento') };
   var L=usuraLimiti(), tot=(S.usura.chi===S.mandate) ? S.usura.tot : 0;
   return { mensile:clamp(tot+usuraPasso(), L.min, L.max)-tot, totale:tot, tetto:L.max };
 }
@@ -126,10 +126,34 @@ function usuraLato(){
   var tt=testaATesta(), meA=mioPartito().asse, oa=tt.opp.asse;
   return [S.partito].concat(PAESE.partiti.filter(function(p){ return p.id!==S.partito && p.id!==tt.opp.id && Math.abs(p.asse-meA)<Math.abs(p.asse-oa); }).map(function(p){ return p.id; }));
 }
+/* PANEL-RI #opposizione (switch CARRIERA_OPP3, js/core.js; only NEW present-day careers, S.usura.op=1). A leader of the opposition was
+   removed within a year or so: the whole headwind sat on the anchors from month 1, a rival government without a majority fell at month 13,
+   and under half the opening strength the party closed the career on the spot. Now:
+   1. the headwind grows to its full size over OPP3_K.rampa months (S.usura.mo = months in opposition, 0 again after a government);
+   2. the rival government is safe for OPP3_K.grazia months (probSfiduciaAvversario), not 12;
+   3. a collapse first brings an ultimatum (S.usura.ult = month of it), and the career ends only if the party is still under the line
+      OPP3_K.ultimatum months later. Back over the line, the ultimatum is withdrawn. */
+const OPP3_K={ rampa:24, grazia:24, ultimatum:6 };
+function opp3On(){ return !!(S && S.usura && S.usura.op===1); }
+function usuraVento(){ var v=usuraValore('vento'); return opp3On() ? v*Math.min(1,(S.usura.mo||0)/OPP3_K.rampa) : v; }
+/* true = the party removes you now. Called once a month with the verdict of the old rule */
+function opp3Crollo(sotto){
+  if(!opp3On()) return sotto;
+  var ora=S.year*12+S.month, u=S.usura;
+  if(!sotto){ if(u.ult){ delete u.ult; S.log.unshift({t:T('Il partito'), x:T('I sondaggi risalgono: il partito ritira l’ultimatum.')}); } return false; }
+  if(!u.ult){ u.ult=ora; S.log.unshift({t:T('Il partito'), x:T('Ultimatum: %N mesi per risalire nei sondaggi, o il congresso ti sostituisce.').replace('%N', OPP3_K.ultimatum)}); return false; }
+  return ora-u.ult>=OPP3_K.ultimatum;
+}
+function opp3Riga(){
+  if(!opp3On() || !S.opposizione || !S.usura.ult) return '';
+  var m=Math.max(0, OPP3_K.ultimatum-(S.year*12+S.month-S.usura.ult));
+  return ' <b style="color:var(--neg)">'+T('Ultimatum del partito: torna sopra il %S% entro %N mesi.').replace('%S', fmt(sogliaCrollo(f0Crollo()),1)).replace('%N', m)+'</b>';
+}
 /* once a month, from evolvePartiti */
 function usuraMese(){
   if(!usuraAttiva()) return null;
-  if(S.opposizione){ S.usura.chi=null; S.usura.tot=0; return usuraDelta(usuraLato(), -usuraValore('vento')); }
+  if(S.opposizione){ S.usura.chi=null; S.usura.tot=0; if(opp3On()) S.usura.mo=(S.usura.mo||0)+1; return usuraDelta(usuraLato(), -usuraVento()); }
+  if(S.usura.mo) S.usura.mo=0; if(S.usura.ult) delete S.usura.ult;
   if(S.usura.chi!==S.mandate){ if(porte2On()) { S.usura.seq=(S.usura.chi==null) ? 0 : (S.usura.seq||0)+1; if(porte2Sorte()) S.usura.sorte=2*Math.random(); else delete S.usura.sorte; } S.usura.chi=S.mandate; S.usura.tot=0; }
   var L=usuraLimiti(); S.usura.tot=clamp(S.usura.tot+usuraPasso(), L.min, L.max);
   return usuraDelta(bloccoNotte(), -S.usura.tot);
@@ -148,5 +172,5 @@ function usuraRiga(){
   var n=function(x){ var y=Math.round(x*10)/10; return '<b class="mono" style="color:'+(y>0 ? 'var(--pos)' : y<0 ? 'var(--neg)' : 'inherit')+'">'+(y>0 ? '+' : '')+fmt(y,1)+'</b>'; }, t;
   if(S.opposizione) t=T('La tua Voce %V (Visibilità %A, Credibilità %C): %N al mese nei sondaggi; sopra %Z salgono.').replace('%V', '<b class="mono">'+fmt(lampoRVoce(),0)+'</b>').replace('%A', fmt(S.visibilita||0,0)).replace('%C', fmt(S.credibilita||0,0)).replace('%N', n(u.mensile)).replace('%Z', USURA_K.voceZero);
   else t=T('Logorio del potere: %N al mese per il tuo blocco (finora %T). Lo frenano consenso sopra %A e deficit entro il %S%.').replace('%N', n(-u.mensile)).replace('%T', n(-u.totale)).replace('%A', USURA_K.approva).replace('%S', USURA_K.soglia);
-  return '<div class="contorno usura-riga" style="font-size:12px;color:var(--mut);line-height:1.45;margin:0 2px 10px">'+t+'</div>';
+  return '<div class="contorno usura-riga" style="font-size:12px;color:var(--mut);line-height:1.45;margin:0 2px 10px">'+t+opp3Riga()+'</div>';
 }

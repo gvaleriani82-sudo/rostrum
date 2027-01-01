@@ -541,6 +541,8 @@ function initStatoBase(){
   if(typeof rdItNuova==='function') rdItNuova(chosenCountry);   // PANEL-RD #italia
   if(typeof CARRIERA_USURA!=='undefined' && CARRIERA_USURA) S.usura={ porta:chosenCountry+'/'+(chosenScenario||'presente'), tot:0, chi:null };   // PANEL-RC #governo: this career plays with the wear of power and the Voice (js/carriera-governo.js)
   if(S.usura && typeof CARRIERA_PORTE2!=='undefined' && CARRIERA_PORTE2) S.usura.v=3;   // PANEL-RD #porte
+  if(S.usura && typeof CARRIERA_OPP3!=='undefined' && CARRIERA_OPP3 && !LAMPO && (chosenScenario||'presente')==='presente' && chosenCountry!=='svezia') S.usura.op=1;   // PANEL-RI #opposizione
+  if(typeof ALLEATI_DE!=='undefined' && ALLEATI_DE && !LAMPO && PAESE.alleatiNuovi && chosenPartito!==PAESE.alleatiNuovi) S.allNuovi=1;   // PANEL-RI #germania: this career reads the declared alliances (alleatiValgono, model.js)
   /* L53-2 — le due vie d'uscita dalla minoranza (dati puri, round-trip). `sostegno` è l'accordo esterno in
      corso; `sostegnoOfferto` marca il mandato in cui l'occasione è già passata, perché sia un'occasione e non
      un assillo mensile; `rimpastoOfferto` fa lo stesso per l'altra via. */
@@ -13779,7 +13781,7 @@ function avanzaMese(){
   }
   if(S.opposizione){                                              // all'opposizione: niente crisi/insolvenza/sfiducia tue
     S.rivolta=null;                                               // L72-1: il conto alla rovescia e' della TUA linea di bilancio; all'opposizione le leve non sono tue
-    if(S.forze[S.partito] < sogliaCrollo(f0Crollo()) && !(typeof lampoRVoceOn==='function' && lampoRVoceOn())/* PANEL-RB #campo */){ return gameOver('congresso'); }   // forza crollata: il partito ti scarica (la soglia: sogliaCrollo, L155-2; f0Crollo: il partner che rientra, L237-2ter)
+    if(opp3Crollo(S.forze[S.partito] < sogliaCrollo(f0Crollo()) && !(typeof lampoRVoceOn==='function' && lampoRVoceOn()))/* PANEL-RB #campo · PANEL-RI */){ return gameOver('congresso'); }   // forza crollata: il partito ti scarica (la soglia: sogliaCrollo, L155-2; f0Crollo: il partner che rientra, L237-2ter)
     if(urnaScadenzaOra()){ if(sfidaAttiva()) return apriPrimaria('vigilia'); return election(); }   // a fine mandato: prima la primaria (se la sfida è viva), poi sfidi
     /* L91-2 — la vita del governo avversario: quanti mesi ha, e la sua stampella. Nell'ordine: prima invecchia
        (l'anno di grazia si conta da qui), poi il logorio dell'accordo, poi la ricerca di un partner se serve. */
@@ -15363,7 +15365,7 @@ function chiudiBilancio(){ document.getElementById('ov').classList.remove('on');
 function openTrattativa(ctx){
   if(!S.seggi) S.seggi=seggiNuovi();
   COAL={ctx, membri:[S.partito]};
-  if(ctx==='avvio' && PAESE.coalMinima && !S.opposizione) COAL.membri=coalizioneMinima([S.partito].concat(senzaAppoggio(compatibiliMiei(S.seggi), S.partito).map(p=>p.id)));   // L250-23: la trattativa d'avvio propone la coalizione minima (il giocatore può togliere e aggiungere)
+  if(ctx==='avvio' && paeseUsa('coalMinima') && !S.opposizione) COAL.membri=coalizioneMinima([S.partito].concat(senzaAppoggio(compatibiliMiei(S.seggi), S.partito).map(p=>p.id)));   // L250-23: la trattativa d'avvio propone la coalizione minima (il giocatore può togliere e aggiungere)
   renderTrattativa();
 }
 function addAlly(id){ if(COAL && !COAL.membri.includes(id)) COAL.membri.push(id); renderTrattativa(); }
@@ -15690,7 +15692,7 @@ function probSfiduciaAvversario(){
      indecente» dei diciotto mesi dello scioglimento (L64), ed è una costante di disegno dichiarata, non una
      taratura — *un governo appena insediato non cade il mese dopo.* Dodici e non diciotto perché la sfiducia è
      dell'aula e lo scioglimento è del premier. */
-  if((S.mesiGovernoAvv||0) < 12) return 0;
+  if((S.mesiGovernoAvv||0) < (opp3On() ? OPP3_K.grazia : 12)) return 0;
   if(PAESE.minoranzaNorma && S.seggi){   // L250-9: come probSfiducia, dal lato dell'avversario
     if(S.sostegnoAvv && seggiCoalizione((S.coalizione||[]).concat(sostegnoIds(S.sostegnoAvv)), S.seggi)>=50) return 0;   // L250-15: la somma di chi sostiene
     if(criccaFuori().seggi<50) return 0; }
@@ -16089,7 +16091,7 @@ let GOV_AVVIO_FUORI_BLOCCO=true;
 function vincitoreAvvioOpp(){
   const me=S.partito, w=vincitore();
   if(typeof staColBlocco!=='function' || !w || !staColBlocco(w.id, me)) return w;
-  const fuori=PAESE.partiti.filter(p=>p.id!==me && !staColBlocco(p.id, me) && (!PAESE.guidaConAlleati || guidaAmmessa(p))).sort((a,b)=>(S.forze[b.id]||0)-(S.forze[a.id]||0));   // L250-23: con guidaConAlleati solo chi può guidare
+  const fuori=PAESE.partiti.filter(p=>p.id!==me && !staColBlocco(p.id, me) && (!paeseUsa('guidaConAlleati') || guidaAmmessa(p))).sort((a,b)=>(S.forze[b.id]||0)-(S.forze[a.id]||0));   // L250-23: con guidaConAlleati solo chi può guidare
   return fuori[0] || w;
 }
 /* ⚑ L250-9 (08/11) · LA MINORANZA COME NORMA (`PAESE.minoranzaNorma`, oggi solo la Svezia). In Svezia il governo di minoranza con
@@ -16199,7 +16201,7 @@ function guidaAmmessa(p){
   return true;
 }
 function guidaConAlleati(w){
-  if(!w || !PAESE || !PAESE.guidaConAlleati || !S || !S.forze) return w;
+  if(!w || !PAESE || !paeseUsa('guidaConAlleati') || !S || !S.forze) return w;
   const me=S.partito, ord=PAESE.partiti.filter(p=>p.id!==me && (S.forze[p.id]||0)>0).sort((a,b)=>(S.forze[b.id]||0)-(S.forze[a.id]||0));
   const amm=ord.filter(guidaAmmessa); if(!amm.length) return w;
   const magg=p=>{ const al=Array.isArray(p.alleati) ? p.alleati : PAESE.partiti.filter(q=>q.id!==p.id && staColBlocco(q.id, p.id)).map(q=>q.id);
@@ -16207,7 +16209,7 @@ function guidaConAlleati(w){
   const fuori=amm.filter(p=>!staColBlocco(p.id, me) && magg(p));
   return fuori[0] || amm[0];
 }
-function vincitore(){ const w=PAESE.partiti.filter(p=>p.id!==S.partito).sort((a,b)=>(S.forze[b.id]||0)-(S.forze[a.id]||0))[0]; return PAESE.minoranzaNorma ? guidaNorma(w) : (PAESE.guidaConAlleati ? guidaConAlleati(w) : w); }   // L250-9: con minoranzaNorma non guida un partito di solo appoggio · L250-23: con guidaConAlleati chi non ha alleati non guida
+function vincitore(){ const w=PAESE.partiti.filter(p=>p.id!==S.partito).sort((a,b)=>(S.forze[b.id]||0)-(S.forze[a.id]||0))[0]; return PAESE.minoranzaNorma ? guidaNorma(w) : (paeseUsa('guidaConAlleati') ? guidaConAlleati(w) : w); }   // L250-9: con minoranzaNorma non guida un partito di solo appoggio · L250-23: con guidaConAlleati chi non ha alleati non guida
 function vinciElezione(){ if(S.opposizione){ const gP=guidaPartnerVoto(); if(gP) return entraDaPartner(gP); goAppoint(); } else nextMandate(); }   // dall'opposizione si ri-nominano i ministri · L237-2bis: o si entra da partner, se la coalizione la guida un altro
 function perdiElezione(){ if(S.opposizione){ if(salvezzaOpp()) goOpposizione(true); else gameOver('congresso'); } else goOpposizione(); }
 /* Stato d'opposizione: governa il vincitore w (col suo profilo-politiche), tu passi a sfidante. Solo stato:
@@ -16219,7 +16221,7 @@ function entraOpposizione(w){
   S.opposizione=true; S.governoAvversario=w.id; S.ministers=[];
   S.governoAvversarioVolto=nomePersona();   // L73-2: chi ti ha succeduto ha un nome (generato, mai reale)
   S.coalizione=[w.id].concat(PAESE.coalizione?senzaAppoggio(compatibili(w.id,S.seggi), w.id).filter(p=>p.id!==S.partito).map(p=>p.id):[]);
-  if(PAESE.coalMinima && S.seggi) S.coalizione=coalizioneMinima(S.coalizione);   // L250-23: col campo il governo avversario si ferma alla prima maggioranza (in ordine di seggi), no-op senza   // L250-9: senza i partiti di solo appoggio (no-op senza minoranzaNorma)
+  if(paeseUsa('coalMinima') && S.seggi) S.coalizione=coalizioneMinima(S.coalizione);   // L250-23: col campo il governo avversario si ferma alla prima maggioranza (in ordine di seggi), no-op senza   // L250-9: senza i partiti di solo appoggio (no-op senza minoranzaNorma)
   { const mono=auMonocolore(w.id, S.seggi); if(mono) S.coalizione=mono.filter(id=>id!==S.partito); }   // L263-13quater (C2): il vincitore con la maggioranza da solo (o la Coalizione) governa senza i minori; spento null
   S.tenuta={}; S.tenutaForza0={}; S.tenutaLiv={}; S.tenutaUltimo={}; S.minoranza=false; S.mesiMinoranza=0;
   if(S.coabitazione){ S.coabitazione=false; S.premier=null; }   // L100-2: la presidenziale persa chiude anche la coabitazione

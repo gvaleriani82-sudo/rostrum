@@ -351,7 +351,7 @@ const PAESI = {
   /* ===== ROSTER A 16 — 8 paesi nuovi. Dati (partiti reali, territori, nomi, allineamento); il campo `mappa` (Natural
      Earth) e le mappe-locali (OSM) si generano dopo: senza `mappa` il territorio degrada a lista testuale. ===== */
   germania: {
-    meseUrna: 2, turnMandato: 0, calSfida: 24,   // PANEL-RH: il calendario vero. Bundestag del febbraio 2025 → urna a scadenza 2029/2 (prima 2030/1). Solo carriere nuove
+    meseUrna: 2, turnMandato: 0, calSfida: 24, alleatiNuovi:'de_afd', guidaConAlleati:true, coalMinima:true,   // PANEL-RH: il calendario vero. Bundestag del febbraio 2025 → urna a scadenza 2029/2 (prima 2030/1). Solo carriere nuove
     votoGuerra:true,   // L245-4: la dichiarazione di guerra passa dal voto in aula (votoGuerraPaese, game.js; assente = nessun voto)
     /* L94-1 · i nomi dei gruppi, del paese (v. italia) */
     nomiGruppi:{ lavoratori:'Lavoratori e sindacati', pensionati:'Pensionati', cetomedio:'Ceto medio',
@@ -382,12 +382,12 @@ const PAESI = {
     nomiF: ['Marie','Sophie','Emma','Hannah','Mia','Lena','Laura','Anna','Lea','Clara'],
     cognomi: ['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Schulz','Hoffmann','Koch','Bauer','Richter','Klein','Wolf','Neumann','Braun','Krüger','Hofmann','Schäfer'],
     partiti: [
-      { id:'de_cdu', nome:'CDU/CSU', orientamento:'centrodestra',     base:{ cetomedio:0.4, imprenditori:0.3, pensionati:0.3 }, forza:30, asse:1 },
-      { id:'de_afd', nome:'AfD',     orientamento:'destra populista', base:{ cetomedio:0.5, lavoratori:0.3, pensionati:0.2 },  forza:20, asse:2 },
-      { id:'de_spd', nome:'SPD',     orientamento:'centrosinistra',   base:{ lavoratori:0.5, pensionati:0.3, cetomedio:0.2 }, forza:18, asse:-1 },
-      { id:'de_grn', nome:'Verdi', segr:'il segretario dei Verdi',   orientamento:'ecologista',       base:{ giovani:0.6, cetomedio:0.4 },                    forza:14, asse:-2 },
-      { id:'de_fdp', nome:'FDP',     orientamento:'liberale',         base:{ imprenditori:0.5, cetomedio:0.5 },               forza:9,  asse:1 },
-      { id:'de_lnk', nome:'Linke',   orientamento:'sinistra',         base:{ lavoratori:0.6, giovani:0.4 },                   forza:9,  asse:-2 },
+      { id:'de_cdu', nome:'CDU/CSU', orientamento:'centrodestra',     base:{ cetomedio:0.4, imprenditori:0.3, pensionati:0.3 }, forza:30, asse:1, alleati:['de_spd','de_grn','de_fdp'] },
+      { id:'de_afd', nome:'AfD',     orientamento:'destra populista', base:{ cetomedio:0.5, lavoratori:0.3, pensionati:0.2 },  forza:20, asse:2, alleati:[] },
+      { id:'de_spd', nome:'SPD',     orientamento:'centrosinistra',   base:{ lavoratori:0.5, pensionati:0.3, cetomedio:0.2 }, forza:18, asse:-1, alleati:['de_cdu','de_grn','de_fdp','de_lnk'] },
+      { id:'de_grn', nome:'Verdi', segr:'il segretario dei Verdi',   orientamento:'ecologista',       base:{ giovani:0.6, cetomedio:0.4 },                    forza:14, asse:-2, alleati:['de_cdu','de_spd','de_fdp','de_lnk'] },
+      { id:'de_fdp', nome:'FDP',     orientamento:'liberale',         base:{ imprenditori:0.5, cetomedio:0.5 },               forza:9,  asse:1, alleati:['de_cdu','de_spd','de_grn'] },
+      { id:'de_lnk', nome:'Linke',   orientamento:'sinistra',         base:{ lavoratori:0.6, giovani:0.4 },                   forza:9,  asse:-2, alleati:['de_spd','de_grn'] },
     ],
   },
   giappone: {

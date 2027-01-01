@@ -53,6 +53,10 @@ const RG_USA = true;
 const RH_GERMANIA = true;
 /* PANEL-RH #francia — careers that start from now on as a French politician meet the cards of js/carte-francia.js; false = the game of branch rg-usa. */
 const RH_FRANCIA = true;
+/* PANEL-RI #opposizione — new present-day careers: the opposition leader is not removed within the first year (js/carriera-governo.js); false = before. */
+const CARRIERA_OPP3 = true;
+/* PANEL-RI #germania — new careers in present-day Germany: the declared alliances (`alleati`, PAESI.germania), nobody with the AfD; a player who leads the AfD keeps the old rule; false = before. */
+const ALLEATI_DE = true;
 /* PANEL-R6 #21 — the desktop layout. 'S+' = the dark desktop skin with header icons, the fixed decision column and large stills
    (js/desk.js, css/r6-shell.css); 'S' = the light Stage 1 layout. Desktop only (1000 px wide or more, landscape): the phone never changes.
    To compare without editing: open the page with ?layout=S or ?layout=Splus. */
