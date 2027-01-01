@@ -99,6 +99,7 @@ const PAESI = {
     ],
   },
   usa: {
+    meseUrna: 11, turnMandato: 1,   // PANEL-RG: il calendario vero. Presidenziale del novembre 2024: al gennaio 2026 un anno pieno → metà mandato 2026/11, presidenziale 2028/11 (prima 2028/1 e 2030/1). Solo carriere nuove
     votoGuerra:true,   // L245-4: la dichiarazione di guerra passa dal voto in aula (votoGuerraPaese, game.js; assente = nessun voto)
     /* L263-9 · il Congresso del presente, per il partito del Presidente all'avvio; letto solo da congressoOggiDi (game.js) con CAMERE_USA_OGGI.
        Fonte: en.wikipedia «119th United States Congress», tabelle «Party summary», riga «Begin (January 3, 2025)»: Camera 219 su 434 (1 vacante),

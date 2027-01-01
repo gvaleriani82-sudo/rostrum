@@ -7068,7 +7068,7 @@ function salitaTurnoMandato(){
   if(!partitaAmericana()) return 0;
   var anni=Math.round((PAESE.mandatoMesi||48)/12); if(!(anni>0)) return 0;
   var sc=(typeof SCENARI!=='undefined' && S.scenario!=='presente') ? SCENARI[S.scenario] : null;
-  var t0=(sc && sc.turnMandato!=null) ? sc.turnMandato : ((S.scenario==='presente' && PAESE.turnMandato!=null) ? PAESE.turnMandato : 0);
+  var t0=(sc && sc.turnMandato!=null) ? sc.turnMandato : ((S.scenario==='presente' && PAESE.turnMandato!=null && S.meseUrnaPorta===PAESE.meseUrna) ? PAESE.turnMandato : 0);   // PANEL-RG: a career started before the November calendar keeps January
   var a0=(S.annoInizio||S.year)*12+1, a=S.year*12+S.month, mu=meseUrna(), n=0;
   for(var k=a0+1;k<=a;k++) if(((k-1)%12)+1===mu) n++;
   return (t0+n)%anni;
@@ -10547,6 +10547,7 @@ function arcoSub(str, a){
     .replace(/%ECO/g, (a&&a.eco) || '')                  // PRIMA l'eco: può contenere %FILO (es. «Dopo l'attacco a %FILO»), risolto dal passaggio successivo
     .replace(/%FUGA/g, (function(){ if(str.indexOf('%FUGA')<0) return ''; var D=(typeof ARCHI_DEF!=='undefined'&&a)?ARCHI_DEF.find(function(x){return x.id===a.id;}):null; if(!D||!D.fuga) return ''; var storica=(typeof S!=='undefined'&&S&&S.era&&S.era!=='contemporanea'); return T(storica?D.fuga.e50:D.fuga.p); })())   // G3 — la voce d'epoca della fuga di notizia (arco-scandalo): «lettera anonima al ministero» ('50) / «dossier in redazione» (oggi)
     .replace(/%FILO/g, (f&&f.nome) || T('la vicenda'))
+    .replace(/(^|[.!?»”]\s+)%RUOLO/g, function(m, p){ const u=(f&&f.ruolo)||''; return p+u.charAt(0).toUpperCase()+u.slice(1); })   // PANEL-RG: capital letter at the start of a sentence
     .replace(/%RUOLO/g, (f&&f.ruolo) || '')
     .replace(/%FIGLIO/g, (typeof figlioNome==='function'?figlioNome(16,32):T('tuo figlio')))
     .replace(/%FG\{([^|}]*)\|([^}]*)\}/g, function(m, masc, femm){ return (typeof figlioGenere==='function' && figlioGenere(16,32)==='f') ? femm : masc; })   // PANEL-R4 #11: il testo segue il genere del figlio
@@ -18837,7 +18838,7 @@ function applySnap(snap){
      porta aveva quando è stato preso. Tutte le porte e i presenti hanno lo stesso di oggi, tranne `uk1960`, che fino al 6/10 votava
      a gennaio (turnMandato 4, l'urna del 1961): il salvataggio continua a votare quando votava (gennaio 1961, 1966, …). */
   if(S.meseUrnaPorta===undefined){ const _scU=(typeof SCENARI!=='undefined' && SCENARI[S.scenario]) || null;
-    S.meseUrnaPorta = (S.scenario==='uk1960') ? 1 : ((_scU && _scU.meseUrna) || (PAESI[S.paese] && PAESI[S.paese].meseUrna) || 1); }
+    S.meseUrnaPorta = (S.scenario==='uk1960' || (S.scenario==='presente' && S.paese==='usa')) ? 1 : ((_scU && _scU.meseUrna) || (PAESI[S.paese] && PAESI[S.paese].meseUrna) || 1); }
   if(S.congresso===undefined) S.congresso=null;   // L173-2: un salvataggio di prima non ha Congresso
   if(S.governoDiviso===undefined) S.governoDiviso=governoDivisoDa();
   if(S.forzaUrnaPrec===undefined) S.forzaUrnaPrec=(S.forze && S.forze[S.partito]) || 0;

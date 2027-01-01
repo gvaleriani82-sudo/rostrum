@@ -47,6 +47,8 @@ const RC_SCALA = true;
 const RD_ITALIA = true;
 /* PANEL-RF #uk — careers that start from now on as a British politician meet the cards of js/carte-uk.js; false = the game of branch rounde. */
 const RF_UK = true;
+/* PANEL-RG #usa — careers that start from now on as an American politician meet the cards of js/carte-usa.js; false = the game of branch rf-uk. */
+const RG_USA = true;
 /* PANEL-R6 #21 — the desktop layout. 'S+' = the dark desktop skin with header icons, the fixed decision column and large stills
    (js/desk.js, css/r6-shell.css); 'S' = the light Stage 1 layout. Desktop only (1000 px wide or more, landscape): the phone never changes.
    To compare without editing: open the page with ?layout=S or ?layout=Splus. */
